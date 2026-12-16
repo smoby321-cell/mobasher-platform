@@ -2585,7 +2585,7 @@ trips:[]};
 ["فاقوس|بنها إقليمي","الزقازيق|مطروح","بنها إقليمي|العلمين","ههيا|الضبعة"].forEach((r,i)=>{const[f,t]=r.split('|');const[tm,v]=TIMES[i+1];A.trips.push({id:'T'+i,f,t,tm,v,d:A.drivers[i%5].n,date:today,price:pr(f,t,v)})});
 for(let i=0;i<6;i++){const tr=A.trips[i%4];A.bookings.push({ref:'MB-'+(24810+i*37),trip:tr,name:["سارة أحمد","يوسف حسن","منى خالد","عمر طارق","هدى سمير","كريم علاء"][i],seats:[i+3,i+4].slice(0,1+i%2),total:tr.price*(1+i%2),date:today,demo:1})}
 const S={v:'home',hist:[],f:"فاقوس",t:"مطروح",date:today,pax:1,trip:null,sel:[],full:false,pass:[],phone:"",tab:'ov',ticket:null};
-const bookedSet=tr=>{const n=seatsOf(tr.v),h=hash(tr.id+tr.date),s=new Set();const k=0;for(let i=0;i<k;i++)s.add(1+(h*(i+3)+i*7)%n);A.bookings.forEach(b=>{if(b.trip.id===tr.id&&b.trip.date===tr.date)b.seats.forEach(x=>s.add(x))});try{const o=opsCount(tr);if(o!==null){s.clear();A.bookings.forEach(b=>{if(b.trip.id===tr.id&&b.trip.date===tr.date)b.seats.forEach(x=>s.add(x))});for(let i=1;s.size<Math.min(o,n)&&i<=n;i++)s.add(i)}}catch(e){}return s};
+var bookedSet=tr=>{const n=seatsOf(tr.v),h=hash(tr.id+tr.date),s=new Set();const k=0;for(let i=0;i<k;i++)s.add(1+(h*(i+3)+i*7)%n);A.bookings.forEach(b=>{if(b.trip.id===tr.id&&b.trip.date===tr.date)b.seats.forEach(x=>s.add(x))});try{const o=opsCount(tr);if(o!==null){s.clear();A.bookings.forEach(b=>{if(b.trip.id===tr.id&&b.trip.date===tr.date)b.seats.forEach(x=>s.add(x))});for(let i=1;s.size<Math.min(o,n)&&i<=n;i++)s.add(i)}}catch(e){}return s};
 const genTrips0=()=>{const f=S.f,t=S.t,km=Math.abs(KM[f]-KM[t]);const O=D.trips.filter(x=>x.own&&x.date==S.date&&x.from==f&&x.to==t);if(O.length)return O.sort((a,b)=>a.time.localeCompare(b.time)).map(x=>{const a=+x.time.slice(0,2)*60+ +x.time.slice(3,5),b=x.arr?+x.arr.slice(0,2)*60+ +x.arr.slice(3,5):0;return{id:x.id,opsId:x.id,f,t,tm:a,v:(VEH[x.vt]?x.vt:'hiace'),date:x.date,price:x.fs||baseFare(f,t),dur:b?((b-a+1440)%1440):Math.round(km/55*60+10),at:x.at}});return TIMES.map(([tm,v],i)=>({id:`${f}-${t}-${i}`,f,t,tm,v,date:S.date,price:pr(f,t,v),dur:Math.round(km/55*60+between(f,t).length*8+10)})).concat(A.extra.filter(x=>x.f===f&&x.t===t&&x.date===S.date).map(x=>({...x,dur:Math.round(km/55*60+20)})))};
 function go(v){S.hist.push(S.v);S.v=v;render();scrollTo(0,0)}
 function back(){S.v=S.hist.pop()||'home';render()}
@@ -2677,13 +2677,13 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const m=n=>Math.round(n).toLocaleString('en')+' ج.م';
 const day=d=>{const x=new Date(d+'T12:00');return isNaN(x)?'':WD[x.getDay()]};
 const tm=t=>{let[h,mm]=t.split(':').map(Number);return(h%12||12)+':'+String(mm).padStart(2,'0')+(h<12?' ص':' م')};
-function seed(){const e=(n,r,s)=>({id:uid(),n,r,ph:'01000000001',sal:s,tx:[]});const E=[e('موظف حجز (١)','حجز',5000),e('محاسب','حسابات',7000)];
+function seed(){const e=(n,r,s)=>({id:uid(),n,r,ph:'01000000001',sal:s,tx:[]});const E=[e('محاسب','حسابات',7000)];
 return{emp:E,plates:[],trips:[],
 inv:[{id:uid(),n:'زيت محرك',u:'لتر',q:20,min:10},{id:uid(),n:'فلتر هواء',u:'قطعة',q:3,min:4},{id:uid(),n:'إطار',u:'قطعة',q:6,min:2}],mv:[],rc:[],ex:[]}}
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}D=D||seed();
 /* v16: drop the old placeholder seed data from saved copies (only untouched seed rows) */
-(()=>{try{const sd=D.trips.filter(t=>!t.own&&t.to=='القاهرة'&&t.p.length==1&&t.p[0].name=='عميل تجريبي');if(sd.length)D.trips=D.trips.filter(t=>!sd.includes(t));D.emp=D.emp.filter(e=>!(/^سائق \([١٢]\) – عدّل الاسم$/.test(e.n)&&!(e.tx&&e.tx.length)&&!D.trips.some(t=>t.drv==e.id)))}catch(e){}})();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+(()=>{try{const sd=D.trips.filter(t=>!t.own&&t.to=='القاهرة'&&t.p.length==1&&t.p[0].name=='عميل تجريبي');if(sd.length)D.trips=D.trips.filter(t=>!sd.includes(t));D.emp=D.emp.filter(e=>!(/^سائق \([١٢]\) – عدّل الاسم$/.test(e.n)&&!(e.tx&&e.tx.length)&&!D.trips.some(t=>t.drv==e.id))&&!(e.n=='موظف حجز (١)'&&e.ph=='01000000001'&&!e.uid&&!(e.tx&&e.tx.length)))}catch(e){}})();
+var save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 const OS={dlg:null,eedit:0,user:null,lr:'clerk',tmp:{},mv:null,modal:null,tab:'trips',tid:null,form:0,eid:null,acc:'rc',rep:'day',rd:td,tf:td};
 const otoast=x=>{ots.innerHTML=`<div class="toast">${x}</div>`;setTimeout(()=>ots.innerHTML='',2800)};
 const sel=(id,a,v)=>`<select id="${id}">${a.map(x=>{const[k,l]=Array.isArray(x)?x:[x,x];return`<option value="${k}" ${k==v?'selected':''}>${l}</option>`}).join('')}</select>`;
@@ -2720,7 +2720,7 @@ function staff(){if(OS.eid){const e=D.emp.find(x=>x.id==OS.eid);return`<h2><butt
 <div class="card"><b>＋ تسجيل حركة</b><div class="g2"><div><label>النوع</label>${sel('tt',Object.keys(TY))}</div>${f('المبلغ','ta','number')}${f('التاريخ','tdt','date',td)}${f('ملاحظة','tn')}</div><button class="btn" onclick="addTx('${e.id}')">حفظ</button></div>
 <div class="card">${e.tx.slice().reverse().map(x=>`<div class="li"><div><b>${x.t}</b><small>${x.d} ${x.n||''}</small></div><b style="color:${TY[x.t]>0?'var(--ok)':'var(--bad)'}">${TY[x.t]>0?'+':'−'}${m(x.a)}</b></div>`).join('')||'<div class="mut">لا توجد حركات</div>'}</div>`}
 return`<h2>👥 الموظفون والمرتبات</h2><div class="card">${D.emp.map(e=>`<div class="li" onclick="OS.eid='${e.id}';ogo()" style="cursor:pointer"><div><b>${e.img?`<img class="av" src="${e.img}"> `:''}${e.n}</b><small>${e.r} · ${e.ph}</small></div><div style="text-align:end"><b>${m(net(e))}</b><small>صافي الشهر</small><span onclick="event.stopPropagation()"><button class="ib" onclick="OS.eid='${e.id}';startEmpEdit('${e.id}')">✏️</button><button class="ib" onclick="delEmp('${e.id}')">🗑</button></span></div></div>`).join('')}</div>
-<div class="card"><b>＋ موظف جديد</b><div class="g2">${f('الاسم','en')}<div><label>الوظيفة</label>${sel('er',['سائق','حجز','حسابات','مخزن','أخرى'])}</div>${f('التليفون','eph','tel')}${f('الراتب الأساسي','esl','number')}</div>${imgPick('drvImg','صورة الموظف (اختياري)')}<button class="btn" onclick="if(!$('en').trim())return;D.emp.push({id:uid(),n:$('en'),r:$('er'),ph:$('eph'),sal:+$('esl')||0,tx:[],img:OS.tmp.drvImg||'',pin:genPin()});OS.tmp.drvImg='';save();ogo();otoast('تمت الإضافة — الرقم السري في 🔐 الصلاحيات')">إضافة</button></div>`}
+<div class="card"><b>＋ موظف جديد</b><div class="g2">${f('الاسم','en')}<div><label>الوظيفة</label>${sel('er',['سائق','حجز','حسابات','مخزن','أخرى'])}</div>${f('التليفون','eph','tel')}${f('الراتب الأساسي','esl','number')}</div>${imgPick('drvImg','صورة الموظف (اختياري)')}<button class="btn" onclick="empAdd()">إضافة</button></div>`}
 function addTx(id){const a=+$('ta');if(!a)return otoast('اكتب المبلغ');D.emp.find(e=>e.id==id).tx.push({t:$('tt'),a,d:$('tdt'),n:$('tn')});save();ogo()}
 /* ===== 3 store ===== */
 function store(){return`<h2>🧰 المخزن وقطع الغيار</h2>${D.inv.filter(i=>i.q<=i.min).length?`<div class="alert">⚠️ أصناف وصلت للحد الأدنى: ${D.inv.filter(i=>i.q<=i.min).map(i=>i.n).join('، ')}</div>`:''}<div class="card">${D.inv.map(i=>`<div class="li"><div><b>${i.n}</b><small>الحد الأدنى ${i.min} ${i.u}</small></div><div style="text-align:end"><span class="badge ${i.q<=i.min?'r':'t'}">${i.q} ${i.u}</span><br><button class="ib" onclick="mvI('${i.id}',1)">＋ وارد</button><button class="ib" onclick="mvI('${i.id}',-1)">− صرف</button></div></div>`).join('')}</div>
@@ -2776,14 +2776,14 @@ function cancelB(ref){if(!confirm('إلغاء الحجز؟'))return;const b=A.bo
 function mode(k){const e=i=>document.getElementById(i);['cuw','opw','drw'].forEach(i=>e(i).style.display='none');e({cu:'cuw',op:'opw',dr:'drw'}[k]).style.display='';['app','nav','oapp','onav','dapp'].forEach(i=>e(i).innerHTML='');if(k=='cu')render();else if(k=='op'){OS.tab='trips';OS.tid=null;ogo()}else drGo();scrollTo(0,0)}
 /* ===== auth / permissions / photos / trip control ===== */
 const PERMS=[['pax_add','إضافة عميل للكشف',1],['pax_pay','تسجيل دفع العميل',1],['pax_edit','تمييز العميل والملاحظات',1],['pax_del','حذف عميل من الكشف',0],['pax_move','نقل راكب بين السيارات',0],['pkg','تسجيل الطرود',1],['cust_msg','رسالة واتساب للعميل',1],['drv_msg','تجهيز رسالة للسائق',0],['trip_add','إضافة رحلة',0],['trip_edit','تعديل الرحلة وأوقاتها',0],['trip_del','حذف الرحلة',0],['tab_staff','الموظفون والمرتبات',0],['tab_acct','الحسابات',0],['tab_gps','متابعة GPS',1],['cities','المدن والمحطات',0],['fares','الأجرة',0],['msgs','مركز رسائل واتساب',1],['black','إدارة القائمة السوداء',0]];
-D.perms=D.perms||Object.fromEntries(PERMS.map(p=>[p[0],!!p[2]]));D.auth=D.auth||{owner:'1111'};/* pins: see v8 */;
+D.perms=D.perms||Object.fromEntries(PERMS.map(p=>[p[0],!!p[2]]));D.auth=undefined;/* pins: see v8 */;
 const can=k=>!!OS.user&&(k=='__any'||OS.user.role=='owner'||(k!='__owner'&&!!D.perms[k]));
 const tabOk=()=>{const t=OS.tab;if(t=='trips')return 1;if(t=='more'||t=='sheet')return 1;if(['perms','contacts','log','org','order','cust'].includes(t))return OS.user.role=='owner';if(t=='black')return 1;if(['cities','fares','msgs'].includes(t))return can(t);return can('tab_'+t)};
 function applyPerms(){document.querySelectorAll('[data-p]').forEach(e=>{e.style.display=can(e.dataset.p)?'':'none'});const w=document.getElementById('who');if(w)w.textContent=OS.user?(OS.user.role=='owner'?'👑 ':'👤 ')+(OS.user.name||'—'):'غير مسجّل'}
 function loginV(){const cl=D.emp.filter(e=>e.r=='حجز');return`<div class="card" style="margin-top:24px;text-align:center"><img src="${LOGO}" style="height:96px;border-radius:14px;margin:0 auto 10px;display:block"><b style="font-size:18px">تسجيل الدخول</b><div class="tabs" style="justify-content:center;margin-top:12px"><button class="${OS.lr=='clerk'?'on':''}" onclick="OS.lr='clerk';ogo()">👤 موظف حجز</button><button class="${OS.lr=='owner'?'on':''}" onclick="OS.lr='owner';ogo()">👑 مالك</button></div>${OS.lr=='clerk'?`<label style="text-align:start">الموظف</label>${sel('lg_u',cl.map(e=>[e.id,e.n]))}`:''}<label style="text-align:start">الرقم السري</label><input id="lg_p" type="password" inputmode="numeric" maxlength="8" style="text-align:center;letter-spacing:6px"><button class="btn" onclick="doLogin()">دخول</button><div class="mut" style="margin-top:10px">كل موظف له رقم سري خاص يحدده المالك من 🔐</div><button class="btn o" onclick="mode('dr')">🧑‍✈️ دخول السائق</button></div>`}
 function doLogin(){const p=document.getElementById('lg_p').value;if(OS.lr=='owner'){if(p!=D.auth.owner)return otoast('الرقم السري غير صحيح');OS.user={role:'owner',name:'المالك'}}else{const e=D.emp.find(x=>x.id==$('lg_u'));if(!e||p!=(e.pin||'#'))return otoast('الرقم السري غير صحيح');OS.user={role:'clerk',name:e.n||e.ph||'—'}}OS.tab='trips';OS.tid=null;ogo()}
 function logout(){OS.user=null;OS.tab='trips';OS.tid=null;OS.form=0;ogo()}
-function permsV(){return`<h2>🔐 الصلاحيات</h2><div class="card"><b>اقتراحات جاهزة لصلاحيات موظف الحجز</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn s o" onclick="preset('std')">مقترح (موظف حجز)</button><button class="btn s o" onclick="preset('min')">محدود جدًا</button><button class="btn s o" onclick="preset('wide')">موسّع</button></div><div class="mut" style="margin-top:8px">المالك يملك كل الصلاحيات دائمًا. فعّل أو ألغِ ما تريد لموظف الحجز:</div></div><div class="card">${PERMS.map(p=>`<div class="li" style="align-items:center"><span>${p[1]}</span><label style="margin:0;color:var(--tx)"><input type="checkbox" style="width:24px;height:24px" ${D.perms[p[0]]?'checked':''} onchange="D.perms['${p[0]}']=this.checked;save();otoast('تم التحديث ✔')"></label></div>`).join('')}</div><div class="card"><b>الأرقام السرية</b>${f('رقم المالك السري','ap','text',D.auth.owner,'onchange="D.auth.owner=this.value||D.auth.owner;save();otoast(\'تم الحفظ ✔\')"')}${D.emp.filter(e=>e.r=='حجز'||e.r=='سائق').map(e=>f('الرقم السري — '+e.n,'pin'+e.id,'text',e.pin||'0000',`onchange="setPin('${e.id}',this.value)"`)).join('')}</div>`}
+function permsV(){return`<h2>🔐 الصلاحيات</h2><div class="card"><b>اقتراحات جاهزة لصلاحيات موظف الحجز</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn s o" onclick="preset('std')">مقترح (موظف حجز)</button><button class="btn s o" onclick="preset('min')">محدود جدًا</button><button class="btn s o" onclick="preset('wide')">موسّع</button></div><div class="mut" style="margin-top:8px">المالك يملك كل الصلاحيات دائمًا. فعّل أو ألغِ ما تريد لموظف الحجز:</div></div><div class="card">${PERMS.map(p=>`<div class="li" style="align-items:center"><span>${p[1]}</span><label style="margin:0;color:var(--tx)"><input type="checkbox" style="width:24px;height:24px" ${D.perms[p[0]]?'checked':''} onchange="D.perms['${p[0]}']=this.checked;save();otoast('تم التحديث ✔')"></label></div>`).join('')}</div><div class="card"><b>تغيير الرقم السري لموظف</b><div class="mut">الأرقام مخزنة مشفّرة على الخادم ولا يمكن عرضها. اكتب رقمًا جديدًا (6 إلى 12 رقمًا) ليحل محل القديم.</div>${D.emp.filter(e=>e.uid).map(e=>f('رقم سري جديد — '+e.n,'pin'+e.id,'password','','placeholder="••••••" inputmode="numeric" maxlength="12" onchange="setPin(\''+e.id+'\',this.value)"')).join('')}</div>`}
 function preset(k){const L={std:PERMS.filter(p=>p[2]).map(p=>p[0]),min:['pax_add','pax_pay','cust_msg'],wide:PERMS.filter(p=>!['tab_staff','tab_acct','trip_del'].includes(p[0])).map(p=>p[0])}[k];PERMS.forEach(p=>D.perms[p[0]]=L.includes(p[0]));save();ogo()}
 /* photos */
 const imgPick=(k,l)=>`<label>${l}</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><img id="pv_${k}" class="av" style="width:52px;height:52px;border-radius:10px;display:${OS.tmp[k]?'':'none'}" src="${OS.tmp[k]||''}"><label class="btn s o" style="margin:0;display:inline-block;cursor:pointer">📁 من الهاتف<input type="file" accept="image/*" hidden onchange="pickImg(this,'${k}')"></label><label class="btn s o" style="margin:0;display:inline-block;cursor:pointer">📷 كاميرا<input type="file" accept="image/*" capture="environment" hidden onchange="pickImg(this,'${k}')"></label></div>`;
@@ -2903,7 +2903,7 @@ const nph=p=>String(p||'').replace(/\D/g,'').replace(/^20/,'').replace(/^0/,'');
 const bl=x=>{const a=nph(x.p1),b=nph(x.p2);return D.black.find(e=>{const n=nph(e.phone);return n&&(n==a||n==b)})};
 const hm=h=>+h.slice(0,2)*60+ +h.slice(3,5);
 function logA(a,d){D.log.push({u:OS.user?OS.user.name:'—',a,d:d||'',ts:Date.now()});if(D.log.length>300)D.log.shift()}
-const genPin=()=>{let p;do{p=String(1000+Math.floor(Math.random()*9000))}while(D.emp.some(e=>e.pin==p));return p};
+var genPin=()=>'000000';
 (()=>{const seen=new Set();let ch=0;D.emp.forEach(e=>{if(e.r=='حجز'||e.r=='سائق'){if(!e.pin||seen.has(e.pin)){e.pin=genPin();ch=1}seen.add(e.pin)}});if(ch)save()})();
 function setPin(id,v){v=v.trim();const e=D.emp.find(x=>x.id==id);if(!/^\d{4,8}$/.test(v)){otoast('الرقم السري من 4 إلى 8 أرقام');return ogo()}if(D.emp.some(x=>x.id!=id&&x.pin==v)){otoast('هذا الرقم مستخدم لموظف آخر — اختر رقمًا مختلفًا');return ogo()}e.pin=v;logA('تغيير رقم سري',e.n);save();otoast('تم الحفظ ✔')}
 /* حوارات داخل الصفحة (confirm/prompt لا تعمل في الصفحات المنشورة) */
@@ -3034,6 +3034,154 @@ try{const bl=new Blob([data],{type}),u=URL.createObjectURL(bl),a=document.create
 
 syncC();render();
 try{if(location.hash=='#driver')mode('dr')}catch(e){}
+</script>
+<script>
+/* ===== v17: shared backend (Supabase). All rules live in the database; nothing here decides who may do what. ===== */
+const SB_URL='https://jcifqowsecazzsmoicrj.supabase.co',SB_KEY='sb_publishable_oeCzia0yWg7j7vVl1I8WKA_iMbJI-UU';
+const SBS_KEY='mbsess';let SBS=null;try{SBS=JSON.parse(localStorage.getItem(SBS_KEY))}catch(e){}
+const sbSave=()=>{try{SBS?localStorage.setItem(SBS_KEY,JSON.stringify(SBS)):localStorage.removeItem(SBS_KEY)}catch(e){}};
+const uname=p=>String(p||'').replace(/\D/g,'');
+async function sbRaw(path,o={},tok){const h={apikey:SB_KEY,'Content-Type':'application/json',Authorization:'Bearer '+(tok||SB_KEY),...(o.headers||{})};
+ const r=await fetch(SB_URL+path,{method:o.method||'GET',headers:h,body:o.body===undefined?undefined:JSON.stringify(o.body)});let j=null;try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,data:j}}
+async function sbToken(){if(!SBS)return null;if(Date.now()>SBS.exp-60000){const r=await sbRaw('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:SBS.refresh}});
+ if(!r.ok){SBS=null;sbSave();return null}SBS={...SBS,access:r.data.access_token,refresh:r.data.refresh_token,exp:Date.now()+r.data.expires_in*1000};sbSave()}return SBS.access}
+async function sb(path,o){const t=await sbToken();return sbRaw(path,o,t)}
+async function rpc(fn,body,anon){const r=anon?await sbRaw('/rest/v1/rpc/'+fn,{method:'POST',body:body||{}}):await sb('/rest/v1/rpc/'+fn,{method:'POST',body:body||{}});return r}
+const ERR={forbidden:'ليس لديك صلاحية',full:'لا تكفي المقاعد المتاحة',not_empty:'السيارة محجوز بها مقاعد بالفعل',no_trip:'الرحلة لم تعد متاحة',bad_phone:'رقم الهاتف غير صحيح',bad_name:'أدخل أسماء جميع الركاب',bad_place:'اكتب مكان الركوب والنزول',bad_n:'عدد غير صحيح',limit:'تم الوصول للحد الأقصى من الحجوزات لهذا الرقم اليوم',reason:'اكتب سبب النقل',same:'نفس الرحلة',bad_input:'بيانات ناقصة',not_found:'غير موجود'};
+const errMsg=r=>(r.data&&r.data.error&&ERR[r.data.error])||(r.status==401?'انتهت الجلسة — سجّل الدخول مرة أخرى':(r.data&&r.data.message)||'تعذر الاتصال بالخادم — حاول مرة أخرى');
+const isOnline=()=>navigator.onLine!==false;
+
+/* ---- mapping ---- */
+const mapPax=r=>({id:r.id,name:r.name,n:r.n,from:r.from_st||'',to:r.to_st||'',p1:r.p1||'',p2:r.p2||'',wa:r.wa||'1',pay:r.pay,paid:+r.paid,fare:+r.fare,vip:r.vip?1:0,note:r.note||'',st:r.st||'',ref:r.ref,seats:r.seats||[],by:r.by_name||'',ts:Date.parse(r.created_at),src:r.src});
+const mapTrip=(r,old)=>({id:r.id,own:true,date:r.trip_date,time:r.dep_time,arr:r.arr_time||'',from:r.from_city,to:r.to_city,vt:r.vt,cap:r.capacity,plate:r.plate||'',drv:r.driver_id||'',clerk:r.clerk_name||'',fs:+r.fare_single,fp:+r.fare_pair,at:r.pickup||'',pub:r.published,cf:r.close_when_full,state:r.state||undefined,img:r.img||'',p:(r.mb_passengers||[]).sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)).map(mapPax),pk:(old&&old.pk)||[],startedAt:old&&old.startedAt,endedAt:old&&old.endedAt,rcDone:old&&old.rcDone});
+const tripRow=v=>({trip_date:v.date,dep_time:v.time,arr_time:v.arr||null,from_city:v.from,to_city:v.to,vt:v.vt||'hiace',capacity:capOf({vt:v.vt}),plate:v.plate,driver_id:v.drv||null,clerk_name:v.clerk||null,fare_single:v.fs,fare_pair:v.fp,pickup:v.at||null,published:v.pub!==false,close_when_full:v.cf!==false,img:v.img||null});
+
+/* ---- staff session + pull ---- */
+let PULLING=0,LASTPULL=0,CFGSNAP='',SEEN=new Set(JSON.parse(localStorage.getItem('mbseen')||'[]')),FIRSTPULL=true;
+const saveSeen=()=>{try{localStorage.setItem('mbseen',JSON.stringify([...SEEN].slice(-500)))}catch(e){}};
+async function sbLogin(user,pin){const u=uname(user);if(u.length<8||!pin)return{ok:false,msg:'اكتب اسم المستخدم والرقم السري'};
+ const r=await sbRaw('/auth/v1/token?grant_type=password',{method:'POST',body:{email:u+'@staff.mobasher.local',password:pin}});
+ if(!r.ok)return{ok:false,msg:r.status==400||r.status==401?'اسم المستخدم أو الرقم السري غير صحيح':'تعذر الاتصال بالخادم'};
+ SBS={access:r.data.access_token,refresh:r.data.refresh_token,exp:Date.now()+r.data.expires_in*1000,uid:r.data.user.id};sbSave();
+ const m=await sb('/rest/v1/mb_staff?select=role,name,active&user_id=eq.'+SBS.uid);
+ if(!m.ok||!m.data||!m.data[0]||!m.data[0].active){SBS=null;sbSave();return{ok:false,msg:'هذا الحساب غير مفعّل'}}
+ return{ok:true,role:m.data[0].role,name:m.data[0].name,uid:SBS.uid}}
+function sbLogout(){SBS=null;sbSave();D.trips=[];D.customers=[];D.wait=[];D.emp=D.emp.filter(e=>!e.uid);CFGSNAP='';try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+async function pullAll(force){if(!SBS||PULLING||(!force&&Date.now()-LASTPULL<3000))return;PULLING=1;
+ try{const from=new Date(Date.now()-60*864e5).toISOString().slice(0,10);
+  const [tr,dir,cfg,wt,cu]=await Promise.all([sb('/rest/v1/mb_trips?select=*,mb_passengers(*)&trip_date=gte.'+from+'&order=trip_date,dep_time'),rpc('mb_staff_directory'),sb('/rest/v1/mb_config?select=key,value'),sb('/rest/v1/mb_wait?select=*&done=eq.false'),(OS.user&&OS.user.role=='owner')?sb('/rest/v1/mb_customers?select=*'):Promise.resolve(null)]);
+  if(tr.status==401)return;
+  if(tr.ok){const old=Object.fromEntries(D.trips.map(t=>[t.id,t]));D.trips=tr.data.map(r=>mapTrip(r,old[r.id]));
+   if(FIRSTPULL){D.trips.forEach(t=>t.p.forEach(x=>SEEN.add(x.id)));FIRSTPULL=false;saveSeen()}else queueSiteMsgs()}
+  if(dir.ok&&Array.isArray(dir.data)){const keep=Object.fromEntries(D.emp.map(e=>[e.id,e]));const local=D.emp.filter(e=>!e.uid);
+   D.emp=[...dir.data.filter(s=>s.role!='owner'&&s.active).map(s=>({...(keep[s.user_id]||{sal:0,tx:[]}),id:s.user_id,uid:s.user_id,n:s.name,r:s.role=='driver'?'سائق':'حجز',ph:s.phone||''})),...local]}
+  if(cfg.ok){const c=Object.fromEntries(cfg.data.map(x=>[x.key,x.value]));if(c.cities){D.cities=c.cities}if(c.fares)D.fares=c.fares;if(c.contacts)D.contacts=c.contacts;if(c.clerk_perms)D.perms=c.clerk_perms;
+   syncC();CFGSNAP=cfgJson()}
+  if(wt.ok)D.wait=wt.data.map(w=>({id:w.id,key:tkey(w.trip_date,w.from_city,w.to_city,w.dep_time),name:w.name,phone:w.phone,done:0}));
+  if(cu&&cu.ok)D.customers=cu.data.map(c=>({id:c.phone,k:nph(c.phone),name:c.name,phone:c.phone,from:c.from_st,to:c.to_st,consent:c.consent}));
+  LASTPULL=Date.now();try{localStorage.setItem(KEY,JSON.stringify({...D,trips:[],customers:[],wait:[]}))}catch(e){}
+  uiRefresh()}catch(e){console.error('pull',e)}finally{PULLING=0}}
+function uiRefresh(){const ae=document.activeElement,typing=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName);if(typing||OS.form||OS.modal||OS.dlg||OS.mv)return;
+ const op=document.getElementById('opw').style.display!='none',dr=document.getElementById('drw').style.display!='none';if(op&&OS.user)ogo();else if(dr&&typeof DR!='undefined'&&DR.user&&!DR.m)drGo()}
+/* new site bookings -> WhatsApp confirmation queue on this device (once per booking) */
+function queueSiteMsgs(){let n=0;D.trips.forEach(t=>t.p.forEach(x=>{if(x.src=='site'&&!SEEN.has(x.id)){SEEN.add(x.id);if(OS.user&&can('msgs')){D.msgs.push({id:uid(),kind:'cust',to:x.p1,name:x.name,text:custText(t,x),status:'pending'});n++}}else SEEN.add(x.id)}));saveSeen();if(n){save();updBadge()}}
+const cfgJson=()=>JSON.stringify({cities:D.cities,fares:D.fares,contacts:D.contacts,clerk_perms:D.perms});
+let CFGBUSY=0;async function pushCfg(){if(!SBS||!OS.user||OS.user.role!='owner'||CFGBUSY)return;const j=cfgJson();if(j==CFGSNAP)return;CFGBUSY=1;
+ try{const o=JSON.parse(j),rows=Object.keys(o).map(k=>({key:k,value:o[k],updated_at:new Date().toISOString()}));
+  const r=await sb('/rest/v1/mb_config?on_conflict=key',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:rows});if(r.ok)CFGSNAP=j;else otoast('تعذر حفظ الإعدادات على الخادم')}finally{CFGBUSY=0}}
+var save=function(){try{localStorage.setItem(KEY,JSON.stringify({...D,trips:[],customers:[],wait:[]}))}catch(e){}pushCfg()};
+
+/* ---- public side (customers): trips and availability come from the server ---- */
+let PUB=[],PUBAT=0;
+async function pullPub(){const[a,c]=await Promise.all([rpc('mb_public_trips',{},1),rpc('mb_public_config',{},1)]);
+ if(a.ok&&Array.isArray(a.data)){PUB=a.data;PUBAT=Date.now()}
+ if(c.ok&&c.data){if(c.data.cities&&c.data.cities.length>1&&!SBS){D.cities=c.data.cities;D.fares=c.data.fares||D.fares;if(c.data.contacts)D.contacts=c.data.contacts;syncC()}}
+ try{if(S.v=='res'||S.v=='sched'||S.v=='home')render()}catch(e){}}
+function pubList(date,f0,t0){return PUB.filter(x=>x.trip_date==date&&(!f0||x.from_city==f0)&&(!t0||x.to_city==t0)).map(x=>{const a=hm(x.dep_time),b=x.arr_time?hm(x.arr_time):0,km=Math.abs((KM[x.from_city]??0)-(KM[x.to_city]??0));
+ return{id:x.id,opsId:x.id,f:x.from_city,t:x.to_city,tm:a,v:VEH[x.vt]?x.vt:'hiace',date:x.trip_date,price:+x.fare_single,dur:b?((b-a+1440)%1440):Math.round(km/55*60+10),at:x.pickup||'',left:x.seats_left,cap:x.capacity}})}
+function genTrips(){return pubList(S.date,S.f,S.t)}
+var bookedSet=tr=>{const s=new Set();if(tr&&tr.left!=null){const k=Math.max(0,seatsOf(tr.v)-tr.left);for(let i=1;i<=k;i++)s.add(i)}return s};
+var BOOKING=0;
+async function confirmB(){if(BOOKING)return;if(S.pass.some(p=>p.trim().length<3))return toast('أدخل أسماء جميع الركاب');if(!/^01[0125]\d{8}$/.test(S.phone))return toast('رقم الهاتف غير صحيح');if((S.board||'').trim().length<2)return toast('اكتب مكان الركوب');if((S.drop||'').trim().length<2)return toast('اكتب مكان النزول');
+ BOOKING=1;toast('جارٍ تأكيد الحجز…');const tr=S.trip,n=S.full?seatsOf(tr.v):S.pass.length;
+ try{const r=await rpc('mb_public_book',{p_trip:tr.opsId||tr.id,p_names:S.pass.map(x=>x.trim()),p_phone:S.phone,p_n:S.full?S.pass.length:n,p_board:S.board.trim(),p_drop:S.drop.trim(),p_consent:!!S.consent,p_full:!!S.full},1);
+  if(!r.ok||!r.data||!r.data.ok){toast(errMsg(r));if(r.data&&(r.data.error=='full'||r.data.error=='no_trip'||r.data.error=='not_empty')){await pullPub();S.hist=['home'];S.v='res';render()}return}
+  const d=r.data,b={ref:d.ref,trip:tr,name:S.pass[0]+(S.pass.length>1?` +${ar(S.pass.length-1)}`:''),pass:[...S.pass],phone:S.phone,consent:!!S.consent,board:S.board.trim(),drop:S.drop.trim(),seats:d.seats,total:+d.fare,date:tr.date,full:S.full,n:d.seats.length};
+  A.bookings.unshift(b);saveMine();S.consent=false;S.ticket=b;S.hist=['home'];S.v='ticket';render();scrollTo(0,0);pullPub()}
+ catch(e){console.error(e);toast('تعذر الاتصال بالخادم — حاول مرة أخرى')}finally{BOOKING=0}}
+function saveMine(){try{localStorage.setItem('mbmine',JSON.stringify(A.bookings.filter(b=>!b.demo)))}catch(e){}}
+try{const m=JSON.parse(localStorage.getItem('mbmine')||'[]');m.forEach(b=>A.bookings.unshift(b))}catch(e){}
+function cancelB(){toast('للإلغاء تواصل مع الإدارة')}
+async function subWait(){const t=S.wt,n=$('wn').trim(),p=$('wp');if(n.length<2)return toast('اكتب اسمك');if(!/^01[0125]\d{8}$/.test(p))return toast('رقم الواتساب غير صحيح');
+ const r=await rpc('mb_public_wait',{p_date:t.date,p_time:hhmm(t.tm),p_from:t.f,p_to:t.t,p_name:n,p_phone:p},1);
+ if(r.data&&r.data.error=='dup')return toast('رقمك مسجل بالفعل');if(!r.ok||!r.data||!r.data.ok)return toast(errMsg(r));toast('✅ تم التسجيل — ستصلك رسالة عند توفر مقعد');back()}
+function nextTripsBlock(){const L=PUB.filter(x=>x.from_city==S.f&&x.to_city==S.t&&x.trip_date>S.date).slice(0,3);
+const call=(D.contacts||[]).map(c=>`<a class="chip" href="tel:${c.num}" style="text-decoration:none">📞 ${c.num}</a>`).join(' ');
+return`<div class="empty"><b>لا توجد رحلات في هذا اليوم لهذا الخط</b>${L.length?`<div style="margin-top:12px">أقرب رحلات متاحة:</div>${L.map(x=>`<button class="btn sm gold" style="margin:6px 4px" onclick="S.date='${x.trip_date}';render()">${fd(x.trip_date)} · ${t12(hm(x.dep_time))} · احجز</button>`).join('')}`:`<div style="margin-top:10px;font-size:13px">لا توجد رحلات على هذا الخط حاليًا. للحجز تواصل معنا:</div><div style="margin-top:8px">${call}</div>`}<div style="margin-top:12px"><button class="btn sm" onclick="go('sched')">🗓 جدول المواعيد</button></div></div>`}
+
+/* ---- staff login ---- */
+function loginV(){return`<div class="card" style="margin-top:24px;text-align:center"><img src="${LOGO}" style="height:96px;border-radius:14px;margin:0 auto 10px;display:block"><b style="font-size:18px">تسجيل الدخول</b><label style="text-align:start;margin-top:12px">اسم المستخدم (رقم التليفون)</label><input id="lg_u" type="tel" inputmode="numeric" autocomplete="username" style="text-align:center" value="${OS.lastUser||''}"><label style="text-align:start">الرقم السري</label><input id="lg_p" type="password" autocomplete="current-password" maxlength="64" style="text-align:center;letter-spacing:6px" onkeydown="if(event.key=='Enter')doLogin()"><button class="btn" onclick="doLogin()">دخول</button><div class="mut" style="margin-top:10px">الحساب والرقم السري يحددهما المالك من شاشة الموظفين</div><button class="btn o" onclick="mode('dr')">🧑‍✈️ دخول السائق</button></div>`}
+async function doLogin(){const u=document.getElementById('lg_u').value,p=document.getElementById('lg_p').value;OS.lastUser=u;otoast('جارٍ الدخول…');const r=await sbLogin(u,p);if(!r.ok)return otoast(r.msg);
+ if(r.role=='driver'){sbLogout();return otoast('هذا حساب سائق — استخدم "دخول السائق"')}
+ OS.user={role:r.role,name:r.name,uid:r.uid};OS.tab='trips';OS.tid=null;FIRSTPULL=true;ogo();pullAll(true)}
+function logout(){sbLogout();OS.user=null;OS.tab='trips';OS.tid=null;OS.form=0;ogo()}
+function drLogin(){return`<div class="card" style="margin-top:20px;text-align:center"><img src="${LOGO}" style="height:90px;border-radius:14px;display:block;margin:0 auto 10px"><b style="font-size:18px">تطبيق السائق</b><label style="text-align:start">اسم المستخدم (رقم التليفون)</label><input id="d_u" type="tel" inputmode="numeric" autocomplete="username" style="text-align:center"><label style="text-align:start">الرقم السري</label><input id="d_p" type="password" autocomplete="current-password" maxlength="64" style="text-align:center;letter-spacing:6px"><button class="btn" onclick="drLog()">دخول</button><div class="mut" style="margin-top:8px">الرقم السري يعطيه لك المالك</div></div>`}
+async function drLog(){const r=await sbLogin(document.getElementById('d_u').value,document.getElementById('d_p').value);if(!r.ok)return drToast(r.msg);if(r.role!='driver'){sbLogout();return drToast('هذا الحساب ليس حساب سائق')}
+ DR.user={id:r.uid,n:r.name,uid:r.uid};DR.tid=null;FIRSTPULL=true;await pullAll(true);drGo()}
+function drOut(){drStop();DR.user=null;DR.tid=null;sbLogout();drGo()}
+
+/* ---- seat-critical and permissioned writes go to the server first ---- */
+async function srv(fn,body){const r=await rpc(fn,body);if(r.ok&&r.data&&r.data.ok!==false)return r;otoast(errMsg(r));if(typeof drToast=='function'&&document.getElementById('drw').style.display!='none')drToast(errMsg(r));await pullAll(true);return null}
+async function addP(){if(!can('pax_add'))return otoast('ليس لديك صلاحية');const t=T(),n=+$('pn'),name=$('pnm').trim();if(!name||!$('pp1'))return otoast('اكتب الاسم ورقم التليفون');
+ const fr=+$('pf')||fare(t,n),pm=$('pm'),pd=pm=='لم يدفع'?0:(+$('ppd')||0);otoast('جارٍ التسجيل…');
+ const r=await rpc('mb_staff_book',{p_trip:t.id,p_name:name,p_n:n,p_from:$('pfr')||null,p_to:$('pto')||null,p_p1:$('pp1'),p_p2:$('pp2')||null,p_wa:$('pw'),p_pay:pm,p_paid:pd,p_fare:fr,p_vip:ck('pvip'),p_note:$('pnote')||null});
+ if(!r.ok||!r.data||!r.data.ok){otoast(r.data&&r.data.error=='full'?'لا تكفي المقاعد: المتاح '+(r.data.left??0):errMsg(r));return pullAll(true)}
+ await pullAll(true);const t2=D.trips.find(x=>x.id==t.id),x=t2&&t2.p.find(z=>z.ref==r.data.ref);if(!x)return ogo();
+ logA('تسجيل عميل',name+' — '+t2.from+'←'+t2.to);if(bl(x))otoast('⛔ تنبيه: هذا العميل في القائمة السوداء');if(cnt(t2)>=capOf(t2)&&t2.cf!==false)queueDM(t2,'full');askCust(t2,x);save();ogo();if(cnt(t2)>=capOf(t2))otoast(`🔔 اكتمل عدد الرحلة ${cnt(t2)}/${capOf(t2)}`)}
+async function vp(id){if(!can('pax_edit'))return otoast('ليس لديك صلاحية');const x=P(id);if(await srv('mb_pax_patch',{p_id:id,p_patch:{vip:!x.vip}})){await pullAll(true);ogo()}}
+function onote(id){if(!can('pax_edit'))return otoast('ليس لديك صلاحية');const x=P(id);askVal('الملاحظة',x.note||'',async a=>{if(await srv('mb_pax_patch',{p_id:id,p_patch:{note:a}})){await pullAll(true);ogo()}})}
+function pay(id){if(!can('pax_pay'))return otoast('ليس لديك صلاحية');const x=P(id);askVal('المبلغ المدفوع (المتبقي '+(x.fare-x.paid)+' ج.م)',Math.max(0,x.fare-x.paid),async a=>{if(a&&+a>0){if(await srv('mb_pax_pay',{p_id:id,p_amount:+a,p_method:null})){logA('تسجيل دفع',x.name+' '+a+' ج.م');await pullAll(true);ogo()}}},'number')}
+function delP(id){if(!can('pax_del'))return otoast('ليس لديك صلاحية');ask('حذف العميل من الكشف؟',async()=>{const t=T(),q=t.p.find(z=>z.id==id);if(!q)return;const r=await srv('mb_pax_delete',{p_id:id});if(!r)return;await pullAll(true);const t2=D.trips.find(z=>z.id==t.id)||t;const c=notifyWait(t2,q.n);if(c)otoast('💬 جُهّزت '+c+' رسالة لقائمة الانتظار — راجعها من أيقونة 💬');logA('حذف عميل من الكشف',q.name+' — '+t.from+'←'+t.to);ogo()})}
+async function doMove(){if(!can('pax_move'))return otoast('ليس لديك صلاحية');const t=T(),to=D.trips.find(z=>z.id==$('mvt')),x=t.p.find(p=>p.id==OS.mv.pid),rs=$('mvr').trim();if(!to||!x)return otoast('اختر الرحلة الجديدة');if(!rs)return otoast('اكتب سبب النقل');
+ const r=await rpc('mb_move',{p_id:x.id,p_to:to.id,p_reason:rs});if(!r.ok||!r.data||!r.data.ok){otoast(r.data&&r.data.error=='full'?'الرحلة الجديدة لا تتسع: المتاح '+(r.data.left??0):errMsg(r));return pullAll(true)}
+ OS.mv=null;await pullAll(true);const to2=D.trips.find(z=>z.id==to.id),x2=to2&&to2.p.find(p=>p.id==x.id),t2=D.trips.find(z=>z.id==t.id);if(t2)notifyWait(t2,x.n);if(to2&&cnt(to2)>=capOf(to2)&&to2.cf!==false)queueDM(to2,'full');logA('نقل راكب',x.name+' إلى '+to.plate);if(x2)askCust(to2,x2,'move');save();ogo();otoast('تم نقل '+x.name+' ✔')}
+async function saveT(){const ed=OS.form!==1,t0=ed?D.trips.find(x=>x.id==OS.form):null;if(!can(ed?'trip_edit':'trip_add'))return otoast('ليس لديك صلاحية');const p=$('tfpl').trim();if(!p)return otoast('اكتب رقم العربية');if(!$('tfd')||!$('tft'))return otoast('حدد التاريخ ووقت التحرك');if(!D.plates.includes(p))D.plates.push(p);
+ const v={date:$('tfd'),time:$('tft'),arr:$('tfa'),from:$('tff'),to:$('tfo'),at:$('tfp').trim(),drv:$('tfdr'),plate:p,vt:$('tfvt'),clerk:$('tfcl'),fs:+$('tffs'),fp:+$('tffp'),cf:ck('tfcf'),pub:ck('tfpub'),img:OS.tmp.carImg||''};
+ if(ed&&t0&&capOf(v)<cnt(t0))return otoast('عدد الركاب الحاليين ('+cnt(t0)+') أكبر من سعة هذا النوع');
+ const row=tripRow(v);let r;if(ed&&t0)r=await sb('/rest/v1/mb_trips?id=eq.'+t0.id,{method:'PATCH',headers:{Prefer:'return=representation'},body:row});else r=await sb('/rest/v1/mb_trips',{method:'POST',headers:{Prefer:'return=representation'},body:row});
+ if(!r.ok||!r.data||!r.data.length){otoast(r.status==403||r.status==401?'ليس لديك صلاحية':'تعذر حفظ الرحلة: '+((r.data&&r.data.message)||''));return pullAll(true)}
+ if(ed&&t0){const ok=tkey(t0.date,t0.from,t0.to,t0.time),nk=tkey(v.date,v.from,v.to,v.time);D.wait.forEach(w=>{if(w.key==ok)w.key=nk})}else OS.tf=v.date;
+ OS.form=0;OS.tmp.carImg='';save();await pullAll(true);ogo();{const t1=D.trips.find(x=>x.id==r.data[0].id),vs=t1&&visStatus(t1);if(vs&&vs.startsWith('⚠️'))otoast(vs)}}
+function delTrip(id){if(!can('trip_del'))return otoast('ليس لديك صلاحية');const t=D.trips.find(x=>x.id==id);if(!t)return;ask('حذف رحلة '+t.from+' ← '+t.to+' ('+fd(t.date)+')'+(t.p.length?' وبها '+cnt(t)+' راكب':'')+'؟ لا يمكن التراجع.',async()=>{const r=await sb('/rest/v1/mb_trips?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!r.ok||!r.data||!r.data.length){otoast('ليس لديك صلاحية أو تعذر الحذف');return pullAll(true)}logA('حذف رحلة',t.from+'←'+t.to+' '+t.date);if(OS.tid==id)OS.tid=null;await pullAll(true);ogo()})}
+function notifyWait(t,n){const k=tkey(t.date,t.from,t.to,t.time),W=D.wait.filter(w=>w.key==k&&!w.done).slice(0,n);W.forEach(w=>{w.done=1;sb('/rest/v1/mb_wait?id=eq.'+w.id,{method:'PATCH',body:{done:true}});D.msgs.push({id:uid(),kind:'wait',to:w.phone,name:w.name,text:`أهلًا ${w.name} 👋\nتوفر مقعد في رحلة ${t.from} ← ${t.to}\n📅 ${fdw(t.date)} الساعة ${tm(t.time)}\nللحجز الآن: ${location.href.split('#')[0]}\n(المقعد لأول من يحجز)`,status:'pending'})});save();updBadge();return W.length}
+/* driver app */
+async function drSt(id,s){const x=drT().p.find(p=>p.id==id),nv=x.st==s?'':s;if(await srv('mb_pax_patch',{p_id:id,p_patch:{st:nv}})){await pullAll(true);drGo()}}
+async function drPay(){const t=drT(),x=t.p.find(p=>p.id==DR.m.pid),a=+$('d_a');if(!(a>0))return drToast('اكتب المبلغ');const mt=$('d_m');if(await srv('mb_pax_pay',{p_id:x.id,p_amount:a,p_method:mt})){DR.m=null;await pullAll(true);drGo();drToast('تم تسجيل '+m(a)+' ✔')}}
+async function drStart(){const t=drT();if(await srv('mb_trip_state',{p_trip:t.id,p_state:'run'})){t.startedAt=Date.now();await pullAll(true);const t2=drT();if(t2)t2.startedAt=t.startedAt;drTrack();drGo()}}
+async function drEnd(){const t=drT(),ca=cashIn(t);drStop();if(await srv('mb_trip_state',{p_trip:t.id,p_state:'done'})){if(ca>0&&!t.rcDone){D.rc.push({no:D.rc.length+1001,d:t.date,a:ca,w:`${DR.user.n} — ${t.from}←${t.to}`,n:'تحصيل نقدي من تطبيق السائق'});}DR.m=null;save();await pullAll(true);drGo()}}
+/* employees = staff accounts */
+var genPin=()=>String(100000+(crypto.getRandomValues(new Uint32Array(1))[0]%900000));
+async function empAdd(){const n=$('en').trim(),r=$('er'),ph=$('eph');if(!n)return;
+ if(r=='سائق'||r=='حجز'){if(uname(ph).length<8)return otoast('اكتب رقم التليفون — هو اسم المستخدم للدخول');const pin=genPin();const x=await rpc('mb_create_staff',{p_name:n,p_phone:ph,p_pin:pin,p_role:r=='سائق'?'driver':'clerk'});
+  if(!x.ok){return otoast(x.data&&/exists/.test(x.data.message||'')?'هذا الرقم مسجل بالفعل':'تعذر إنشاء الحساب')}
+  await pullAll(true);const e=D.emp.find(z=>z.uid==x.data);if(e){e.sal=+$('esl')||0;e.img=OS.tmp.drvImg||''}OS.tmp.drvImg='';save();ogo();
+  ask('تم إنشاء الحساب ✔<br>اسم المستخدم: <b dir="ltr">'+uname(ph)+'</b><br>الرقم السري: <b dir="ltr">'+pin+'</b><br><small>سجّله الآن وسلّمه للموظف — لن يظهر مرة أخرى.</small>',()=>{});return}
+ D.emp.push({id:uid(),n,r,ph,sal:+$('esl')||0,tx:[],img:OS.tmp.drvImg||''});OS.tmp.drvImg='';save();ogo();otoast('تمت الإضافة')}
+function setPin(id,v){v=v.trim();if(!/^\d{6,12}$/.test(v)){otoast('الرقم السري من 6 إلى 12 رقمًا');return ogo()}rpc('mb_set_pin',{p_user:id,p_pin:v}).then(r=>{if(r.ok){logA('تغيير رقم سري',(D.emp.find(x=>x.id==id)||{}).n);otoast('تم الحفظ ✔')}else otoast('تعذر تغيير الرقم السري');ogo()})}
+async function saveEmp(id){const e=D.emp.find(x=>x.id==id),n=$('ee_n').trim();if(!n)return otoast('اكتب الاسم');
+ if(e.uid){const r=await rpc('mb_update_staff',{p_user:e.uid,p_name:n,p_active:true});if(!r.ok)return otoast('تعذر الحفظ')}
+ e.n=n;e.sal=+$('ee_s')||0;e.img=OS.tmp.drvImg||'';if(!e.uid){e.r=$('ee_r');e.ph=$('ee_p')}OS.tmp.drvImg='';OS.eedit=0;logA('تعديل موظف',n);save();await pullAll(true);ogo()}
+function delEmp(id){const e=D.emp.find(x=>x.id==id),n=D.trips.filter(t=>t.drv==id&&t.date>=td).length;ask('حذف الموظف '+e.n+'؟'+(n?' عنده '+n+' رحلة قادمة ستبقى بدون سائق.':'')+' يُحذف معه حسابه وسجل سلفه ومرتبه.',async()=>{if(e.uid){const r=await rpc('mb_delete_staff',{p_user:e.uid});if(!r.ok)return otoast('تعذر الحذف')}D.emp=D.emp.filter(x=>x.id!=id);OS.eid=null;OS.eedit=0;logA('حذف موظف',e.n);save();await pullAll(true);ogo()})}
+function custUpsert(){}
+function custConsent(id){if(!OS.user||OS.user.role!='owner')return;ask('سحب موافقة هذا العميل على الحملات؟',async()=>{const c=D.customers.find(x=>x.id==id);const r=await sb('/rest/v1/mb_customers?phone=eq.'+encodeURIComponent(id),{method:'PATCH',body:{consent:false}});if(r.ok){c.consent=false;logA('سحب موافقة عميل',c.name||c.phone);save();ogo()}else otoast('تعذر الحفظ')})}
+function custDel(id){if(!OS.user||OS.user.role!='owner')return;const c=D.customers.find(x=>x.id==id);ask('حذف بيانات '+(c.name||c.phone)+' نهائيًا؟',async()=>{const r=await sb('/rest/v1/mb_customers?phone=eq.'+encodeURIComponent(id),{method:'DELETE'});if(r.ok){D.customers=D.customers.filter(x=>x.id!=id);logA('حذف بيانات عميل',c.name||c.phone);save();ogo()}else otoast('تعذر الحذف')})}
+
+/* ---- boot ---- */
+(async()=>{try{if(SBS&&await sbToken()){const m=await sb('/rest/v1/mb_staff?select=role,name,active&user_id=eq.'+SBS.uid);if(m.ok&&m.data&&m.data[0]&&m.data[0].active){const u=m.data[0];if(u.role=='driver'){DR.user={id:SBS.uid,n:u.name,uid:SBS.uid}}else{OS.user={role:u.role,name:u.name,uid:SBS.uid}}await pullAll(true)}else{SBS=null;sbSave()}}}catch(e){console.error(e)}
+ pullPub();setInterval(()=>{if(document.hidden)return;if(SBS)pullAll();else if(document.getElementById('cuw').style.display!='none')pullPub()},10000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){SBS?pullAll(true):pullPub()}});
+ try{const op=document.getElementById('opw').style.display!='none',dr=document.getElementById('drw').style.display!='none';if(op&&OS.user)ogo();if(dr)drGo()}catch(e){}})();
+
 </script>
 </body>
 </html>
