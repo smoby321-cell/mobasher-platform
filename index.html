@@ -2758,12 +2758,30 @@ function updBadge(){const e=document.getElementById('mb');if(e){const n=D.msgs.f
 /* cities + fares */
 function citiesV(){const cities=D.cities.filter(c=>c.type!=='b'),subs=D.cities.filter(c=>c.type=='b');
 const psel=(c)=>`<select onchange="setParent('${c.n}',this.value)" style="font-size:12px;padding:4px 6px;border-radius:8px;max-width:130px;width:auto"><option value=""${!c.p?' selected':''}>— بدون —</option>${cities.map(x=>`<option value="${x.n}"${c.p==x.n?' selected':''}>${x.n}</option>`).join('')}</select>`;
-const row=(c,sub)=>`<div class="li"${sub?' style="padding-inline-start:22px"':''}><div><b>${sub?'↳ ':'🏙 '}${c.n}</b><small>${sub?('محطة فرعية'+(c.p?' · تابعة لـ '+c.p:'')):('مدينة'+(c.km!==''&&c.km!=null?' · موضع '+c.km+' كم':' · بدون موضع'))}</small></div><span style="display:flex;gap:2px;align-items:center">${sub?psel(c):''}<button class="ib" onclick="moveCity('${c.n}',-1)" title="تحريك لأعلى">▲</button><button class="ib" onclick="moveCity('${c.n}',1)" title="تحريك لأسفل">▼</button><button class="ib" onclick="delCity('${c.n}')">🗑</button></span></div>`;
+const row=(c,sub)=>`<div class="li"${sub?' style="padding-inline-start:22px"':''}><div><b>${sub?'↳ ':'🏙 '}${c.n}</b><small>${sub?('محطة فرعية'+(c.p?' · تابعة لـ '+c.p:'')):('مدينة'+(c.km!==''&&c.km!=null?' · موضع '+c.km+' كم':' · بدون موضع'))}</small></div><span style="display:flex;gap:2px;align-items:center">${sub?psel(c):''}<button class="ib" onclick="moveCity('${c.n}',-1)" title="تحريك لأعلى">▲</button><button class="ib" onclick="moveCity('${c.n}',1)" title="تحريك لأسفل">▼</button><button class="ib" onclick="editCity('${c.n}')" title="تعديل الاسم">✏️</button><button class="ib" onclick="delCity('${c.n}')">🗑</button></span></div>`;
 const un=subs.filter(x=>!x.p||!cities.some(c=>c.n==x.p));
 return `<h2>🏙 المدن والمحطات</h2><div class="card">${cities.map(c=>row(c,0)+subs.filter(x=>x.p==c.n).map(x=>row(x,1)).join('')).join('')}${un.length?`<div class="li" style="background:#fef3c7;border-radius:10px"><div><b>⚠️ محطات فرعية بدون مدينة</b><small>اختار المدينة من القائمة اللي جنب كل محطة، وهتنزل تحتها على طول</small></div></div>`+un.map(x=>row(x,1)).join(''):''}</div><div class="card"><b>＋ إضافة مدينة / محطة فرعية</b><div class="g2">${f('الاسم','cnm')}${f('الموضع على الخط (كم) — اختياري','ckm','number','')}</div><label>النوع</label>${sel('cty',[['c','مدينة'],['b','محطة فرعية']])}<label>المدينة التابعة لها (للمحطة الفرعية)</label>${sel('cp',[['','— بدون —'],...cities.map(c=>[c.n,c.n])])}<div class="mut" style="margin-top:6px">المحطة الفرعية تظهر تحت المدينة اللي تختارها. لو سبت الموضع فاضي بتاخد موضع المدينة، وتقدر تحدد موضعها بنفسك لو بعيدة.</div><button class="btn" onclick="addCity()">إضافة</button></div>`}
 function setParent(n,p){const c=D.cities.find(x=>x.n==n);if(!c)return;c.p=p||'';
  if(p&&(c.km===''||c.km==null)){const pc=D.cities.find(x=>x.n==p);if(pc)c.km=pc.km}
  syncC();save();ogo()}
+function editCity(n){if(!can('cities'))return otoast('ليس لديك صلاحية');const c=D.cities.find(x=>x.n==n);if(!c)return;askVal('الاسم الجديد لـ «'+n+'»',n,v=>{const nn=(v||'').trim();if(!nn)return otoast('اكتب الاسم');if(nn==n)return;if(D.cities.some(x=>x.n==nn))return otoast('الاسم موجود بالفعل — اختر اسمًا مختلفًا');renameCity(n,nn)})}
+function renameCity(old,nu){const ids=[];
+ D.cities.forEach(c=>{if(c.n==old)c.n=nu;if(c.type=='b'&&c.p==old)c.p=nu});
+ const nf={};Object.keys(D.fares||{}).forEach(k=>{const p=k.split('|').map(x=>x==old?nu:x);nf[[p[0],p[1]].sort().join('|')]=D.fares[k]});D.fares=nf;
+ (D.trips||[]).forEach(t=>{let ch=0;
+  if(t.from==old){t.from=nu;ch=1}if(t.to==old){t.to=nu;ch=1}
+  if(Array.isArray(t.stops)&&t.stops.indexOf(old)>=0){t.stops=t.stops.map(s=>s==old?nu:s);ch=1}
+  (t.p||[]).forEach(x=>{if(x.from==old){x.from=nu;ch=1}if(x.to==old){x.to=nu;ch=1}});
+  if(ch&&t.own&&t.id)ids.push(t.id)});
+ (D.wait||[]).forEach(w=>{const a=(w.key||'').split('|');if(a.indexOf(old)>=0)w.key=a.map(x=>x==old?nu:x).join('|')});
+ (D.customers||[]).forEach(cu=>{if(cu.from==old)cu.from=nu;if(cu.to==old)cu.to=nu});
+ syncC();logA('تعديل اسم محطة أو مدينة',old+' ← '+nu);save();ogo();otoast('تم تعديل الاسم ✔');
+ if(ids.length)pushRenameTrips(ids)}
+async function pushRenameTrips(ids){if(!SBS)return;
+ for(const id of ids){const t=D.trips.find(x=>x.id==id);if(!t)continue;
+  const r1=await sb('/rest/v1/mb_trips?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:{from_city:t.from,to_city:t.to,stops:(t.stops&&t.stops.length?t.stops:null)}});
+  if(!r1.ok){otoast('تعذر تحديث رحلة على الخادم');return}
+  for(const x of (t.p||[])){if(!x.id)continue;await sb('/rest/v1/mb_passengers?id=eq.'+x.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:{from_st:x.from,to_st:x.to}})}}}
 function moveCity(n,dir){const L=D.cities,i=L.findIndex(c=>c.n==n);if(i<0)return;const c=L[i],same=x=>x.type==c.type&&(x.p||'')==(c.p||'');
  let j=-1;
  if(dir<0){for(let k=i-1;k>=0;k--){if(same(L[k])){j=k;break}}}else{for(let k=i+1;k<L.length;k++){if(same(L[k])){j=k;break}}}
