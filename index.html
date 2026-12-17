@@ -2752,7 +2752,7 @@ function ogo(){updBadge();if(OS.user&&!tabOk())OS.tab='trips';const y=scrollY;oa
 const tkey=(d,f_,t_,h)=>[d,f_,t_,h].join('|'),hhmm=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
 D.cities=D.cities||CITIES.map(c=>({n:c[0],km:c[1],type:'c'}));D.fares=D.fares||{};D.wait=D.wait||[];D.msgs=D.msgs||[];
 const waitN=t=>D.wait.filter(w=>w.key==tkey(t.date,t.from,t.to,t.time)&&!w.done).length;
-function syncC(){D.cities.sort((a,b)=>a.km-b.km);CITIES=D.cities.map(c=>[c.n,c.km,c.type]);KM=Object.fromEntries(CITIES);FARES=D.fares;if(!KM[S.f])S.f=CITIES[0][0];if(!KM[S.t]||S.t==S.f)S.t=CITIES[CITIES.length-1][0]}
+function syncC(){CITIES=D.cities.slice().sort((a,b)=>a.km-b.km).map(c=>[c.n,c.km,c.type]);KM=Object.fromEntries(CITIES);FARES=D.fares;if(!KM[S.f])S.f=CITIES[0][0];if(!KM[S.t]||S.t==S.f)S.t=CITIES[CITIES.length-1][0]}
 function opsCount(tr){const t=tr.opsId?D.trips.find(x=>x.id==tr.opsId):D.trips.find(x=>x.date==tr.date&&x.time==hhmm(tr.tm)&&x.from==tr.f&&x.to==tr.t);return t?cnt(t):null}
 function updBadge(){const e=document.getElementById('mb');if(e){const n=D.msgs.filter(q=>q.status=='pending').length;e.textContent=n?n:''}}
 /* cities + fares */
@@ -2786,7 +2786,7 @@ function moveCity(n,dir){const L=D.cities,i=L.findIndex(c=>c.n==n);if(i<0)return
  let j=-1;
  if(dir<0){for(let k=i-1;k>=0;k--){if(same(L[k])){j=k;break}}}else{for(let k=i+1;k<L.length;k++){if(same(L[k])){j=k;break}}}
  if(j<0)return otoast(dir<0?'دي أول واحدة في مجموعتها':'دي آخر واحدة في مجموعتها');
- const t=L[i];L[i]=L[j];L[j]=t;L.forEach((x,k)=>x.o=k);syncC();save();ogo()}
+ const t=L[i];L[i]=L[j];L[j]=t;L.forEach((x,k)=>x.o=k);syncC();save();ogo();otoast('تم الترتيب ✔')}
 function addCity(){const n=$('cnm').trim(),k=$('ckm'),ty=$('cty'),par=$('cp')||'';if(!n)return otoast('اكتب الاسم');if(D.cities.some(c=>c.n==n))return otoast('الاسم موجود بالفعل');
  if(ty=='b'&&!par)return otoast('اختر المدينة التابعة لها');
  if(ty=='c'&&k==='')return otoast('اكتب موضع المدينة على الخط');
