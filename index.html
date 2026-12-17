@@ -3138,7 +3138,8 @@ var save=function(){try{localStorage.setItem(KEY,JSON.stringify({...D,trips:[],c
 let PUB=[],PUBAT=0;
 async function pullPub(){const[a,c]=await Promise.all([rpc('mb_public_trips',{},1),rpc('mb_public_config',{},1)]);
  if(a.ok&&Array.isArray(a.data)){PUB=a.data;PUBAT=Date.now()}
- if(c.ok&&c.data){if(c.data.cities&&c.data.cities.length>1&&!SBS){D.cities=c.data.cities;D.fares=c.data.fares||D.fares;if(c.data.contacts)D.contacts=c.data.contacts;syncC()}}
+ if(c.ok&&c.data){try{const wasEmpty=!(Array.isArray(PUBSTAFF)&&PUBSTAFF.length);if(Array.isArray(c.data.staff)&&c.data.staff.length){PUBSTAFF=c.data.staff;try{localStorage.setItem('mbstaffpub',JSON.stringify(PUBSTAFF))}catch(e){};if(wasEmpty&&!OS.user&&document.getElementById('opw')&&document.getElementById('opw').style.display!='none')ogo()}}catch(e){}
+  if(c.data.cities&&c.data.cities.length>1&&!SBS){D.cities=c.data.cities;D.fares=c.data.fares||D.fares;if(c.data.contacts)D.contacts=c.data.contacts;syncC()}}
  try{if(S.v=='res'||S.v=='sched'||S.v=='home')render()}catch(e){}}
 function pubList(date,f0,t0){return PUB.filter(x=>x.trip_date==date&&(!f0||x.from_city==f0)&&(!t0||x.to_city==t0)).map(x=>{const a=hm(x.dep_time),b=x.arr_time?hm(x.arr_time):0,km=Math.abs((KM[x.from_city]??0)-(KM[x.to_city]??0));
  return{id:x.id,opsId:x.id,f:x.from_city,t:x.to_city,tm:a,v:VEH[x.vt]?x.vt:'hiace',date:x.trip_date,price:+x.fare_single,dur:b?((b-a+1440)%1440):Math.round(km/55*60+10),at:x.pickup||'',left:x.seats_left,cap:x.capacity,stops:x.stops||[]}})}
