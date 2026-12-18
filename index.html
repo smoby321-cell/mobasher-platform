@@ -3199,8 +3199,10 @@ return`<div class="empty"><b>لا توجد رحلات في هذا اليوم ل�
 
 /* ---- staff login ---- */
 /* ===== v18: the login screen picks a staff name ===== */
-const STAFF_EMBED=[{"n":"المالك","u":"01005821184","r":"owner"},{"n":"طارق فتحى","u":"01070552570","r":"clerk"},{"n":"عاطف منير","u":"01030295989","r":"clerk"},{"n":"عمر مباشر","u":"01033275811","r":"clerk"},{"n":"محمد ابوفارس","u":"01011934879","r":"clerk"}];
-let PUBSTAFF=null;try{PUBSTAFF=JSON.parse(localStorage.getItem('mbstaffpub')||'null')}catch(e){PUBSTAFF=null}
+const STAFF_EMBED=[{"n":"المالك","u":"mobasher","r":"owner"},{"n":"طارق فتحى","u":"tarek","r":"clerk"},{"n":"عاطف منير","u":"atef","r":"clerk"},{"n":"عمر مباشر","u":"omar","r":"clerk"},{"n":"محمد ابوفارس","u":"mohamed","r":"clerk"}];
+let PUBSTAFF=null;try{PUBSTAFF=JSON.parse(localStorage.getItem('mbstaffpub')||'null')}catch(e){PUBSTAFF=null};
+/* v23: drop a cached staff list that still holds phone numbers as the login value */
+try{if(Array.isArray(PUBSTAFF)&&PUBSTAFF.length&&PUBSTAFF.every(x=>/^[0-9]+$/.test(String((x&&x.u)||'')))){PUBSTAFF=null;localStorage.removeItem('mbstaffpub')}}catch(e){}
 function staffDir(){const a=(Array.isArray(PUBSTAFF)&&PUBSTAFF.length)?PUBSTAFF:STAFF_EMBED;
  const own=a.filter(s=>s&&s.r=='owner'),cl=a.filter(s=>s&&s.r!='owner');
  return [...own,...cl].map(s=>({n:(s.r=='owner'?'المالك':(s.n||'—')),u:String(s.u||'').trim()})).filter(s=>s.u.length>=3)}
