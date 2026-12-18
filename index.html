@@ -2588,7 +2588,7 @@ routes:[{n:"فاقوس ⇄ بنها",a:"فاقوس",b:"بنها إقليمي"},{
 trips:[]};
 ["فاقوس|بنها إقليمي","الزقازيق|مطروح","بنها إقليمي|العلمين","ههيا|الضبعة"].forEach((r,i)=>{const[f,t]=r.split('|');const[tm,v]=TIMES[i+1];A.trips.push({id:'T'+i,f,t,tm,v,d:A.drivers[i%5].n,date:today,price:pr(f,t,v)})});
 for(let i=0;i<6;i++){const tr=A.trips[i%4];A.bookings.push({ref:'MB-'+(24810+i*37),trip:tr,name:["سارة أحمد","يوسف حسن","منى خالد","عمر طارق","هدى سمير","كريم علاء"][i],seats:[i+3,i+4].slice(0,1+i%2),total:tr.price*(1+i%2),date:today,demo:1})}
-const S={v:'home',hist:[],f:"فاقوس",t:"مطروح",date:today,pax:1,trip:null,sel:[],full:false,pass:[],phone:"",tab:'ov',ticket:null};
+const S={v:'home',hist:[],f:"فاقوس",t:"مطروح",date:today,pax:1,trip:null,sel:[],full:false,pass:[],phone:"",tab:'ov',ticket:null,pay:'cash'};
 var bookedSet=tr=>{const n=seatsOf(tr.v),h=hash(tr.id+tr.date),s=new Set();const k=0;for(let i=0;i<k;i++)s.add(1+(h*(i+3)+i*7)%n);A.bookings.forEach(b=>{if(b.trip.id===tr.id&&b.trip.date===tr.date)b.seats.forEach(x=>s.add(x))});try{const o=opsCount(tr);if(o!==null){s.clear();A.bookings.forEach(b=>{if(b.trip.id===tr.id&&b.trip.date===tr.date)b.seats.forEach(x=>s.add(x))});for(let i=1;s.size<Math.min(o,n)&&i<=n;i++)s.add(i)}}catch(e){}return s};
 const genTrips0=()=>{const f=S.f,t=S.t,km=Math.abs(KM[f]-KM[t]);const O=D.trips.filter(x=>x.own&&x.date==S.date&&x.from==f&&x.to==t);if(O.length)return O.sort((a,b)=>a.time.localeCompare(b.time)).map(x=>{const a=+x.time.slice(0,2)*60+ +x.time.slice(3,5),b=x.arr?+x.arr.slice(0,2)*60+ +x.arr.slice(3,5):0;return{id:x.id,opsId:x.id,f,t,tm:a,v:(VEH[x.vt]?x.vt:'hiace'),date:x.date,price:x.fs||baseFare(f,t),dur:b?((b-a+1440)%1440):Math.round(km/55*60+10),at:x.at}});return TIMES.map(([tm,v],i)=>({id:`${f}-${t}-${i}`,f,t,tm,v,date:S.date,price:pr(f,t,v),dur:Math.round(km/55*60+between(f,t).length*8+10)})).concat(A.extra.filter(x=>x.f===f&&x.t===t&&x.date===S.date).map(x=>({...x,dur:Math.round(km/55*60+20)})))};
 function go(v){S.hist.push(S.v);S.v=v;render();scrollTo(0,0)}
@@ -2628,7 +2628,7 @@ return`<div class="hm"><div class="hero"><svg class="hero-arc" viewBox="0 0 900 
 <h2>🎫 كيف تحجز؟</h2><ol class="how">${HOW.map((x,i)=>`<li><em>${ar(i+1)}</em><b>${x[0]}</b><div><strong>${x[1]}</strong><small>${x[2]}</small></div></li>`).join('')}</ol>
 <h2>📍 خط السير</h2><div class="card linec"><ol class="line">${ROUTE.map((n,i)=>`<li class="${i==0?'first':''}${i==ROUTE.length-1?' last':''}"><i></i><span>${n}</span></li>`).join('')}</ol></div>
 <h2>💬 أسئلة شائعة</h2><div class="faqs">${FAQ.map(x=>`<details class="faq"><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('')}</div>
-<div class="demo">هذا نموذج تجريبي — لا يتم أي دفع حقيقي والبيانات للتجربة فقط.</div></div></div>`}
+<div class="demo">الدفع في المكتب أو بتحويل إنستاباي — مفيش دفع بالكارت على الموقع.</div></div></div>`}
 function swp(){[S.f,S.t]=[S.t,S.f];render()}
 function px(d){S.pax=Math.max(1,Math.min(12,S.pax+d));render()}
 function search(){if(S.f===S.t)return toast('اختر مدينتين مختلفتين');go('res')}
@@ -2654,7 +2654,7 @@ ${tr.at?`<div class="chip" style="margin-bottom:8px">📍 مكان التحرك:
 function book(){const tr=S.trip;return`<div class="wrap"><h2>📝 بيانات الحجز</h2><div class="card"><b>بيانات المسافرين</b>${S.pass.map((s,i)=>`<label>${S.full?'اسم الحاجز':'الراكب '+ar(i+1)}</label><input type="text" placeholder="الاسم بالكامل" value="${S.pass[i]||''}" oninput="S.pass[${i}]=this.value">`).join('')}
 <label>رقم الهاتف</label><input type="tel" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX" value="${S.phone}" oninput="S.phone=this.value"><label>مكان الركوب (حتى لو من الطريق)</label><input type="text" list="rt_stops" placeholder="اكتب المكان بالتحديد" value="${S.board||''}" oninput="S.board=this.value"><label>مكان النزول</label><input type="text" list="rt_stops" placeholder="اكتب المكان بالتحديد" value="${S.drop||''}" oninput="S.drop=this.value"><datalist id="rt_stops">${[tr.f,...between(tr.f,tr.t),tr.t].map(c=>`<option>${c}</option>`).join('')}</datalist><div style="color:var(--mut);font-size:12px;margin-top:6px">يصل المكان للسائق في الكشف، فاكتب أقرب علامة واضحة.</div><label style="display:flex;gap:8px;align-items:flex-start;color:var(--tx);font-size:13px;margin-top:12px"><input type="checkbox" style="width:auto;margin-top:3px" ${S.consent?'checked':''} onchange="S.consent=this.checked"><span>أوافق على استلام عروض وأخبار المباشر تراڤيل (اختياري). نستخدم بياناتك لإتمام الحجز، وللعروض إذا وافقت.</span></label></div>
 <div class="card" style="margin-top:12px"><b>ملخص الحجز</b><div class="sum"><span>الرحلة</span><span>${tr.f} ← ${tr.t}</span></div><div class="sum"><span>الموعد</span><span>${fd(tr.date)} · ${t12(tr.tm)}</span></div><div class="sum"><span>عدد الركاب</span><span>${ar(S.sel.length)}${S.full?' (سيارة كاملة)':''}</span></div><div class="sum"><span>الإجمالي</span><span class="price">${egp(total())}</span></div>
-<div class="demo">💳 الدفع تجريبي — لن يتم خصم أي مبلغ حقيقي.</div><button class="btn" onclick="confirmB()">تأكيد الحجز (تجريبي)</button></div></div>`}
+<div style="margin-top:14px"><b style="font-size:14px">طريقة الدفع</b></div>${payOpts()}<button class="btn" onclick="confirmB()">تأكيد الحجز</button></div></div>`}
 function confirmB(){if(S.pass.some(p=>p.trim().length<3))return toast('أدخل أسماء جميع الركاب');if(!/^01[0125]\d{8}$/.test(S.phone))return toast('رقم الهاتف غير صحيح');if((S.board||'').trim().length<2)return toast('اكتب مكان الركوب');if((S.drop||'').trim().length<2)return toast('اكتب مكان النزول');
 const bk0=bookedSet(S.trip);if(S.sel.some(n=>bk0.has(n))){if(S.full)return toast('لم تعد السيارة فارغة');const all0=seatsOf(S.trip.v),k0=S.sel.length,ns=[];for(let i=1;i<=all0&&ns.length<k0;i++)if(!bk0.has(i))ns.push(i);if(ns.length<k0)return toast('اكتملت الرحلة أثناء الحجز');S.sel=ns}const b={ref:newRef(),trip:S.trip,name:S.pass[0]+(S.pass.length>1?` +${ar(S.pass.length-1)}`:''),pass:[...S.pass],phone:S.phone,consent:!!S.consent,board:S.board.trim(),drop:S.drop.trim(),seats:[...S.sel],total:total(),date:S.trip.date,full:S.full};A.bookings.unshift(b);try{bridge(b)}catch(e){console.error(e)}S.consent=false;S.ticket=b;S.hist=['home'];S.v='ticket';render();scrollTo(0,0)}
 function qrMat(ref){const q=qrcode(0,'Q');q.addData(String(ref),'Byte');q.make();const n=q.getModuleCount(),m=[];for(let i=0;i<n;i++){m.push([]);for(let j=0;j<n;j++)m[i].push(q.isDark(i,j))}return m}
@@ -2663,7 +2663,7 @@ function tkRows(b){const tr=b.trip,vn=(VEH[tr.v]||VEH.hiace).n,st=b.full?'سيا
 function ticketv(){const b=S.ticket,tr=b.trip;return`<div class="wrap"><h2>✅ تم الحجز بنجاح</h2><div class="tk2"><div class="tk2h"><img src="${LOGO}" alt=""><div class="br"><b>المباشر تراڤيل</b><small>AL MOBASHER TRAVEL</small></div><div class="rf"><small>رقم الحجز</small><b dir="ltr">${b.ref}</b></div></div>
 <div class="tk2r"><b>${tr.f}</b><i>←</i><b>${tr.t}</b></div><div class="tk2k">${tkRows(b).map(r=>`<div><small>${r[0]}</small><b>${r[1]}</b></div>`).join('')}</div>
 <div class="tk2p"></div><div class="tk2q">${qr(b.ref,176)}<b dir="ltr">${b.ref}</b><small>اعرض هذا الرمز عند الصعود</small></div></div>
-<button class="btn" style="margin-top:16px" onclick="S.hist=[];S.v='home';render()">العودة للرئيسية</button><div class="g2" style="margin-top:10px"><button class="btn" style="margin:0" onclick="tkSave('png')">🖼 حفظ كصورة</button><button class="btn gold" style="margin:0" onclick="tkSave('pdf')">📄 حفظ PDF</button></div><div class="demo" style="margin-top:14px;text-align:center">للإلغاء أو استرداد المبلغ تواصل مع الإدارة بالاتصال على:<br>${D.contacts.map(c=>`<a href="tel:${c.num}" dir="ltr" style="font-weight:700">${c.num}</a>`).join(' · ')}</div></div>`}
+${payBox(b)}<button class="btn" style="margin-top:16px" onclick="S.hist=[];S.v='home';render()">العودة للرئيسية</button><div class="g2" style="margin-top:10px"><button class="btn" style="margin:0" onclick="tkSave('png')">🖼 حفظ كصورة</button><button class="btn gold" style="margin:0" onclick="tkSave('pdf')">📄 حفظ PDF</button></div><div class="demo" style="margin-top:14px;text-align:center">للإلغاء أو استرداد المبلغ تواصل مع الإدارة بالاتصال على:<br>${D.contacts.map(c=>`<a href="tel:${c.num}" dir="ltr" style="font-weight:700">${c.num}</a>`).join(' · ')}</div></div>`}
 function mine(){const L=A.bookings.filter(b=>!b.demo);return`<div class="wrap"><h2>🎫 تذاكري</h2>${L.length?L.map(b=>`<div class="card trip" onclick="S.ticket=A.bookings.find(x=>x.ref=='${b.ref}');go('ticket')" style="cursor:pointer"><div class="tt"><b>${b.trip.f} ← ${b.trip.t}</b><span class="badge t">${b.ref}</span></div><div class="meta" style="margin-top:8px"><span>${fd(b.date)} · ${t12(b.trip.tm)}</span><span>${egp(b.total)}</span></div></div>`).join(''):'<div class="empty">لا توجد حجوزات بعد.<br>ابدأ بالبحث عن رحلة!</div>'}</div>`}
 /* admin */
 const rev=()=>A.bookings.reduce((s,b)=>s+b.total,0);
@@ -3172,12 +3172,19 @@ function pubList(date,f0,t0){return PUB.filter(x=>x.trip_date==date&&(!f0||x.fro
  return{id:x.id,opsId:x.id,f:x.from_city,t:x.to_city,tm:a,v:VEH[x.vt]?x.vt:'hiace',date:x.trip_date,price:+x.fare_single,dur:b?((b-a+1440)%1440):Math.round(km/55*60+10),at:x.pickup||'',left:x.seats_left,cap:x.capacity,stops:x.stops||[]}})}
 function genTrips(){return pubList(S.date,S.f,S.t)}
 var bookedSet=tr=>{const s=new Set();if(tr&&tr.left!=null){const k=Math.max(0,seatsOf(tr.v)-tr.left);for(let i=1;i<=k;i++)s.add(i)}return s};
+const PAYA='Mahmoudmobasher3@instapay',PAYN='01005821184';
+function payOpts(){const o=[['cash','💵','كاش في المكتب','أو للمندوب وقت التحرك'],['instapay','⚡','تحويل إنستاباي','تحوّل من تطبيق بنكك والمكتب يأكد']];
+ return `<div class="payo">${o.map(x=>`<button type="button" class="payb${S.pay==x[0]?' on':''}" onclick="S.pay='${x[0]}';render()"><i>${x[1]}</i><b>${x[2]}</b><small>${x[3]}</small></button>`).join('')}</div>`}
+function payBox(b){if(b.pay=='instapay'){const txt=`تحويل إنستاباي — حجز ${b.ref}\nالمبلغ: ${b.total} جنيه\nالاسم: ${b.name}`;
+ return `<div class="card paybox"><b>⚡ ادفع بتحويل إنستاباي</b><div class="payrow"><span dir="ltr">${PAYA}</span><button type="button" class="ib" onclick="cpTxt('${PAYA}')">نسخ</button></div><div class="mut" style="font-size:12.5px;margin-top:8px">نفس الحساب مسجل بالرقم <b dir="ltr">${PAYN}</b>، ولو تحب تحوّل من محفظة إلكترونية على نفس الرقم.</div><div class="sum" style="margin-top:10px"><span>المبلغ المطلوب</span><span class="price">${egp(b.total)}</span></div><a class="btn gold" style="display:block;text-align:center;margin-top:10px" href="https://wa.me/20${PAYN.replace(/^0/,'')}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">ابعت صورة التحويل على واتساب</a><div class="mut" style="font-size:12px;margin-top:8px">الحجز بيتأكد بعد ما المكتب يشوف التحويل في تطبيق البنك، عادةً في دقائق.</div></div>`}
+ return `<div class="card paybox"><b>💵 الدفع كاش</b><div class="mut" style="font-size:13px;margin-top:6px">ادفع في المكتب أو للمندوب وقت التحرك. رقم الحجز <b dir="ltr">${b.ref}</b>.</div></div>`}
+function cpTxt(t){try{navigator.clipboard.writeText(t);toast('تم نسخ العنوان')}catch(e){toast('انسخ العنوان: '+t)}}
 var BOOKING=0;
 async function confirmB(){if(BOOKING)return;if(S.pass.some(p=>p.trim().length<3))return toast('أدخل أسماء جميع الركاب');if(!/^01[0125]\d{8}$/.test(S.phone))return toast('رقم الهاتف غير صحيح');if((S.board||'').trim().length<2)return toast('اكتب مكان الركوب');if((S.drop||'').trim().length<2)return toast('اكتب مكان النزول');
  BOOKING=1;toast('جارٍ تأكيد الحجز…');const tr=S.trip,n=S.full?seatsOf(tr.v):S.pass.length;
  try{const r=await rpc('mb_public_book',{p_trip:tr.opsId||tr.id,p_names:S.pass.map(x=>x.trim()),p_phone:S.phone,p_n:S.full?S.pass.length:n,p_board:S.board.trim(),p_drop:S.drop.trim(),p_consent:!!S.consent,p_full:!!S.full},1);
   if(!r.ok||!r.data||!r.data.ok){toast(errMsg(r));if(r.data&&(r.data.error=='full'||r.data.error=='no_trip'||r.data.error=='not_empty')){await pullPub();S.hist=['home'];S.v='res';render()}return}
-  const d=r.data,b={ref:d.ref,trip:tr,name:S.pass[0]+(S.pass.length>1?` +${ar(S.pass.length-1)}`:''),pass:[...S.pass],phone:S.phone,consent:!!S.consent,board:S.board.trim(),drop:S.drop.trim(),seats:d.seats,total:+d.fare,date:tr.date,full:S.full,n:d.seats.length};
+  const d=r.data,b={ref:d.ref,trip:tr,name:S.pass[0]+(S.pass.length>1?` +${ar(S.pass.length-1)}`:''),pass:[...S.pass],phone:S.phone,consent:!!S.consent,board:S.board.trim(),drop:S.drop.trim(),seats:d.seats,total:+d.fare,date:tr.date,full:S.full,n:d.seats.length,pay:S.pay};
   A.bookings.unshift(b);saveMine();S.consent=false;S.ticket=b;S.hist=['home'];S.v='ticket';render();scrollTo(0,0);pullPub()}
  catch(e){console.error(e);toast('تعذر الاتصال بالخادم — حاول مرة أخرى')}finally{BOOKING=0}}
 function saveMine(){try{localStorage.setItem('mbmine',JSON.stringify(A.bookings.filter(b=>!b.demo)))}catch(e){}}
@@ -3454,6 +3461,18 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')cuMenu(0)});
 .pkrow.on{background:rgba(242,193,78,.16)}
 .pkrow.on b{color:var(--tx)}
 .pkrow .pkchk{color:#b8860b;font-size:14px;font-weight:700}
+</style>
+<style id="v21">
+.payo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.payb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--bg);border:1.5px solid var(--bd);border-radius:14px;padding:12px;font:inherit;cursor:pointer;text-align:start}
+.payb i{font-style:normal;font-size:18px;line-height:1}
+.payb b{font-size:14px;color:var(--tx);margin-top:2px}
+.payb small{font-size:11.5px;color:var(--mut);line-height:1.35}
+.payb.on{border-color:var(--gold);background:rgba(242,193,78,.12)}
+.paybox{margin-top:14px}
+.payrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;background:var(--bg);border:1.5px dashed var(--bd);border-radius:12px;padding:10px 12px}
+.payrow span{font-weight:700;font-size:15px;letter-spacing:.2px}
+.payrow .ib{flex:none;padding:8px 14px;font-size:13px;font-weight:700;border-radius:10px}
 </style>
 </body>
 </html>
