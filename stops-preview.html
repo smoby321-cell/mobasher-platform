@@ -58,7 +58,7 @@ input,select{width:100%;padding:9px;border:1px solid var(--line);border-radius:1
       <div><label>إلى</label><select id="tt"></select></div>
     </div>
     <div style="margin-top:12px"><b style="font-size:14px">🚏 المحطات اللي العربية هتقف فيها</b>
-      <div class="mut">علّم المحطة، واكتب سعر الرحلة من محطة القيام لحد المحطة دي (لو سيبتها فاضية يبقى سعر الرحلة كامل).</div>
+      <div class="mut">علّم المحطات اللي العربية هتقف فيها. مفيش سعر للمحطات الوسطى.</div>
       <div id="stops"></div>
     </div>
     <div style="margin-top:10px"><label>سعر الرحلة كاملة (ج.م)</label><input id="tfprice" type="number" value="270" step="5"></div>
@@ -101,12 +101,11 @@ function between(){
 function renderStops(){
   const list = between();
   el('stops').innerHTML = list.length ? list.map(c=>{
-    const on = STOPS[c.n]!=null;
-    return `<div class="stn"><input type="checkbox" ${on?'checked':''} onchange="toggle('${c.n}',this.checked)"><div class="nm">${c.n} <span class="mut">· ${ar(Math.abs(KM[c.n]-KM[el('tf').value]))} كم</span></div><input type="number" placeholder="السعر" step="5" value="${on&&STOPS[c.n]!==''?STOPS[c.n]:''}" ${on?'':'disabled'} onchange="setFare('${c.n}',this.value)"></div>`;
+    const on = !!STOPS[c.n];
+    return `<div class="stn"><input type="checkbox" ${on?'checked':''} onchange="toggle('${c.n}',this.checked)"><div class="nm">${c.n} <span class="mut">· ${ar(Math.abs(KM[c.n]-KM[el('tf').value]))} كم</span></div></div>`;
   }).join('') : '<div class="mut" style="padding:8px 0">مفيش محطات بين الاتنين.</div>';
 }
-function toggle(n,on){ if(on) STOPS[n]=''; else delete STOPS[n]; renderStops(); renderCustomer(); }
-function setFare(n,v){ STOPS[n]= v===''?'':+v; renderCustomer(); }
+function toggle(n,on){ if(on) STOPS[n]=1; else delete STOPS[n]; renderStops(); renderCustomer(); }
 
 function seq(){
   const f=el('tf').value,t=el('tt').value;
@@ -116,9 +115,7 @@ function serves(f,t){ const s=seq(); const i=s.indexOf(f), j=s.indexOf(t); retur
 function priceFor(f,t){
   const tripTo = el('tt').value, tripFare = +el('tfprice').value||0;
   if(t===tripTo) return {v:tripFare, note:'سعر الرحلة كاملة'};
-  const sf = STOPS[t];
-  if(sf===''||sf==null) return {v:null, note:'محطة '+t+' — اكتب سعرها فوق'};
-  return {v:sf, note:'سعر محطة '+t};
+  return {v:null, note:'محطة '+t+' — سعرها لسه بيتحدد'};
 }
 function renderCustomer(){
   const f=el('cf').value, t=el('ct').value;
@@ -148,7 +145,7 @@ function init(){
   fill(el('tt'), DESTS9.filter(n=>KM[n]!=null), 'الضبعه');
   fill(el('cf'), C.filter(c=>c.n!=='مطروح').map(c=>c.n), 'الزقازيق');
   fill(el('ct'), DESTS9, 'الضبعه');
-  ['بنها','شما','السادات'].forEach(n=>{ if(KM[n]!=null) STOPS[n]='' });
+  ['بنها','شما','السادات'].forEach(n=>{ if(KM[n]!=null) STOPS[n]=1 });
   el('tf').addEventListener('change',()=>{ STOPS={}; renderAll(); });
   el('tt').addEventListener('change',()=>{ STOPS={}; renderAll(); });
   el('tfprice').addEventListener('input',()=>{ renderCustomer(); renderSched(); });
