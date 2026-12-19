@@ -2581,7 +2581,8 @@ const TIMES=[[6*60,"bus"],[8*60+30,"hiace"],[11*60,"vip"],[14*60,"bus"],[17*60+3
 const seatsOf=v=>VEH[v].rows*(VEH[v].l+VEH[v].r);
 const t12=m=>{m=m%1440;let h=Math.floor(m/60),mm=m%60;return ar((h%12||12)+':'+String(mm).padStart(2,'0'))+(h<12?' ص':' م')};
 const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
-const today=new Date().toISOString().slice(0,10);
+const localISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let today=localISO();
 let FARES={};const baseFare=(f,t)=>{const m=mainOf(f);return FARES[[m,t].sort().join('|')]||FARES[[f,t].sort().join('|')]||Math.round((Math.abs(KM[f]-KM[t])*.85+35)*1.25/5)*5};const pr=(f,t,v)=>Math.round(baseFare(f,t)*VEH[v].m/1.25/5)*5;
 const between=(f,t)=>{const a=Math.min(KM[f],KM[t]),b=Math.max(KM[f],KM[t]);let r=CITIES.filter(c=>c[1]>a&&c[1]<b).map(c=>c[0]);return KM[f]<=KM[t]?r:r.reverse()};
 const A={bookings:[],extra:[],
@@ -2613,11 +2614,21 @@ function pkOpen(id){S.pk=id;pkDraw()}
 function pkClose(){if(!S.pk)return;S.pk=null;pkDraw()}
 function pkSet(id,n){if(id=='f'){if(n===S.t)return;S.f=n;if(destList(n).indexOf(S.t)<0)S.t=destList(n)[0]||S.t}else{if(destList(S.f).indexOf(n)<0)return;S.t=n}S.pk=null;render();pkDraw()}
 const vsvg='<svg viewBox="0 0 60 36"><rect x="3" y="4" width="54" height="22" rx="6" fill="#2ea8e6"/><rect x="8" y="9" width="12" height="9" rx="2" fill="#fff"/><rect x="24" y="9" width="12" height="9" rx="2" fill="#fff"/><rect x="40" y="9" width="12" height="9" rx="2" fill="#fff"/><circle cx="16" cy="28" r="5" fill="#0b1f4b"/><circle cx="44" cy="28" r="5" fill="#0b1f4b"/></svg>';
-const dplus=n=>{const d=new Date(today+'T12:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const dplus=n=>{const d=new Date(today+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const stepper=n=>`<div class="wrap"><ol class="steps">${['الرحلات','المسافرون','البيانات','التذكرة'].map((x,i)=>`<li class="${i+1<n?'done':i+1==n?'on':''}"><i>${i+1<n?'✔':ar(i+1)}</i><span>${x}</span></li>`).join('')}</ol></div>`;
 function quick(a,b){S.f=a;S.t=b;search()}
 function pickCity(c){if(!(c in KM))return;if(destList(S.f).indexOf(c)>-1){quick(S.f,c);return}if(c===S.f)return;S.f=c;const d=destList(c);if(d.length)S.t=d[0];render()}
 function setD(d){S.date=d;render()}
+/* v21: اليوم/غدًا بيتحسبوا من ساعة الجهاز كل ما التطبيق يفتح أو يرجع للمقدمة */
+function refreshToday(){const t0=localISO();if(t0===today)return false;today=t0;td=t0;if(!S.date||S.date<today)S.date=today;return true}
+function dateWake(){let ch=false;try{ch=refreshToday()}catch(e){}
+ if(!ch)return;
+ try{if(typeof S!=='undefined'&&(S.v==='home'||S.v==='res'))render()}catch(e){}
+ try{if(typeof ogo==='function'&&typeof OS!=='undefined'&&OS.user)ogo()}catch(e){}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')dateWake()});
+window.addEventListener('focus',dateWake);
+window.addEventListener('pageshow',dateWake);
+setInterval(dateWake,60000);
 function home(){const R=A.routes.filter(r=>(r.a in KM)&&(r.b in KM)&&r.a!==r.b),HCITY=['فاقوس','الزقازيق','العلمين','سيدي عبد الرحمن','الضبعة','رأس الحكمة','مطروح'].filter(c=>c in KM),PINSVG='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',DC=[[today,'اليوم'],[dplus(1),'غدًا'],[dplus(2),'بعد غد']];
 const FE=[['❄️','مركبات مكيفة','أتوبيسات وميكروباصات حديثة ومريحة'],['🕒','مواعيد يومية',ar(TIMES.length)+' مواعيد تحرك على مدار اليوم'],['🚙','سيارة كاملة','احجز السيارة كلها لعائلتك أو مجموعتك'],['🔔','قائمة انتظار','نبلغك على واتساب لو توفر مقعد في رحلة مكتملة']];
 const HOW=[['🔍','ابحث عن رحلتك','اختر مدينة القيام والوصول وتاريخ السفر'],['👥','حدد عدد المسافرين','وأدخل الأسماء ورقم الهاتف'],['🎫','استلم تذكرتك','تظهر التذكرة فورًا برقم الحجز ورمز QR']];
@@ -2699,7 +2710,7 @@ const N=[['home','🏠','الرئيسية'],...((typeof OS!=='undefined'&&OS.use
 </script>
 <script>/* Al Mobasher Travel - operations + driver logic (classic script, loads after app-1.js) */
 const KEY='mbops1',CAP=15,OCITIES=["فاقوس","أبو كبير","ههيا","الزقازيق","منيا القمح","بنها إقليمي","العلمين","سيدي عبد الرحمن","الضبعة","مطروح"];
-const td=new Date().toISOString().slice(0,10),$=i=>document.getElementById(i).value,ck=i=>document.getElementById(i).checked;
+let td=today,$=i=>document.getElementById(i).value,ck=i=>document.getElementById(i).checked;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const m=n=>Math.round(n).toLocaleString('en')+' ج.م';
 const day=d=>{const x=new Date(d+'T12:00');return isNaN(x)?'':WD[x.getDay()]};
