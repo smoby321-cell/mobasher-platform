@@ -2595,26 +2595,28 @@ function go(v){S.hist.push(S.v);S.v=v;render();scrollTo(0,0)}
 function back(){S.v=S.hist.pop()||'home';render()}
 function toast(m){const e=document.getElementById('toast');e.innerHTML=`<div class="toast">${m}</div>`;setTimeout(()=>e.innerHTML='',2200)}
 const opts=(sel,ex)=>CITIES.map(c=>`<option ${c[0]===sel?'selected':''} ${c[0]===ex?'disabled':''}>${c[0]}</option>`).join('');
-/* drop-off rule: قاعدة محمد نجيب is the first place a passenger may get off */
+/* preview: return-direction fares overlay (not written to the server) */
+const PREVIEW_FARES={'العلمين|فاقوس':350,'الضبعه|فاقوس':350,'سيدي عبدالرحمن|فاقوس':350,'قاعده محمد نجيب|فاقوس':350,'فوكا|فاقوس':350,'رأس الحكمه|فاقوس':350};
+/* drop-off rule: on the outbound side, قاعدة محمد نجيب is the first place a passenger may get off */
 const DROP_MIN=()=>{const c=D.cities.find(x=>x.n=='قاعده محمد نجيب');return (c&&typeof c.o=='number')?c.o:Infinity};
-function dropOK(n){const c=D.cities.find(x=>x.n==n);return !!c&&typeof c.o=='number'&&c.o>=DROP_MIN()}
-function dropFirst(){const m=DROP_MIN();const c=D.cities.filter(x=>typeof x.o=='number'&&x.o>=m).sort((a,b)=>a.o-b.o)[0];return c?c.n:'مطروح'}
+function dropOK(n,f){const a=D.cities.find(x=>x.n==(f||S.f)),b=D.cities.find(x=>x.n==n);if(!a||!b||typeof a.o!='number'||typeof b.o!='number')return true;if(b.o<a.o)return true;return a.o>=DROP_MIN()||b.o>=DROP_MIN()}
+function dropFirst(){const c=D.cities.find(x=>x.n=='قاعده محمد نجيب');return c?c.n:'مطروح'}
 /* v20: بيكر المدن/المحطات بألوان مميزة */
 function pkBtn(id){const n=id=='f'?S.f:S.t,c=CITIES.find(x=>x[0]===n),sub=!!(c&&c[2]=='b');
  return `<button type="button" class="pkbtn${sub?' sub':''}" onclick="pkOpen('${id}')"><i class="pki"></i><b>${n}</b><span class="pkcaret">▾</span></button>`}
 function pkSheet(){const id=S.pk,cur=id=='f'?S.f:S.t,oth=id=='f'?S.t:S.f;
- const rows=CITIES.filter(c=>id!='t'||dropOK(c[0])).map(c=>{const sub=c[2]=='b',on=c[0]===cur,off=c[0]===oth,nm=c[0].replace(/'/g,"\\'");
+ const rows=CITIES.filter(c=>id!='t'||dropOK(c[0],S.f)).map(c=>{const sub=c[2]=='b',on=c[0]===cur,off=c[0]===oth,nm=c[0].replace(/'/g,"\\'");
   return `<button type="button" class="pkrow${sub?' s':''}${on?' on':''}"${off?' disabled style="opacity:.35"':''} onclick="pkSet('${id}','${nm}')"><span class="pkdot"></span>${sub?`<span>${c[0]}</span><em>محطة</em>`:`<b>${c[0]}</b>`}${on?'<span class="pkchk">✓</span>':''}</button>`}).join('');
  return `<div class="pkov" onclick="pkClose()"><div class="pksheet" onclick="event.stopPropagation()"><div class="pkh"><b>${id=='f'?'من فين؟':'إلى فين؟'}</b><button class="ib" onclick="pkClose()" aria-label="إغلاق">✕</button></div><div class="pkleg"><span><i></i> مدينة</span><span><i class="s"></i> محطة فرعية</span></div><div class="pklist">${rows}</div></div></div>`}
 function pkDraw(){let el=document.getElementById('pkroot');if(!el){el=document.createElement('div');el.id='pkroot';document.body.appendChild(el)}
  el.innerHTML=S.pk?pkSheet():'';const on=el.querySelector('.pkrow.on');if(on)on.scrollIntoView({block:'center'})}
 function pkOpen(id){S.pk=id;pkDraw()}
 function pkClose(){if(!S.pk)return;S.pk=null;pkDraw()}
-function pkSet(id,n){if(id=='f'){if(n===S.t)return;S.f=n;if(!dropOK(S.t))S.t=dropFirst()}else{if(n===S.f)return;if(!dropOK(n))return;S.t=n}S.pk=null;render();pkDraw()}
+function pkSet(id,n){if(id=='f'){if(n===S.t)return;S.f=n;if(!dropOK(S.t,S.f))S.t=dropFirst()}else{if(n===S.f)return;if(!dropOK(n,S.f))return;S.t=n}S.pk=null;render();pkDraw()}
 const vsvg='<svg viewBox="0 0 60 36"><rect x="3" y="4" width="54" height="22" rx="6" fill="#2ea8e6"/><rect x="8" y="9" width="12" height="9" rx="2" fill="#fff"/><rect x="24" y="9" width="12" height="9" rx="2" fill="#fff"/><rect x="40" y="9" width="12" height="9" rx="2" fill="#fff"/><circle cx="16" cy="28" r="5" fill="#0b1f4b"/><circle cx="44" cy="28" r="5" fill="#0b1f4b"/></svg>';
 const dplus=n=>{const d=new Date(today+'T12:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
 const stepper=n=>`<div class="wrap"><ol class="steps">${['الرحلات','المسافرون','البيانات','التذكرة'].map((x,i)=>`<li class="${i+1<n?'done':i+1==n?'on':''}"><i>${i+1<n?'✔':ar(i+1)}</i><span>${x}</span></li>`).join('')}</ol></div>`;
-function quick(a,b){if(!dropOK(b))return toast('أقل مكان نزول متاح هو قاعده محمد نجيب');S.f=a;S.t=b;search()}
+function quick(a,b){if(!dropOK(b,a))return toast('أقل مكان نزول متاح هو قاعده محمد نجيب');S.f=a;S.t=b;search()}
 function pickCity(c){if(!(c in KM))return;const f=(c===S.f)?((S.t&&S.t!==c)?S.t:CITIES.map(x=>x[0]).find(n=>n!==c)):S.f;if(!f||f===c)return;quick(f,c)}
 function setD(d){S.date=d;render()}
 function home(){const R=A.routes.filter(r=>(r.a in KM)&&(r.b in KM)&&r.a!==r.b),HCITY=['فاقوس','الزقازيق','العلمين','سيدي عبد الرحمن','الضبعة','رأس الحكمة','مطروح'].filter(c=>c in KM),PINSVG='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',DC=[[today,'اليوم'],[dplus(1),'غدًا'],[dplus(2),'بعد غد']];
@@ -2643,7 +2645,7 @@ return`<div class="crow${full?' off':''}"><div class="crow-tp"><b>${t12(tr.tm)}<
 <div class="crow-mid"><span class="crow-dur">${ar(Math.floor(tr.dur/60))}س ${ar(tr.dur%60)}د</span><span class="crow-veh">${V.i} ${V.n}</span><span class="crow-st${full?' full':few?' few':''}">${full?'🚫 مكتملة':'💺 '+ar(left)+' متاح'}</span></div>
 <div class="crow-side"><b class="crow-price">${egp(tr.price)}<small> /مقعد</small></b>${full?`<button class="btn s" onclick='waitFor(${JSON.stringify(tr)})'>🔔 انتظار</button>`:`<button class="btn s gold" ${left<S.pax?'disabled':''} onclick='pick(${JSON.stringify(tr)})'>${left<S.pax?'لا تكفي':'احجز'}</button>`}</div>
 <div class="crow-foot">${st.length?`<span>📍 ${st.slice(0,3).join('، ')}${st.length>3?'…':''}</span>`:'<span>📍 بدون توقف</span>'}${tr.at?`<span>🚏 ${tr.at}</span>`:''}${full?'<span class="crow-alert">الرحلة مكتملة — سجّل رقمك ونبلغك لو توفر مقعد</span>':''}</div></div>`}).join('')||nextTripsBlock()}</div></div>`}
-function pick(tr){if(!dropOK(tr.t))return toast('أقل مكان نزول متاح هو قاعده محمد نجيب');S.trip=tr;S.sel=[];S.full=false;go('trip')}
+function pick(tr){if(!dropOK(tr.t,tr.f))return toast('أقل مكان نزول متاح هو قاعده محمد نجيب');S.trip=tr;S.sel=[];S.full=false;go('trip')}
 function seatmap(){const tr=S.trip,V=VEH[tr.v],bk=bookedSet(tr);let n=0,h='';for(let r=0;r<V.rows;r++){h+='<div class="sr">';for(let c=0;c<V.l+V.r;c++){if(c===V.l)h+='<div class="aisle"></div>';n++;const b=bk.has(n),s=S.sel.includes(n);h+=`<button class="seat ${b?'bk':s?'sel':''}" ${b?'disabled':''} onclick="tg(${n})">${ar(n)}</button>`}h+='</div>'}return h}
 function tg(n){S.full=false;const i=S.sel.indexOf(n);i>=0?S.sel.splice(i,1):S.sel.push(n);render()}
 function fullcar(){const tr=S.trip,bk=bookedSet(tr),all=seatsOf(tr.v);if(bk.size>0&&!S.full)return toast('السيارة محجوز بها مقاعد بالفعل');S.full=!S.full;S.sel=S.full?Array.from({length:all},(_,i)=>i+1):[];render()}
@@ -2777,7 +2779,7 @@ var ROUTE=['فاقوس','أبوكبير','ههيا','الزقازيق','منيا
 function routeSeg(f,t){const i=ROUTE.indexOf(f),j=ROUTE.indexOf(t);
 if(i>-1&&j>-1)return i<=j?ROUTE.slice(i,j+1):ROUTE.slice(j,i+1).reverse();
 const r=(typeof between=='function')?between(f,t):[];return [f].concat(r||[]).concat([t]);}
-function syncC(){if(D.cities.every(c=>typeof c.o=='number'))D.cities.sort((a,b)=>a.o-b.o);D.cities.forEach((c,k)=>c.o=k);CITIES=D.cities.slice().sort((a,b)=>a.km-b.km).map(c=>[c.n,c.km,c.type]);KM=Object.fromEntries(CITIES);FARES=D.fares;if(!KM[S.f])S.f=CITIES[0][0];if(!KM[S.t]||S.t==S.f)S.t=CITIES[CITIES.length-1][0]}
+function syncC(){if(D.cities.every(c=>typeof c.o=='number'))D.cities.sort((a,b)=>a.o-b.o);D.cities.forEach((c,k)=>c.o=k);CITIES=D.cities.slice().sort((a,b)=>a.km-b.km).map(c=>[c.n,c.km,c.type]);KM=Object.fromEntries(CITIES);Object.assign(D.fares,PREVIEW_FARES);FARES=D.fares;if(!KM[S.f])S.f=CITIES[0][0];if(!KM[S.t]||S.t==S.f)S.t=CITIES[CITIES.length-1][0]}
 function opsCount(tr){const t=tr.opsId?D.trips.find(x=>x.id==tr.opsId):D.trips.find(x=>x.date==tr.date&&x.time==hhmm(tr.tm)&&x.from==tr.f&&x.to==tr.t);return t?cnt(t):null}
 function updBadge(){const e=document.getElementById('mb');if(e){const n=D.msgs.filter(q=>q.status=='pending').length;e.textContent=n?n:''}}
 /* cities + fares */
@@ -3014,8 +3016,8 @@ async function ordSend(id){const t=D.trips.find(x=>x.id==id);otoast('جارٍ ت
 try{const fl=new File([b],ordName(t),{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],text:'أمر تحرك '+t.from+' ← '+t.to});return}}catch(e){if(e&&e.name=='AbortError')return}
 if(await saveFile(ordName(t),b)){OS.shDone=id;ogo()}}
 /* ===== واجهة العميل: جدول المواعيد + حجز بدون اختيار مقعد ===== */
-function schedv(){const d0=S.sd||(S.sd=today),f0=S.sf||'',t0=S.st||'',ok=f0&&t0&&f0!=t0,opt=(v,dt)=>{const L=dt?CITIES.filter(c=>dropOK(c[0])):CITIES;return '<option value="">كل الأماكن</option>'+L.map(c=>`<option ${c[0]==v?'selected':''}>${c[0]}</option>`).join('')};
-const L=pubList(d0,f0,t0).filter(tr=>dropOK(tr.t));L.sort((a,b)=>a.tm-b.tm);const td_='border-bottom:1px solid var(--bd);padding:8px 4px;text-align:center';
+function schedv(){const d0=S.sd||(S.sd=today),f0=S.sf||'',t0=S.st||'',ok=f0&&t0&&f0!=t0,opt=(v,dt)=>{const L=dt?CITIES.filter(c=>!f0||dropOK(c[0],f0)):CITIES;return '<option value="">كل الأماكن</option>'+L.map(c=>`<option ${c[0]==v?'selected':''}>${c[0]}</option>`).join('')};
+const L=pubList(d0,f0,t0).filter(tr=>dropOK(tr.t,tr.f));L.sort((a,b)=>a.tm-b.tm);const td_='border-bottom:1px solid var(--bd);padding:8px 4px;text-align:center';
 return`<div class="wrap"><h2>🗓 جدول مواعيد الرحلات</h2><div class="card"><label>التاريخ</label><input type="date" value="${d0}" min="${today}" onchange="S.sd=this.value;render()"><div class="row"><div><label>من</label><select onchange="S.sf=this.value;render()">${opt(f0)}</select></div><div><label>إلى</label><select onchange="S.st=this.value;render()">${opt(t0,1)}</select></div></div></div>
 <div class="card sch">${L.map(tr=>{const left=seatsOf(tr.v)-bookedSet(tr).size;return`<div class="sch-row"><div class="sch-time"><b>${t12(tr.tm)}</b><small>${tr.dur?t12(tr.tm+tr.dur):'—'}</small></div><div class="sch-mid">${ok?'':`<b class="sch-rt">${tr.f} ← ${tr.t}</b>`}<small>${VEH[tr.v].i} ${VEH[tr.v].n} · ${egp(tr.price)}</small></div><div class="sch-end"><span class="badge ${left>0?'':'g'}">${left>0?ar(left)+' متاح':'مكتملة'}</span>${left>0?`<button class="btn sm gold" onclick='pick(${JSON.stringify(tr)})'>احجز</button>`:`<button class="btn sm" onclick='waitFor(${JSON.stringify(tr)})'>انتظار</button>`}</div></div>`}).join('')||`<div class="empty">لا توجد رحلات متاحة في هذا اليوم</div>`}</div>
 </div>`}
