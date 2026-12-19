@@ -2836,6 +2836,7 @@ const waitN=t=>D.wait.filter(w=>w.key==tkey(t.date,t.from,t.to,t.time)&&!w.done)
 var ROUTE=['فاقوس','أبوكبير','ههيا','الزقازيق','منيا القمح','بنها','الباجور','السادات','العلمين','سيدي عبدالرحمن','الضبعه','زاويه العوام','فوكا','حنيش','مطروح'];
 function posOf(n){const c=D.cities.find(x=>x.n===n);return c?+c.o:null}
 function destList(f){const p=posOf(f);if(p==null||DESTS9.indexOf(f)<0)return DESTS9.filter(n=>n!==f&&KM[n]!=null);
+ if(f==='مطروح'){const cut=posOf('السادات');if(cut!=null)return D.cities.filter(c=>+c.o<=cut).sort((a,b)=>b.o-a.o).map(c=>c.n)}
  return D.cities.filter(c=>+c.o<p).sort((a,b)=>b.o-a.o).map(c=>c.n)}
 function lineOrder(f,t,list){const P={};D.cities.forEach(c=>P[c.n]=+c.o);const a=P[f],b=P[t];if(a==null||b==null)return (list||[]).slice();
  const lo=Math.min(a,b),hi=Math.max(a,b);
