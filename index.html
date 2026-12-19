@@ -2603,7 +2603,7 @@ function priceTxt(v){return (v!=null&&+v>0)?egp(v):'الأجرة تُحدد من
 function pkBtn(id){const n=id=='f'?S.f:S.t,c=CITIES.find(x=>x[0]===n),sub=!!(c&&c[2]=='b');
  return `<button type="button" class="pkbtn${sub?' sub':''}" onclick="pkOpen('${id}')"><i class="pki"></i><b>${n}</b><span class="pkcaret">▾</span></button>`}
 function pkSheet(){const id=S.pk,cur=id=='f'?S.f:S.t,oth=id=='f'?S.t:S.f;
- const LIST=id=='t'?CITIES.filter(c=>isDest9(c[0])):CITIES.filter(c=>c[0]!=='مطروح');
+ const LIST=id=='t'?destList(S.f).map(n=>CITIES.find(c=>c[0]===n)).filter(Boolean):CITIES;
  const rows=LIST.map(c=>{const sub=c[2]=='b',on=c[0]===cur,off=c[0]===oth,nm=c[0].replace(/'/g,"\\'");
   return `<button type="button" class="pkrow${sub?' s':''}${on?' on':''}"${off?' disabled style="opacity:.35"':''} onclick="pkSet('${id}','${nm}')"><span class="pkdot"></span>${sub?`<span>${c[0]}</span><em>محطة</em>`:`<b>${c[0]}</b>`}${on?'<span class="pkchk">✓</span>':''}</button>`}).join('');
  return `<div class="pkov" onclick="pkClose()"><div class="pksheet" onclick="event.stopPropagation()"><div class="pkh"><b>${id=='f'?'من فين؟':'إلى فين؟'}</b><button class="ib" onclick="pkClose()" aria-label="إغلاق">✕</button></div><div class="pkleg"><span><i></i> مدينة</span><span><i class="s"></i> محطة فرعية</span></div><div class="pklist">${rows}</div></div></div>`}
@@ -2611,12 +2611,12 @@ function pkDraw(){let el=document.getElementById('pkroot');if(!el){el=document.c
  el.innerHTML=S.pk?pkSheet():'';const on=el.querySelector('.pkrow.on');if(on)on.scrollIntoView({block:'center'})}
 function pkOpen(id){S.pk=id;pkDraw()}
 function pkClose(){if(!S.pk)return;S.pk=null;pkDraw()}
-function pkSet(id,n){if(id=='t'&&!isDest9(n))return;if(id=='f'){if(n===S.t)return;S.f=n}else{if(n===S.f)return;S.t=n}S.pk=null;render();pkDraw()}
+function pkSet(id,n){if(id=='f'){if(n===S.t)return;S.f=n;if(destList(n).indexOf(S.t)<0)S.t=destList(n)[0]||S.t}else{if(destList(S.f).indexOf(n)<0)return;S.t=n}S.pk=null;render();pkDraw()}
 const vsvg='<svg viewBox="0 0 60 36"><rect x="3" y="4" width="54" height="22" rx="6" fill="#2ea8e6"/><rect x="8" y="9" width="12" height="9" rx="2" fill="#fff"/><rect x="24" y="9" width="12" height="9" rx="2" fill="#fff"/><rect x="40" y="9" width="12" height="9" rx="2" fill="#fff"/><circle cx="16" cy="28" r="5" fill="#0b1f4b"/><circle cx="44" cy="28" r="5" fill="#0b1f4b"/></svg>';
 const dplus=n=>{const d=new Date(today+'T12:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
 const stepper=n=>`<div class="wrap"><ol class="steps">${['الرحلات','المسافرون','البيانات','التذكرة'].map((x,i)=>`<li class="${i+1<n?'done':i+1==n?'on':''}"><i>${i+1<n?'✔':ar(i+1)}</i><span>${x}</span></li>`).join('')}</ol></div>`;
 function quick(a,b){S.f=a;S.t=b;search()}
-function pickCity(c){if(!(c in KM))return;if(!isDest9(c)){S.f=c;if(!isDest9(S.t)||S.t===c)S.t=DESTS9.find(d=>d in KM&&d!==c)||S.t;render();return}const f=(c===S.f)?((S.t&&S.t!==c&&isDest9(S.t))?S.t:CITIES.map(x=>x[0]).find(n=>n!==c&&isDest9(n))):S.f;if(!f||f===c)return;quick(f,c)}
+function pickCity(c){if(!(c in KM))return;if(destList(S.f).indexOf(c)>-1){quick(S.f,c);return}if(c===S.f)return;S.f=c;const d=destList(c);if(d.length)S.t=d[0];render()}
 function setD(d){S.date=d;render()}
 function home(){const R=A.routes.filter(r=>(r.a in KM)&&(r.b in KM)&&r.a!==r.b),HCITY=['فاقوس','الزقازيق','العلمين','سيدي عبد الرحمن','الضبعة','رأس الحكمة','مطروح'].filter(c=>c in KM),PINSVG='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>',DC=[[today,'اليوم'],[dplus(1),'غدًا'],[dplus(2),'بعد غد']];
 const FE=[['❄️','مركبات مكيفة','أتوبيسات وميكروباصات حديثة ومريحة'],['🕒','مواعيد يومية',ar(TIMES.length)+' مواعيد تحرك على مدار اليوم'],['🚙','سيارة كاملة','احجز السيارة كلها لعائلتك أو مجموعتك'],['🔔','قائمة انتظار','نبلغك على واتساب لو توفر مقعد في رحلة مكتملة']];
@@ -2834,7 +2834,13 @@ D.cities=D.cities||CITIES.map(c=>({n:c[0],km:c[1],type:'c'}));D.fares=D.fares||{
 const waitN=t=>D.wait.filter(w=>w.key==tkey(t.date,t.from,t.to,t.time)&&!w.done).length;
 /* v18: خط السير الرسمي — 15 مكان بترتيب صاحب الحساب */
 var ROUTE=['فاقوس','أبوكبير','ههيا','الزقازيق','منيا القمح','بنها','الباجور','السادات','العلمين','سيدي عبدالرحمن','الضبعه','زاويه العوام','فوكا','حنيش','مطروح'];
-function lineOrder(f,t,list){const P={};D.cities.forEach(c=>P[c.n]=+c.o);const lo=P[f],hi=P[t];return (list||[]).filter(n=>P[n]!=null&&P[n]>lo&&P[n]<hi).sort((a,b)=>P[a]-P[b])}
+function posOf(n){const c=D.cities.find(x=>x.n===n);return c?+c.o:null}
+function destList(f){const p=posOf(f);if(p==null||DESTS9.indexOf(f)<0)return DESTS9.filter(n=>n!==f&&KM[n]!=null);
+ const cut=posOf('السادات');if(cut!=null)return D.cities.filter(c=>+c.o<=cut).sort((a,b)=>b.o-a.o).map(c=>c.n)
+ return D.cities.filter(c=>+c.o<p).sort((a,b)=>b.o-a.o).map(c=>c.n)}
+function lineOrder(f,t,list){const P={};D.cities.forEach(c=>P[c.n]=+c.o);const a=P[f],b=P[t];if(a==null||b==null)return (list||[]).slice();
+ const lo=Math.min(a,b),hi=Math.max(a,b);
+ return (list||[]).filter(n=>P[n]!=null&&P[n]>lo&&P[n]<hi).sort((x,y)=>a<b?P[x]-P[y]:P[y]-P[x])}
 function routeSeg(f,t){const i=ROUTE.indexOf(f),j=ROUTE.indexOf(t);
 if(i>-1&&j>-1)return i<=j?ROUTE.slice(i,j+1):ROUTE.slice(j,i+1).reverse();
 const r=(typeof between=='function')?between(f,t):[];return [f].concat(r||[]).concat([t]);}
@@ -2939,9 +2945,10 @@ ${tripListHtml(L,ALL)}`}
 function stopsInner(f,t,sel0){sel0=sel0||[];
  const L=D.cities.slice().sort((a,b)=>(a.o??0)-(b.o??0));
  const i=f?L.findIndex(c=>c.n==f):-1,j=t?L.findIndex(c=>c.n==t):-1;
- if(!(i>-1&&j>-1&&j>i))return '<div class="mut" style="padding:6px 0">اختار «من» و«إلى» الأول — المحطات اللي بينهم هتظهر هنا.</div>';
+ if(!(i>-1&&j>-1&&i!==j))return '<div class="mut" style="padding:6px 0">اختار «من» و«إلى» الأول — المحطات اللي بينهم هتظهر هنا.</div>';
  const km0=+(L[i].km||0);
- return L.slice(i+1,j).map(c=>`<label style="display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--tx)"><input type="checkbox" class="tfst" value="${escA(c.n)}" style="width:auto"${sel0.indexOf(c.n)>-1?' checked':''}> ${escA(c.n)} <span class="mut">· ${ar(Math.round(Math.abs((+c.km||0)-km0)))} كم</span></label>`).join('')}
+ const SEG=i<j?L.slice(i+1,j):L.slice(j+1,i).reverse();
+ return SEG.map(c=>`<label style="display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--tx)"><input type="checkbox" class="tfst" value="${escA(c.n)}" style="width:auto"${sel0.indexOf(c.n)>-1?' checked':''}> ${escA(c.n)} <span class="mut">· ${ar(Math.round(Math.abs((+c.km||0)-km0)))} كم</span></label>`).join('')}
 function stopsPick(sel0,f0,t0){const L=D.cities.slice().sort((a,b)=>(a.o??0)-(b.o??0));
  const f=f0||(L[0]&&L[0].n)||'',t=t0||(L[L.length-1]&&L[L.length-1].n)||'';
  return `<div class="card" style="margin-top:10px"><b>🚏 محطات العربية (للركوب)</b><div class="mut">علّم المحطات اللي العربية هتقف فيها بين محطة القيام والوصول — العميل يقدر يركب منها بنفس سعر الرحلة.</div><div id="tfstops">${stopsInner(f,t,sel0||[])}</div></div>`}
@@ -3317,7 +3324,7 @@ async function pullPub(){const[a,c]=await Promise.all([rpc('mb_public_trips',{},
  if(c.ok&&c.data){try{const wasEmpty=!(Array.isArray(PUBSTAFF)&&PUBSTAFF.length);if(Array.isArray(c.data.staff)&&c.data.staff.length){PUBSTAFF=c.data.staff;try{localStorage.setItem('mbstaffpub',JSON.stringify(PUBSTAFF))}catch(e){};if(wasEmpty&&!OS.user&&document.getElementById('opw')&&document.getElementById('opw').style.display!='none')ogo()}}catch(e){}
   if(c.data.cities&&c.data.cities.length>1&&!SBS){D.cities=c.data.cities;D.fares=c.data.fares||D.fares;if(c.data.contacts)D.contacts=c.data.contacts;syncC()}}
  try{if(S.v=='res'||S.v=='sched'||S.v=='home')render()}catch(e){}}
-function pubList(date,f0,t0){return PUB.filter(x=>{if(x.trip_date!=date)return false;const st=Array.isArray(x.stops)?x.stops:[];const seq=[x.from_city,...st,x.to_city];if(t0&&seq.indexOf(t0)<0)return false;if(f0&&seq.indexOf(f0)<0)return false;if(f0&&t0&&seq.indexOf(f0)>=seq.indexOf(t0))return false;return true}).map(x=>{const a=hm(x.dep_time),b=x.arr_time?hm(x.arr_time):0,km=Math.abs((KM[x.from_city]??0)-(KM[x.to_city]??0));
+function pubList(date,f0,t0){return PUB.filter(x=>{if(x.trip_date!=date)return false;const st=Array.isArray(x.stops)?x.stops:[];const seq=[x.from_city,...st,x.to_city];if(t0&&seq.indexOf(t0)<0)return false;if(f0&&seq.indexOf(f0)<0)return false;if(f0&&t0){const pf=posOf(f0),pt=posOf(t0),a=posOf(x.from_city),b=posOf(x.to_city);if(pf==null||pt==null||a==null||b==null)return false;if(a<b?!(pf<pt):!(pf>pt))return false}return true}).map(x=>{const a=hm(x.dep_time),b=x.arr_time?hm(x.arr_time):0,km=Math.abs((KM[x.from_city]??0)-(KM[x.to_city]??0));
  return{id:x.id,opsId:x.id,f:x.from_city,t:x.to_city,tm:a,v:VEH[x.vt]?x.vt:'hiace',date:x.trip_date,price:(t0&&t0!==x.to_city)?baseFare(f0||x.from_city,t0):+x.fare_single,dur:b?((b-a+1440)%1440):Math.round(km/55*60+10),at:x.pickup||'',left:x.seats_left,cap:x.capacity,stops:x.stops||[]}})}
 function genTrips(){return pubList(S.date,S.f,S.t)}
 var bookedSet=tr=>{const s=new Set();if(tr&&tr.left!=null){const k=Math.max(0,seatsOf(tr.v)-tr.left);for(let i=1;i<=k;i++)s.add(i)}return s};
