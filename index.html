@@ -3624,5 +3624,121 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')cuMenu(0)});
 .tmode button{flex:1;background:var(--bg);border:1.5px solid var(--bd);border-radius:12px;padding:10px 8px;font:inherit;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer}
 .tmode button.on{background:var(--navy,#0b1f4b);color:#fff;border-color:transparent}
 </style>
+<style id="v24">
+.calpop{position:absolute;z-index:90;background:#fff;color:#0b1f4b;border:2px solid #1a2f8f;border-radius:14px;padding:10px;box-shadow:0 12px 34px #0003;width:min(360px,94vw);direction:rtl;font-family:inherit}
+.calpop .calh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.calpop .calh b{font-size:15px}
+.calpop .caln{background:#eef2ff;border:0;border-radius:9px;width:32px;height:32px;font-size:18px;line-height:1;cursor:pointer;color:#1a2f8f;font-family:inherit}
+.calpop .calw{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+.calpop .calw span{font-size:10px;line-height:1.25;text-align:center;color:#5b6478;overflow-wrap:anywhere}
+.calpop .calg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.calpop .cald{background:#f4f6fb;border:0;border-radius:8px;padding:8px 0;font-size:14px;cursor:pointer;font-family:inherit;color:#0b1f4b}
+.calpop .cald.on{background:#0b1f4b;color:#fff;font-weight:800}
+.calpop .cald:disabled{opacity:.3;cursor:default}
+.calpop .calf{display:flex;gap:8px;margin-top:8px}
+.calpop .calt{flex:1;background:#eef2ff;border:0;border-radius:10px;padding:9px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;color:#1a2f8f}
+.calday{font-size:11.5px;font-weight:800;color:var(--mut,#5b6478);margin-top:5px;line-height:1.4}
+</style>
+<script>/* ===== v24: تقويم بأسماء الأيام كاملة بدل حروف ===== */
+(function(){
+ const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+ const MOY=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+ let pop=null,cur=null,view=null;
+ const iso2=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ function close(){if(pop){pop.remove();pop=null}cur=null;view=null;document.removeEventListener('mousedown',out,true);document.removeEventListener('keydown',esc,true)}
+ function out(e){if(pop&&!pop.contains(e.target)&&e.target!==cur)close()}
+ function esc(e){if(e.key==='Escape')close()}
+ function draw(){
+  const t=cur;if(!t)return;
+  const min=t.getAttribute('min')||'';
+  const selRaw=t.value&&/^\d{4}-\d{2}-\d{2}$/.test(t.value)?new Date(t.value+'T12:00'):new Date();
+  if(!view)view=new Date(selRaw.getFullYear(),selRaw.getMonth(),1);
+  const y=view.getFullYear(),m=view.getMonth();
+  const start=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate();
+  let cells='';
+  for(let i=0;i<start;i++)cells+='<span></span>';
+  for(let d=1;d<=dim;d++){
+   const k=iso2(new Date(y,m,d)),isSel=t.value===k,dis=min&&k<min;
+   cells+='<button type="button" class="cald'+(isSel?' on':'')+'" data-k="'+k+'"'+(dis?' disabled':'')+'>'+d+'</button>';
+  }
+  pop.innerHTML='<div class="calh"><button type="button" class="caln" data-nav="-1">›</button><b>'+MOY[m]+' '+y+'</b><button type="button" class="caln" data-nav="1">‹</button></div>'
+   +'<div class="calw">'+DAYS.map(d=>'<span>'+d+'</span>').join('')+'</div>'
+   +'<div class="calg">'+cells+'</div>'
+   +'<div class="calf"><button type="button" class="calt" data-today="1">اليوم</button><button type="button" class="calt" data-close="1">إغلاق</button></div>';
+ }
+ function place(){
+  const r=cur.getBoundingClientRect();
+  const pw=pop.offsetWidth||360,ph=pop.offsetHeight||320;
+  const left=Math.max(8,Math.min(r.left+window.scrollX,window.innerWidth-pw-8));
+  let top=r.bottom+window.scrollY+6;
+  if(r.bottom+ph+8>window.innerHeight&&r.top-ph-6>0)top=r.top+window.scrollY-ph-6;
+  pop.style.left=left+'px';pop.style.top=top+'px';
+ }
+ function pick(k){
+  const t=cur;if(!t)return;
+  t.value=k;
+  try{t.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}
+  try{t.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}
+  try{sync(t)}catch(e){}
+  close();
+ }
+ function openFor(inp){
+  if(cur===inp){close();return}
+  close();cur=inp;
+  pop=document.createElement('div');pop.className='calpop';
+  document.body.appendChild(pop);
+  draw();place();
+  pop.addEventListener('click',e=>{
+   const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();
+   if(b.dataset.k)return pick(b.dataset.k);
+   if(b.dataset.nav){view=new Date(view.getFullYear(),view.getMonth()+(+b.dataset.nav),1);draw();place();return}
+   if(b.dataset.today){const t=new Date();view=new Date(t.getFullYear(),t.getMonth(),1);return pick(iso2(t))}
+   if(b.dataset.close)return close();
+  });
+  document.addEventListener('mousedown',out,true);
+  document.addEventListener('keydown',esc,true);
+ }
+ document.addEventListener('mousedown',e=>{
+  const i=e.target.closest?e.target.closest('input[type=date]'):null;
+  if(!i)return;
+  e.preventDefault();e.stopPropagation();
+  openFor(i);
+ },true);
+ document.addEventListener('click',e=>{
+  const i=e.target.closest?e.target.closest('input[type=date]'):null;
+  if(i){e.preventDefault();e.stopPropagation()}
+ },true);
+ window.addEventListener('scroll',()=>{if(pop&&cur)place()},{passive:true});
+ window.addEventListener('resize',()=>{if(pop&&cur)place()},{passive:true});
+ /* اسم اليوم جنب خانة التاريخ */
+ function fmtDay(v){
+  if(!v||!/^\d{4}-\d{2}-\d{2}$/.test(v))return '';
+  const d=new Date(v+'T12:00');if(isNaN(d))return '';
+  return DAYS[d.getDay()]+' '+d.getDate()+' '+MOY[d.getMonth()]+' '+d.getFullYear();
+ }
+ function sync(inp){
+  if(!inp||!inp.parentNode)return;
+  const lab=inp.parentNode.querySelector('.calday');if(!lab)return;
+  const t=fmtDay(inp.value);lab.textContent=t;lab.style.display=t?'':'none';
+ }
+ function decorate(inp){
+  if(!inp||inp.dataset.cald)return;
+  inp.dataset.cald='1';
+  const lab=document.createElement('div');lab.className='calday';
+  inp.parentNode.insertBefore(lab,inp.nextSibling);
+  sync(inp);
+ }
+ function scan(root){
+  try{
+   if(root.matches&&root.matches('input[type=date]'))decorate(root);
+   if(root.querySelectorAll)root.querySelectorAll('input[type=date]').forEach(decorate);
+  }catch(e){}
+ }
+ document.addEventListener('change',e=>{const i=e.target;if(i&&i.matches&&i.matches('input[type=date]'))sync(i)},true);
+ document.addEventListener('input',e=>{const i=e.target;if(i&&i.matches&&i.matches('input[type=date]'))sync(i)},true);
+ try{new MutationObserver(ms=>{for(const m of ms){for(const n of (m.addedNodes||[])){if(n.nodeType===1)scan(n)}}}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ scan(document);
+})();
+</script>
 </body>
 </html>
