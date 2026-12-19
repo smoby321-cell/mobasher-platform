@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>معاينة — ترتيب محطات الركوب</title>
+<style>
+:root{--bg:#eef2f8;--card:#fff;--tx:#0f2038;--mut:#64748b;--line:#e2e8f2;--acc:#2b7ad4;--ok:#0f8a5f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.6;padding-bottom:40px}
+.wrap{max-width:760px;margin:0 auto;padding:0 12px}
+header{background:linear-gradient(160deg,#0a1730,#12386b);color:#fff;padding:16px 0 20px;border-radius:0 0 22px 22px}
+header .wrap{display:flex;align-items:center;gap:10px;justify-content:space-between}
+h1{font-size:19px;margin:0}
+.tag{background:#ffffff22;border:1px solid #ffffff33;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+h2{font-size:15px;margin:0 0 8px}
+p{margin:6px 0;font-size:14px}
+.mut{color:var(--mut);font-size:13px}
+.warn{background:#fff8e6;border-color:#f6d98a}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{background:#eef4fd;border:1px solid #cfe0f5;border-radius:12px;padding:6px 12px;font-size:13px;font-weight:700;color:#1e4f86}
+.chip.city{background:#e6f6ee;border-color:#b9e3cd;color:#0f6b4a}
+.chip.to{background:#fff3d6;border-color:#f6d98a;color:#8a6100}
+.b{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.b.no{background:#fde8e6;color:#c0392b}
+.b.ok{background:#e6f6ee;color:var(--ok)}
+.arrow{color:var(--mut);font-size:12px;margin:8px 0 2px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>ترتيب محطات الركوب</h1><div class="mut" style="color:#cfe0f5">بالترتيب على الخط من القيام للوصول</div></div>
+  <span class="tag">معاينة</span>
+</div></header>
+
+<div class="wrap">
+  <div class="card warn"><b>دي معاينة مش الموقع.</b> نفس رحلتك: الزقازيق ← مطروح 9:00 م.</div>
+
+  <div class="card">
+    <h2>دلوقتي <span class="b no">المدن الأول وبعدين المحطات</span></h2>
+    <div class="chips" id="before"></div>
+  </div>
+
+  <div class="card">
+    <h2>بعد التعديل <span class="b ok">بالترتيب على الخط</span></h2>
+    <div class="chips" id="after"></div>
+    <p class="mut">المدن (أخضر) والمحطات (أزرق) مخلوطة بالترتيب من الزقازيق لحد مطروح.</p>
+  </div>
+</div>
+
+<script>
+const BEFORE = ["الزقازيق","منيا القمح","بنها","الباجور","السادات","العلمين","سيدي عبدالرحمن","الضبعه","زاويه العوام","فوكا","حنيش","الزنكلون","القراقره","الجديده","العزيزيه","شبلنجه","شما","سعدعطيه","بني سلامه","رأس الحكمه","مطروح"];
+const AFTER  = ["الزقازيق","الزنكلون","القراقره","الجديده","منيا القمح","العزيزيه","شبلنجه","بنها","الباجور","سعدعطيه","شما","بني سلامه","السادات","زاويه العوام","فوكا","رأس الحكمه","حنيش","مطروح"];
+const CITIES = ["الزقازيق","منيا القمح","بنها","الباجور","السادات","زاويه العوام","فوكا","رأس الحكمه","حنيش","مطروح"];
+const cls = n => n==="الزقازيق" ? "chip city" : n==="مطروح" ? "chip to" : (CITIES.indexOf(n)>-1 ? "chip city" : "chip");
+document.getElementById('before').innerHTML = BEFORE.map(n=>`<span class="${cls(n)}">${n}</span>`).join('');
+document.getElementById('after').innerHTML = AFTER.map(n=>`<span class="${cls(n)}">${n}</span>`).join('');
+</script>
+</body>
+</html>
