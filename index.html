@@ -2962,7 +2962,7 @@ async function peSave(fareOk){const pe=OS.pe;if(!pe)return;const t=T();const x=t
  const patch={name:g('pen').trim(),n:n,from_st:g('pefr').trim(),to_st:g('peto').trim(),p1:g('pep1').trim(),p2:g('pep2').trim(),wa:g('pewa'),pay:g('pepay'),paid:+g('pepd')||0,note:g('penote')};
  const typedFare=fEl?((+fEl.value>0&&!(+fEl.value==x.fare&&n!==x.n))?(+fEl.value||0):0):0,autoFare=fare(t,n);
  if(fareOk&&pe.draft)Object.assign(patch,pe.draft);
- patch.fare=(+patch.fare>0)?+patch.fare:(typedFare>0?typedFare:autoFare);
+ if(can('pax_fare'))patch.fare=(+patch.fare>0)?+patch.fare:(typedFare>0?typedFare:autoFare);
  if(typedFare>0&&autoFare>0&&!fareOk&&Math.abs(typedFare-autoFare)/autoFare>0.25){OS.dlg={msg:`الأجرة اللي كتبتها ${m(typedFare)} وأجرة الرحلة ${m(autoFare)}. الفرق كبير — متأكد؟`,ok:'كمّل بالرقم اللي كتبته',no:'أعدّل الرقم',fn:()=>{pe.draft=patch;peSave(true)},onNo:()=>{OS.fareOk=0;const q=document.getElementById('pefare');if(q){q.focus();if(q.select)q.select()}}};return ogo()}
  const go=async(force)=>{const r=await rpc('mb_pax_edit',{p_id:x.id,p_patch:patch,p_force:!!force});
   if(r.data&&r.data.error=='full'){return ask('الرحلة هتزيد عن السعة: العدد الحالي '+ar(r.data.used)+' من '+ar(r.data.cap)+'، ولو خليت '+x.name+' '+ar(patch.n)+' راكب هيبقى '+ar((r.data.used||0)+patch.n)+'. تحب تكمل؟',()=>go(true))}
