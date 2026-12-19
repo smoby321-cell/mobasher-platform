@@ -3278,7 +3278,7 @@ function drOut(){drStop();DR.user=null;DR.tid=null;sbLogout();drGo()}
 /* ---- seat-critical and permissioned writes go to the server first ---- */
 async function srv(fn,body){const r=await rpc(fn,body);if(r.ok&&r.data&&r.data.ok!==false)return r;otoast(errMsg(r));if(typeof drToast=='function'&&document.getElementById('drw').style.display!='none')drToast(errMsg(r));await pullAll(true);return null}
 async function addP(){if(!can('pax_add'))return otoast('ليس لديك صلاحية');const t=T(),n=+$('pn'),name=$('pnm').trim();if(!name||!$('pp1'))return otoast('اكتب الاسم ورقم التليفون');
- const typedFare=+($('pf')&&$('pf').value)||0,fr=typedFare>0?typedFare:fare(t,n),pm=$('pm'),pd=pm=='لم يدفع'?0:(+$('ppd')||0);otoast('جارٍ التسجيل…');
+ const typedFare=+$('pf')||0,fr=typedFare>0?typedFare:fare(t,n),pm=$('pm'),pd=pm=='لم يدفع'?0:(+$('ppd')||0);otoast('جارٍ التسجيل…');
  const r=await rpc('mb_staff_book',{p_trip:t.id,p_name:name,p_n:n,p_from:(paxD('pfr')??t.from)||null,p_to:(paxD('pto')??t.to)||null,p_p1:$('pp1'),p_p2:$('pp2')||null,p_wa:$('pw'),p_pay:pm,p_paid:pd,p_fare:fr,p_vip:ck('pvip'),p_note:$('pnote')||null});
  if(!r.ok||!r.data||!r.data.ok){otoast(r.data&&r.data.error=='full'?'لا تكفي المقاعد: المتاح '+(r.data.left??0):errMsg(r));return pullAll(true)}
  await pullAll(true);const t2=D.trips.find(x=>x.id==t.id),x=t2&&t2.p.find(z=>z.ref==r.data.ref);if(!x)return ogo();
