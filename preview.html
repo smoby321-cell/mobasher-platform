@@ -2783,14 +2783,19 @@ function fpGrid(){if(!D.fares)return null;const p=fpKeys();if(p.iF<0||p.iZ<0||p.
  const base=D.fares[['فاقوس','مطروح'].sort().join('|')];
  const zf={};dests.forEach(function(d){zf[d]=D.fares[[d,'الزقازيق'].sort().join('|')]||baseFare('الزقازيق',d)});
  return {block1:block1,origins:origins,dests:dests,base:base,zf:zf}}
+const FP_PREV={};
+function fpBefore(a,b){const k=[a,b].sort().join('|');return (k in FP_PREV)?FP_PREV[k]:(D.fares[k]||baseFare(a,b))}
 function applyFarePreview(){if(!PREVIEW_FARES)return;const g=fpGrid();if(!g)return;
- if(g.base){g.block1.forEach(function(n){const k=[n,'مطروح'].sort().join('|');if(D.fares[k]!==g.base){D.fares[k]=g.base;FAREOVERLAY.add(k)}})}
- g.origins.forEach(function(on){g.dests.forEach(function(dn){const k=[on,dn].sort().join('|');const v=g.zf[dn];if(D.fares[k]!==v){D.fares[k]=v;FAREOVERLAY.add(k)}})});
+ if(g.base){g.block1.forEach(function(n){const k=[n,'مطروح'].sort().join('|');const old=D.fares[k]||baseFare(n,'مطروح');if(D.fares[k]!==g.base){FP_PREV[k]=old;D.fares[k]=g.base;FAREOVERLAY.add(k)}})}
+ g.origins.forEach(function(on){g.dests.forEach(function(dn){const k=[on,dn].sort().join('|');const v=g.zf[dn];const old=D.fares[k]||baseFare(on,dn);if(D.fares[k]!==v){FP_PREV[k]=old;D.fares[k]=v;FAREOVERLAY.add(k)}})});
  FARES=D.fares}
 function farePreviewPanel(){const g=fpGrid();if(!g)return'';
  const chips=a=>a.map(x=>`<span class="chip" style="display:inline-block;margin:3px 3px 0 0;padding:4px 9px;border-radius:999px;background:var(--bd);font-size:12px">${x}</span>`).join('');
- const destRows=g.dests.map(function(d){const k=[d,'الزقازيق'].sort().join('|');const old=D.fares[k];const v=g.zf[d];
-  return `<div class="li"><div><b>${d}</b><small>${old?('كانت '+old):'كانت تلقائية'}</small></div><div><b>${v}</b></div></div>`}).join('');
+ const destRows=g.dests.map(function(d){const v=g.zf[d];
+  const prevs=g.origins.map(function(o){return FP_PREV[[o,d].sort().join('|')]}).filter(function(x){return x!=null});
+  let note='مفيش تغيير';
+  if(prevs.length){const lo=Math.min.apply(null,prevs),hi=Math.max.apply(null,prevs);note=(lo===hi?('كانت '+hi):('كانت من '+lo+' لـ '+hi));}
+  return `<div class="li"><div><b>${d}</b><small>${note}</small></div><div><b>${v}</b></div></div>`}).join('');
  const head='<th style="padding:6px 8px;text-align:right;white-space:nowrap">من / إلى</th>'+g.dests.map(d=>`<th style="padding:6px 8px;text-align:center;white-space:nowrap">${d}</th>`).join('');
  const body=g.origins.map(function(o){return '<tr><td style="padding:6px 8px;font-weight:700;white-space:nowrap">'+o+'</td>'+g.dests.map(d=>'<td style="padding:6px 8px;text-align:center">'+g.zf[d]+'</td>').join('')+'</tr>'}).join('');
  return `<div class="card"><b>📋 شبكة الأجرة بعد التطبيق</b>
