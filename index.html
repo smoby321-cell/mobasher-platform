@@ -2802,7 +2802,28 @@ return`<div class="card noprint"><div class="g2"><div><label>نوع التقري
 const G={};setInterval(()=>{if(OS.tab=='gps'&&document.getElementById('opw').style.display!='none'){D.trips.filter(t=>t.date==td).forEach(t=>{G[t.id]=((G[t.id]??(t.id.charCodeAt(0)*7%50))+3+Math.random()*3)%100});ogo()}},2000);
 function gps(){const L=D.trips.filter(t=>t.date==td);return`<h2>📍 متابعة الرحلات GPS</h2><div class="card mut">📡 يظهر الموقع الحقيقي هنا تلقائيًا عندما يبدأ السائق رحلته من تطبيق السائق (في هذا النموذج يعمل على نفس المتصفح فقط). غير ذلك فالحركة محاكاة.</div>${L.map(t=>{const p=G[t.id]??(t.id.charCodeAt(0)*7%50);return`<div class="card"><div class="li" style="border:0;padding:0"><div><b>${t.from} ← ${t.to}</b><small>🧑‍✈️ ${emp(t.drv).n} · 🚐 ${t.plate}</small></div>${stateBadge(t)}</div><div class="lane"><span style="inset-inline-start:${p}%">🚐</span></div><div class="g2 mut"><span>${t.from}</span><span style="text-align:end">${t.to}</span></div><div class="mut" style="margin-top:6px">السرعة ~${70+Math.round(p%17)} كم/س · تقدم ${Math.round(p)}% · ${cnt(t)} راكب</div>${gpsLine(t)}</div>`}).join('')||'<div class="card mut" style="text-align:center">لا توجد رحلات اليوم</div>'}`}
 const TABS=[['trips','🚐','الرحلات','__any'],['msgs','💬','الرسائل','msgs'],['acct','🧾','الحسابات','tab_acct'],['staff','👥','الموظفون','tab_staff'],['more','☰','المزيد','__any']],V={trips,staff,store,acct,gps,cities:citiesV,fares:faresV,msgs:msgsV,perms:permsV,more:moreV,contacts:contactsV,sheet:sheetV,black:blackV,log:logV,org:orgV,order:ordV,cust:custV};
-function ogo(){updBadge();if(OS.user&&!tabOk())OS.tab='trips';const y=scrollY;oapp.innerHTML=(OS.user?subBack()+V[OS.tab]():loginV())+modalHtml()+dlgHtml();onav.innerHTML=!OS.user?'':TABS.filter(t=>can(t[3])).map(t=>`<button class="${OS.tab==t[0]||(t[0]=='more'&&['gps','cities','fares','perms','contacts','black','log','org','cust'].includes(OS.tab))?'on':''}" onclick="OS.tab='${t[0]}';OS.tid=null;OS.eid=null;ogo();scrollTo(0,0)"><b>${t[1]}${t[0]=='msgs'&&pend()?`<sup style="color:var(--bad)"> ${pend()}</sup>`:''}</b>${t[2]}</button>`).join('');applyPerms();snapOps();snapOpsHint();if(OS.tab!='gps')scrollTo(0,y)}
+/* ===== يتذكر الشاشة والوضع اللي هو فيه عشان الريفريش يرجّعه لنفس المكان ===== */
+const ROUTE_KEY='mbroute';let ROUTE_LAST='';
+function curMode(){try{if(document.getElementById('drw').style.display!='none')return 'dr';if(document.getElementById('opw').style.display!='none')return 'op';return 'cu'}catch(e){return 'cu'}}
+function routeSave(){try{if(!OS.user)return;const r={u:OS.user.uid||OS.user.name,m:curMode(),tab:OS.tab,tid:OS.tid||null,tmode:OS.tmode,tf:OS.tf,ts:Date.now()};
+ const j=JSON.stringify(r);if(j!=ROUTE_LAST){ROUTE_LAST=j;localStorage.setItem(ROUTE_KEY,j)}
+ const h='#'+(OS.tid?('trip/'+OS.tid):OS.tab);if(location.hash!=h)history.replaceState(null,'',h)}catch(e){}}
+function routeRead(){try{return JSON.parse(localStorage.getItem(ROUTE_KEY)||'null')}catch(e){return null}}
+function routeRestore(){try{if(!OS.user)return false;const r=routeRead();
+ const h=(location.hash||'').replace(/^#/,'');const hm=h.match(/^trip\/([0-9a-fA-F-]{8,})$/);
+ const ok=(r&&r.u&&r.u==(OS.user.uid||OS.user.name))?r:null;
+ if(!ok&&!hm)return false;
+ const m=(ok&&ok.m)||(hm?'op':'');
+ if(m=='op'&&curMode()!='op')mode('op');
+ else if(m=='dr'&&typeof DR!=='undefined'&&DR.user&&curMode()!='dr')mode('dr');
+ if(!ok)return false;
+ if(ok.tmode)OS.tmode=ok.tmode;if(ok.tf)OS.tf=ok.tf;
+ OS.tab=ok.tab||'trips';OS.tid=ok.tid||(hm?hm[1]:null);
+ if(OS.tid&&!(D.trips||[]).some(t=>t.id==OS.tid)){OS.tid=null;if(OS.tab=='sheet')OS.tab='trips'}
+ if(!tabOk()){OS.tab='trips';OS.tid=null}
+ return true}catch(e){return false}}
+function routeClear(){try{ROUTE_LAST='';localStorage.removeItem(ROUTE_KEY);if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function ogo(){updBadge();if(OS.user&&!tabOk())OS.tab='trips';const y=scrollY;oapp.innerHTML=(OS.user?subBack()+V[OS.tab]():loginV())+modalHtml()+dlgHtml();onav.innerHTML=!OS.user?'':TABS.filter(t=>can(t[3])).map(t=>`<button class="${OS.tab==t[0]||(t[0]=='more'&&['gps','cities','fares','perms','contacts','black','log','org','cust'].includes(OS.tab))?'on':''}" onclick="OS.tab='${t[0]}';OS.tid=null;OS.eid=null;ogo();scrollTo(0,0)"><b>${t[1]}${t[0]=='msgs'&&pend()?`<sup style="color:var(--bad)"> ${pend()}</sup>`:''}</b>${t[2]}</button>`).join('');applyPerms();snapOps();snapOpsHint();if(OS.tab!='gps')scrollTo(0,y);routeSave()}
 
 const tkey=(d,f_,t_,h)=>[d,f_,t_,h].join('|'),hhmm=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
 D.cities=D.cities||CITIES.map(c=>({n:c[0],km:c[1],type:'c'}));D.fares=D.fares||{};D.wait=D.wait||[];D.msgs=D.msgs||[];
@@ -2885,7 +2906,7 @@ function waitFor(tr){S.wt=tr;go('wait')}
 function waitv(){const t=S.wt;return`<div class="wrap"><h2>🔔 الرحلة مكتملة</h2><div class="card"><b>${t.f} ← ${t.t}</b><div style="color:var(--mut);margin-top:6px">${fd(t.date)} · ${t12(t.tm)}</div><div class="demo" style="background:#dc262620;color:var(--bad)">لا توجد مقاعد متاحة حاليًا. سجّل رقم الواتساب وسنرسل لك رسالة فور توفر مقعد لو أحد العملاء ألغى حجزه.</div><label>الاسم</label><input type="text" id="wn"><label>رقم الواتساب</label><input type="tel" id="wp" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX"><button class="btn" onclick="subWait()">سجّلني في قائمة الانتظار</button></div></div>`}
 function subWait(){const t=S.wt,n=$('wn').trim(),p=$('wp');if(n.length<2)return toast('اكتب اسمك');if(!/^01[0125]\d{8}$/.test(p))return toast('رقم الواتساب غير صحيح');const k=tkey(t.date,t.f,t.t,hhmm(t.tm));if(D.wait.some(w=>w.key==k&&w.phone==p))return toast('رقمك مسجل بالفعل');D.wait.push({id:uid(),key:k,name:n,phone:p});save();toast('✅ تم التسجيل — ستصلك رسالة عند توفر مقعد');back()}
 function cancelB(ref){if(!confirm('إلغاء الحجز؟'))return;const b=A.bookings.find(x=>x.ref==ref);if(!b)return;A.bookings=A.bookings.filter(x=>x.ref!=ref);D.trips.forEach(t=>{const q=t.p.find(p=>(p.note||'').includes(ref));if(q){t.p=t.p.filter(p=>p!==q);notifyWait(t,q.n)}});save();toast('تم إلغاء الحجز');S.hist=[];S.v='home';render()}
-function mode(k){const e=i=>document.getElementById(i);['cuw','opw','drw'].forEach(i=>e(i).style.display='none');e({cu:'cuw',op:'opw',dr:'drw'}[k]).style.display='';['app','nav','oapp','onav','dapp'].forEach(i=>e(i).innerHTML='');if(k=='cu')render();else if(k=='op'){OS.tab='trips';OS.tid=null;ogo()}else drGo();scrollTo(0,0)}
+function mode(k){const e=i=>document.getElementById(i);['cuw','opw','drw'].forEach(i=>e(i).style.display='none');e({cu:'cuw',op:'opw',dr:'drw'}[k]).style.display='';['app','nav','oapp','onav','dapp'].forEach(i=>e(i).innerHTML='');if(k=='cu')render();else if(k=='op'){OS.tab='trips';OS.tid=null;ogo()}else drGo();scrollTo(0,0);try{routeSave()}catch(e){}}
 /* ===== auth / permissions / photos / trip control ===== */
 const PERMS=[['pax_add','إضافة عميل للكشف',1],['pax_pay','تسجيل دفع العميل',1],['pax_edit','تمييز العميل والملاحظات',1],['pax_del','حذف عميل من الكشف',0],['pax_move','نقل راكب بين السيارات',0],['pkg','تسجيل الطرود',1],['cust_msg','رسالة واتساب للعميل',1],['drv_msg','تجهيز رسالة للسائق',0],['trip_add','إضافة رحلة',0],['trip_edit','تعديل الرحلة وأوقاتها',0],['trip_del','حذف الرحلة',0],['tab_staff','الموظفون والمرتبات',0],['tab_acct','الحسابات',0],['tab_gps','متابعة GPS',1],['cities','المدن والمحطات',0],['fares','الأجرة',0],['msgs','مركز رسائل واتساب',1],['black','إدارة القائمة السوداء',0]];
 D.perms=D.perms||Object.fromEntries(PERMS.map(p=>[p[0],!!p[2]]));D.auth=undefined;/* pins: see v8 */;
@@ -3292,8 +3313,8 @@ function loginV(){const L0=staffDir(),lu=loginOf(OS.lastUser||''),inList=L0.some
 async function doLogin(){const sEl=document.getElementById('lg_u'),tEl=document.getElementById('lg_u2');const v=sEl?sEl.value:'';const u=(v=='__other')?((tEl&&tEl.value)||''):v;
  if(!u)return otoast('اختر اسمك من القايمة الأول');const p=document.getElementById('lg_p').value;OS.lastUser=u;otoast('جارٍ الدخول…');const r=await sbLogin(u,p);if(!r.ok)return otoast(r.msg);
  if(r.role=='driver'){sbLogout();return otoast('هذا حساب سائق — استخدم "دخول السائق"')}
- OS.user={role:r.role,name:r.name,uid:r.uid};OS.tab='trips';OS.tid=null;FIRSTPULL=true;ogo();pullAll(true)}
-function logout(){sbLogout();OS.user=null;OS.tab='trips';OS.tid=null;OS.form=0;ogo()}
+ OS.user={role:r.role,name:r.name,uid:r.uid};OS.tab='trips';OS.tid=null;FIRSTPULL=true;routeRestore();ogo();pullAll(true)}
+function logout(){sbLogout();OS.user=null;OS.tab='trips';OS.tid=null;OS.form=0;routeClear();ogo()}
 function drLogin(){return`<div class="card" style="margin-top:20px;text-align:center"><img src="${LOGO}" style="height:90px;border-radius:14px;display:block;margin:0 auto 10px"><b style="font-size:18px">تطبيق السائق</b><label style="text-align:start">اسم المستخدم</label><input id="d_u" type="text" inputmode="text" autocomplete="username" autocapitalize="none" spellcheck="false" style="text-align:center"><label style="text-align:start">الرقم السري</label><input id="d_p" type="password" autocomplete="current-password" maxlength="64" style="text-align:center;letter-spacing:6px"><button class="btn" onclick="drLog()">دخول</button><div class="mut" style="margin-top:8px">الرقم السري يعطيه لك المالك</div></div>`}
 async function drLog(){const r=await sbLogin(document.getElementById('d_u').value,document.getElementById('d_p').value);if(!r.ok)return drToast(r.msg);if(r.role!='driver'){sbLogout();return drToast('هذا الحساب ليس حساب سائق')}
  DR.user={id:r.uid,n:r.name,uid:r.uid};DR.tid=null;FIRSTPULL=true;await pullAll(true);drGo()}
@@ -3362,7 +3383,7 @@ function custDel(id){if(!OS.user||OS.user.role!='owner')return;const c=D.custome
 (async()=>{try{if(SBS&&await sbToken()){const m=await sb('/rest/v1/mb_staff?select=role,name,active&user_id=eq.'+SBS.uid);if(m.ok&&m.data&&m.data[0]&&m.data[0].active){const u=m.data[0];if(u.role=='driver'){DR.user={id:SBS.uid,n:u.name,uid:SBS.uid}}else{OS.user={role:u.role,name:u.name,uid:SBS.uid}}await pullAll(true)}else{SBS=null;sbSave()}}}catch(e){console.error(e)}
  pullPub();setInterval(()=>{if(document.hidden)return;if(SBS)pullAll();else if(document.getElementById('cuw').style.display!='none')pullPub()},10000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){SBS?pullAll(true):pullPub()}});
- try{const op=document.getElementById('opw').style.display!='none',dr=document.getElementById('drw').style.display!='none';if(op&&OS.user)ogo();if(dr)drGo()}catch(e){}})();
+ try{const dr=document.getElementById('drw').style.display!='none';if(OS.user){routeRestore();if(curMode()=='op')ogo()}if(dr)drGo()}catch(e){}})();
 
 </script>
 <script>
