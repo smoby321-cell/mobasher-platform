@@ -2773,13 +2773,12 @@ var ROUTE=['فاقوس','أبوكبير','ههيا','الزقازيق','منيا
 function routeSeg(f,t){const i=ROUTE.indexOf(f),j=ROUTE.indexOf(t);
 if(i>-1&&j>-1)return i<=j?ROUTE.slice(i,j+1):ROUTE.slice(j,i+1).reverse();
 const r=(typeof between=='function')?between(f,t):[];return [f].concat(r||[]).concat([t]);}
-function syncC(){if(D.cities.every(c=>typeof c.o=='number'))D.cities.sort((a,b)=>a.o-b.o);D.cities.forEach((c,k)=>c.o=k);CITIES=D.cities.slice().sort((a,b)=>a.km-b.km).map(c=>[c.n,c.km,c.type]);KM=Object.fromEntries(CITIES);FARES=D.fares;if(!KM[S.f])S.f=CITIES[0][0];if(!KM[S.t]||S.t==S.f)S.t=CITIES[CITIES.length-1][0]}
+function syncC(){if(D.cities.every(c=>typeof c.o=='number'))D.cities.sort((a,b)=>a.o-b.o);D.cities.forEach((c,k)=>c.o=k);CITIES=D.cities.slice().sort((a,b)=>a.km-b.km).map(c=>[c.n,c.km,c.type]);KM=Object.fromEntries(CITIES);FARES=D.fares;if(!KM[S.f])S.f=CITIES[0][0];if(!KM[S.t]||S.t==S.f)S.t=CITIES[CITIES.length-1][0];try{applyFarePreview()}catch(e){}}
 /* ===== معاينة: نفس أجرة فاقوس على المحطات لحد الزقازيق (مش متسجلة) ===== */
 const PREVIEW_FARES=true, FAREOVERLAY=new Set();
 function applyFarePreview(){if(!PREVIEW_FARES||!D.fares)return;const base=D.fares[['فاقوس','مطروح'].sort().join('|')];if(!base)return;
  const ord=D.cities.slice().sort((a,b)=>a.o-b.o).map(c=>c.n);const i0=ord.indexOf('فاقوس'),i1=ord.indexOf('الزقازيق');if(i0<0||i1<0||i1<=i0)return;
  for(let i=i0+1;i<i1;i++){const k=[ord[i],'مطروح'].sort().join('|');D.fares[k]=base;FAREOVERLAY.add(k)}FARES=D.fares}
-try{applyFarePreview()}catch(e){}
 function opsCount(tr){const t=tr.opsId?D.trips.find(x=>x.id==tr.opsId):D.trips.find(x=>x.date==tr.date&&x.time==hhmm(tr.tm)&&x.from==tr.f&&x.to==tr.t);return t?cnt(t):null}
 function updBadge(){const e=document.getElementById('mb');if(e){const n=D.msgs.filter(q=>q.status=='pending').length;e.textContent=n?n:''}}
 /* cities + fares */
