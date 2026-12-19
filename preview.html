@@ -2776,9 +2776,32 @@ const r=(typeof between=='function')?between(f,t):[];return [f].concat(r||[]).co
 function syncC(){if(D.cities.every(c=>typeof c.o=='number'))D.cities.sort((a,b)=>a.o-b.o);D.cities.forEach((c,k)=>c.o=k);CITIES=D.cities.slice().sort((a,b)=>a.km-b.km).map(c=>[c.n,c.km,c.type]);KM=Object.fromEntries(CITIES);FARES=D.fares;if(!KM[S.f])S.f=CITIES[0][0];if(!KM[S.t]||S.t==S.f)S.t=CITIES[CITIES.length-1][0];try{applyFarePreview()}catch(e){}}
 /* ===== معاينة: نفس أجرة فاقوس على المحطات لحد الزقازيق (مش متسجلة) ===== */
 const PREVIEW_FARES=true, FAREOVERLAY=new Set();
-function applyFarePreview(){if(!PREVIEW_FARES||!D.fares)return;const base=D.fares[['فاقوس','مطروح'].sort().join('|')];if(!base)return;
- const ord=D.cities.slice().sort((a,b)=>a.o-b.o).map(c=>c.n);const i0=ord.indexOf('فاقوس'),i1=ord.indexOf('الزقازيق');if(i0<0||i1<0||i1<=i0)return;
- for(let i=i0+1;i<i1;i++){const k=[ord[i],'مطروح'].sort().join('|');D.fares[k]=base;FAREOVERLAY.add(k)}FARES=D.fares}
+function fpOrd(){return D.cities.slice().sort((a,b)=>a.o-b.o).map(c=>c.n)}
+function fpKeys(){const o=fpOrd();return {o:o,iF:o.indexOf('فاقوس'),iZ:o.indexOf('الزقازيق'),iS:o.indexOf('السادات'),iN:o.indexOf('قاعده محمد نجيب'),iM:o.indexOf('مطروح')}}
+function fpGrid(){if(!D.fares)return null;const p=fpKeys();if(p.iF<0||p.iZ<0||p.iS<0||p.iN<0||p.iM<0)return null;
+ const o=p.o, block1=o.slice(p.iF+1,p.iZ), origins=o.slice(p.iZ,p.iS+1), dests=o.slice(p.iN,p.iM+1);
+ const base=D.fares[['فاقوس','مطروح'].sort().join('|')];
+ const zf={};dests.forEach(function(d){zf[d]=D.fares[[d,'الزقازيق'].sort().join('|')]||baseFare('الزقازيق',d)});
+ return {block1:block1,origins:origins,dests:dests,base:base,zf:zf}}
+function applyFarePreview(){if(!PREVIEW_FARES)return;const g=fpGrid();if(!g)return;
+ if(g.base){g.block1.forEach(function(n){const k=[n,'مطروح'].sort().join('|');if(D.fares[k]!==g.base){D.fares[k]=g.base;FAREOVERLAY.add(k)}})}
+ g.origins.forEach(function(on){g.dests.forEach(function(dn){const k=[on,dn].sort().join('|');const v=g.zf[dn];if(D.fares[k]!==v){D.fares[k]=v;FAREOVERLAY.add(k)}})});
+ FARES=D.fares}
+function farePreviewPanel(){const g=fpGrid();if(!g)return'';
+ const chips=a=>a.map(x=>`<span class="chip" style="display:inline-block;margin:3px 3px 0 0;padding:4px 9px;border-radius:999px;background:var(--bd);font-size:12px">${x}</span>`).join('');
+ const destRows=g.dests.map(function(d){const k=[d,'الزقازيق'].sort().join('|');const old=D.fares[k];const v=g.zf[d];
+  return `<div class="li"><div><b>${d}</b><small>${old?('كانت '+old):'كانت تلقائية'}</small></div><div><b>${v}</b></div></div>`}).join('');
+ const head='<th style="padding:6px 8px;text-align:right;white-space:nowrap">من / إلى</th>'+g.dests.map(d=>`<th style="padding:6px 8px;text-align:center;white-space:nowrap">${d}</th>`).join('');
+ const body=g.origins.map(function(o){return '<tr><td style="padding:6px 8px;font-weight:700;white-space:nowrap">'+o+'</td>'+g.dests.map(d=>'<td style="padding:6px 8px;text-align:center">'+g.zf[d]+'</td>').join('')+'</tr>'}).join('');
+ return `<div class="card"><b>📋 شبكة الأجرة بعد التطبيق</b>
+ <div class="mut" style="margin-top:6px">الجزء الأول: من ${g.block1[0]} لحد ${g.block1[g.block1.length-1]} ← مطروح = <b>${g.base}</b></div>
+ <div style="margin-top:4px">${chips(g.block1)}</div>
+ <div class="mut" style="margin-top:14px">الجزء التاني: من الزقازيق لحد السادات، نفس أجرة الزقازيق للوجهات دي</div>
+ <div style="margin-top:4px">${chips(g.origins)}</div>
+ <div style="margin-top:12px">${destRows}</div>
+ <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">اعرض الجدول كامل (${g.origins.length} × ${g.dests.length})</summary>
+ <div style="overflow:auto;margin-top:8px"><table style="border-collapse:collapse;font-size:12px"><thead><tr style="background:var(--bd)">${head}</tr></thead><tbody>${body}</tbody></table></div></details>
+ </div>`}
 function opsCount(tr){const t=tr.opsId?D.trips.find(x=>x.id==tr.opsId):D.trips.find(x=>x.date==tr.date&&x.time==hhmm(tr.tm)&&x.from==tr.f&&x.to==tr.t);return t?cnt(t):null}
 function updBadge(){const e=document.getElementById('mb');if(e){const n=D.msgs.filter(q=>q.status=='pending').length;e.textContent=n?n:''}}
 /* cities + fares */
@@ -2820,7 +2843,7 @@ function addCity(){const n=$('cnm').trim(),k=$('ckm'),ty=$('cty'),par=$('cp')||'
  const km=(k==='')?(pc?pc.km:''):+k;
  D.cities.push({n,km,type:ty,p:ty=='b'?par:''});syncC();save();ogo()}
 function delCity(n){if(D.cities.length<=2)return otoast('لازم يفضل مدينتين على الأقل');if(!confirm('حذف '+n+'؟'))return;D.cities=D.cities.filter(c=>c.n!=n);Object.keys(D.fares).forEach(k=>{if(k.split('|').includes(n))delete D.fares[k]});syncC();save();ogo()}
-function faresV(){const a=D.cities.find(c=>c.n==OS.fc)||D.cities[0];OS.fc=a.n;return`<h2>💵 الأجرة بين الأماكن</h2>${PREVIEW_FARES?'<div class="alert">👁 معاينة: أجرة <b>فاقوس ← مطروح</b> اتحطت على كل المحطات اللي بعد فاقوس لحد الزقازيق. دي مش متسجلة على الموقع.</div>':''}<div class="card"><label>اختر المكان</label><select onchange="OS.fc=this.value;ogo()">${D.cities.map(c=>`<option ${c.n==a.n?'selected':''}>${c.n}</option>`).join('')}</select><div class="mut" style="margin-top:6px">أجرة الفرد بالميكروباص الهاي إس من <b>${a.n}</b> إلى:</div></div><div class="card">${D.cities.filter(c=>c.n!=a.n).map(c=>{const k=[a.n,c.n].sort().join('|');return`<div class="li" style="align-items:center"><div><b>${c.n}</b><small>${c.type=='b'?'🚏 محطة':'🏙 مدينة'}${D.fares[k]?' · معدّلة':' · تلقائية'}${FAREOVERLAY.has(k)?' · <b style="color:var(--sky)">معاينة</b>':''}</small></div><div style="width:120px"><input type="number" value="${D.fares[k]||baseFare(a.n,c.n)}" onchange="setFare('${k}',this.value)"></div></div>`}).join('')}<div class="mut">الأتوبيس والميكروباص الخاص تُحسب تلقائيًا من هذه الأجرة في موقع العملاء.</div></div>`}
+function faresV(){const a=D.cities.find(c=>c.n==OS.fc)||D.cities[0];OS.fc=a.n;return`<h2>💵 الأجرة بين الأماكن</h2>${PREVIEW_FARES?farePreviewPanel():''}${PREVIEW_FARES?'<div class="alert">👁 معاينة — مش متسجلة على الموقع: أجرة فاقوس على المحطات لحد الزقازيق، وأجرة الزقازيق على المحطات من الزقازيق للسادات للوجهات من قاعدة محمد نجيب لمطروح.</div>':''}<div class="card"><label>اختر المكان</label><select onchange="OS.fc=this.value;ogo()">${D.cities.map(c=>`<option ${c.n==a.n?'selected':''}>${c.n}</option>`).join('')}</select><div class="mut" style="margin-top:6px">أجرة الفرد بالميكروباص الهاي إس من <b>${a.n}</b> إلى:</div></div><div class="card">${D.cities.filter(c=>c.n!=a.n).map(c=>{const k=[a.n,c.n].sort().join('|');return`<div class="li" style="align-items:center"><div><b>${c.n}</b><small>${c.type=='b'?'🚏 محطة':'🏙 مدينة'}${D.fares[k]?' · معدّلة':' · تلقائية'}${FAREOVERLAY.has(k)?' · <b style="color:var(--sky)">معاينة</b>':''}</small></div><div style="width:120px"><input type="number" value="${D.fares[k]||baseFare(a.n,c.n)}" onchange="setFare('${k}',this.value)"></div></div>`}).join('')}<div class="mut">الأتوبيس والميكروباص الخاص تُحسب تلقائيًا من هذه الأجرة في موقع العملاء.</div></div>`}
 function setFare(k,v){if(+v>0)D.fares[k]=+v;else delete D.fares[k];FARES=D.fares;save();otoast('تم حفظ الأجرة ✔')}
 /* messages */
 function manText(t,why){const d=emp(t.drv);let s=`🚐 ${why}\nكشف رحلة ${t.from} ← ${t.to}\n${fdw(t.date)} - ${tm(t.time)}\nالعربية: ${t.plate}\nالركاب: ${cnt(t)}/${capOf(t)}\n`;t.p.forEach((x,i)=>{s+=`\n${i+1}) ${x.vip?'⭐':''}${x.name} (${x.n}) ${x.from}←${x.to}\n   📞 ${x.p1}${x.p2?' / '+x.p2:''} | المتبقي ${m(x.fare-x.paid)}${x.note?'\n   📝 '+x.note:''}`});if(t.pk.length){s+='\n\n📦 الطرود:';t.pk.forEach(k=>s+=`\n- ${k.what} إلى ${k.r} ${k.ph} (${k.paid?'مدفوع':'يُحصَّل '+m(k.fee)})`)}return s+`\n\nإجمالي المطلوب تحصيله: ${m(due(t)-coll(t))}`}
