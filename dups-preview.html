@@ -3312,7 +3312,7 @@ async function empAdd(){const n=$('en').trim(),r=$('er'),ph=($('eph')||'').trim(
   ask('تم إنشاء الحساب ✔<br>اسم المستخدم: <b dir="ltr">'+un+'</b>'+(typed?'<br><small>الرقم السري هو الذي كتبته — سلّمه للموظف.</small>':'<br>الرقم السري: <b dir="ltr">'+pin+'</b><br><small>سجّله الآن وسلّمه للموظف — لن يظهر مرة أخرى.</small>'),()=>{});return}
  D.emp.push({id:uid(),n,r,ph,sal:+$('esl')||0,tx:[],img:OS.tmp.drvImg||''});OS.tmp.drvImg='';OS.draft=null;save();ogo();otoast('تمت الإضافة')}
 function epwVal(){const q=document.getElementById('ee_pw');return q?q.value:''}
-async function setPin(id,v){v=String(v||'').trim();if(v.length<6||v.length>64||/\s/.test(v)){otoast('الرقم السري 6 إلى 64 حرفًا بدون مسافات');return ogo()}const r=await rpc('mb_set_pin',{p_user:id,p_pin:v});if(r.ok){logA('تغيير رقم سري',(D.emp.find(x=>x.id==id)||{}).n);if(OS.edraft)OS.edraft.pw='';await loadPins(true);otoast('تم الحفظ ✔')}else otoast('تعذر تغيير الرقم السري');ogo()}
+async function setPin(id,v){v=String(v||'').trim();if(v.length<6||v.length>64||/\s/.test(v)){otoast('الرقم السري 6 إلى 64 حرفًا بدون مسافات');return ogo()}const r=await rpc('mb_set_staff_pin',{p_user:id,p_pin:v});if(r.ok){logA('تغيير رقم سري',(D.emp.find(x=>x.id==id)||{}).n);if(OS.edraft)OS.edraft.pw='';await loadPins(true);otoast('تم الحفظ ✔')}else otoast('تعذر تغيير الرقم السري');ogo()}
 async function saveEmp(id){const e=D.emp.find(x=>x.id==id),n=$('ee_n').trim();if(!n)return otoast('اكتب الاسم');
  const unEl=document.getElementById('ee_un'),un=unEl?loginOf(unEl.value):'';
  if(un&&!unameOk(un))return otoast('اسم المستخدم 3 إلى 32 حرفًا — عربي أو إنجليزي أو أرقام ( . _ - مسموحة)');
