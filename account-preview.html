@@ -2714,7 +2714,7 @@ function tgV(id){const v=A.vehicles.find(x=>x.id==id);v.s=v.s=='يعمل'?'صي�
 function addV(){const k=prompt('النوع: bus / hiace / vip','bus');if(!VEH[k])return;A.vehicles.push({id:Date.now(),t:k,p:'لوحة جديدة',s:'يعمل'});render()}
 function addD(){const n=prompt('اسم السائق:');if(n){A.drivers.push({n,v:1,s:'متاح'});render()}}
 function addSt(i){const n=prompt('اسم المحطة:');if(n){(A.routes[i].x=A.routes[i].x||[]).push(n);render()}}
-function render(){const V={home,res:results,trip:tripv,book,ticket:ticketv,mine,admin,wait:waitv,sched:schedv,times:timesv,news:newsv,signup:signupv,code:codev,login:loginv};const sn={res:1,trip:2,book:3,ticket:4}[S.v];document.getElementById('app').innerHTML=(sn?stepper(sn):'')+V[S.v]();document.getElementById('bk').style.display=S.v=='home'?'none':'block';
+function render(){const V={home,res:results,trip:tripv,book,ticket:ticketv,mine,admin,wait:waitv,sched:schedv,times:timesv,news:newsv,signup:signupv,code:codev,login:loginv,reset:resetv};const sn={res:1,trip:2,book:3,ticket:4}[S.v];document.getElementById('app').innerHTML=(sn?stepper(sn):'')+V[S.v]();document.getElementById('bk').style.display=S.v=='home'?'none':'block';
 const N=[['home','🏠','الرئيسية'],...((typeof OS!=='undefined'&&OS.user&&(OS.user.role=='owner'||OS.user.role=='clerk'))?[['sched','🗓','المواعيد']]:[]),['mine','🎫','تذاكري'],['call','📞','تواصل']];document.getElementById('nav').innerHTML=N.map(n=>`<button class="${S.v==n[0]?'on':''}" onclick="${n[0]=='call'?`document.getElementById('cuft').scrollIntoView({behavior:'smooth'})`:`S.hist=[];S.v='${n[0]}';render();scrollTo(0,0)`}"><b>${n[1]}</b>${n[2]}</button>`).join('');try{cuFooter()}catch(e){}}
 /* first render happens at the end of app-2.js, once every screen is defined */
 </script>
@@ -3289,7 +3289,7 @@ async function sbToken(){if(!SBS)return null;if(Date.now()>SBS.exp-60000){const 
  if(!r.ok){SBS=null;sbSave();return null}SBS={...SBS,access:r.data.access_token,refresh:r.data.refresh_token,exp:Date.now()+r.data.expires_in*1000};sbSave()}return SBS.access}
 async function sb(path,o){const t=await sbToken();return sbRaw(path,o,t)}
 async function rpc(fn,body,anon){const r=anon?await sbRaw('/rest/v1/rpc/'+fn,{method:'POST',body:body||{}}):await sb('/rest/v1/rpc/'+fn,{method:'POST',body:body||{}});return r}
-const ERR={forbidden:'ليس لديك صلاحية',full:'لا تكفي المقاعد المتاحة',not_empty:'السيارة محجوز بها مقاعد بالفعل',no_trip:'الرحلة لم تعد متاحة',bad_phone:'رقم الهاتف غير صحيح',bad_name:'أدخل أسماء جميع الركاب',bad_place:'اكتب مكان الركوب والنزول',bad_n:'عدد غير صحيح',limit:'تم الوصول للحد الأقصى من الحجوزات لهذا الرقم اليوم',reason:'اكتب سبب النقل',same:'نفس الرحلة',bad_input:'بيانات ناقصة',not_found:'غير موجود'};
+const ERR={forbidden:'ليس لديك صلاحية',full:'لا تكفي المقاعد المتاحة',not_empty:'السيارة محجوز بها مقاعد بالفعل',no_trip:'الرحلة لم تعد متاحة',bad_phone:'رقم الهاتف غير صحيح',bad_name:'أدخل أسماء جميع الركاب',bad_place:'اكتب مكان الركوب والنزول',bad_n:'عدد غير صحيح',limit:'تم الوصول للحد الأقصى من الحجوزات لهذا الرقم اليوم',reason:'اكتب سبب النقل',same:'نفس الرحلة',bad_input:'بيانات ناقصة',not_found:'غير موجود',auth_required:'لازم تسجل دخولك الأول عشان تأكد الحجز',no_session:'لازم تسجل دخولك الأول عشان تأكد الحجز'};
 const errMsg=r=>(r.data&&r.data.error&&ERR[r.data.error])||(r.status==401?'انتهت الجلسة — سجّل الدخول مرة أخرى':(r.data&&r.data.message)||'تعذر الاتصال بالخادم — حاول مرة أخرى');
 const isOnline=()=>navigator.onLine!==false;
 
@@ -3479,6 +3479,43 @@ async function custForgot(){
  const em=String(S.liEmail||'').trim().toLowerCase();if(!emOK(em))return toast('اكتب بريدك في الخانة الأول');
  try{await sbRaw('/auth/v1/recover',{method:'POST',body:{email:em}});toast('لو البريد مسجل عندنا، هيوصلك لينك لإعادة تعيين الباسورد')}catch(e){toast('تعذر الإرسال — جرّب تاني')}
 }
+function resetv(){
+ return authBox('🔑 باسورد جديد','اكتب الباسورد الجديد لحسابك'+(CUST&&CUST.email?' ('+nxEsc(CUST.email)+')':''),
+  authIn('rsPass','الباسورد الجديد','password',S.rsPass,'oninput="S.rsPass=this.value"')+
+  authIn('rsPass2','تأكيد الباسورد','password',S.rsPass2,'oninput="S.rsPass2=this.value"')+
+  `<button class="btn" onclick="custReset()">حفظ الباسورد</button>`);
+}
+async function custReset(){
+ if(AUTHBUSY)return;const p1=S.rsPass||'',p2=S.rsPass2||'';
+ if(!CUST)return toast('اللينك انتهت صلاحيته — اطلب لينك جديد');
+ if(p1.length<6)return toast('الباسورد لازم 6 حروف أو أرقام على الأقل');
+ if(p1!==p2)return toast('الباسورد مش متطابق — اكتبه تاني');
+ AUTHBUSY=1;toast('بنحفظ الباسورد…');
+ try{
+  const t=await custTokenOK();if(!t){toast('اللينك انتهت صلاحيته — اطلب لينك جديد');return}
+  const r=await sbRaw('/auth/v1/user',{method:'PUT',body:{password:p1}},t);
+  if(!r.ok){toast(authErr(r.data&&(r.data.msg||r.data.error_description||r.data.error)));return}
+  CUST=null;custSave();MT=null;S.rsPass='';S.rsPass2='';
+  toast('اتغير الباسورد ✅ — ادخل بيه من جديد');
+  S.v='login';S.hist=[];render();scrollTo(0,0);
+ }catch(e){toast('تعذر حفظ الباسورد — جرّب تاني')}finally{AUTHBUSY=0}
+}
+async function custRecoveryFromUrl(){
+ const h=(location.hash||'').replace(/^#/,'');if(!h)return false;
+ const p=new URLSearchParams(h);
+ if(p.get('error')){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}toast('اللينك انتهت صلاحيته — اطلب لينك جديد من شاشة الدخول');S.v='login';S.hist=[];render();scrollTo(0,0);return true}
+ if(p.get('type')!=='recovery'||!p.get('access_token'))return false;
+ const at=p.get('access_token'),rt=p.get('refresh_token')||'';
+ try{
+  const r=await sbRaw('/auth/v1/user',{method:'GET'},at);
+  const u=r.ok?r.data:null;
+  CUST={access_token:at,refresh_token:rt,email:(u&&u.email)||'',uid:(u&&u.id)||'',exp:Date.now()+((+p.get('expires_in')||3600)*1000)};
+  custSave();MT=null;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  S.rsPass='';S.rsPass2='';S.v='reset';S.hist=[];render();scrollTo(0,0);
+  return true;
+ }catch(e){return false}
+}
 function authBox(title,sub,body){return `<div class="wrap" style="max-width:460px"><h2>${title}</h2>${sub?`<p class="mut" style="margin:-4px 0 12px;font-size:13px">${sub}</p>`:''}<div class="card">${body}</div></div>`}
 const authIn=(id,label,type,val,extra)=>`<div style="margin-bottom:10px"><label>${label}</label><input id="${id}" type="${type}" value="${nxEsc(val||'')}" ${extra||''}></div>`;
 function signupv(){
@@ -3524,7 +3561,7 @@ async function confirmB(){if(BOOKING)return;if(typeof CUST!=='undefined'&&!CUST)
    A.bookings.unshift(sb);saveMine();S.consent=false;S.dupN=0;S.ticket=sb;S.hist=['home'];S.v='ticket';render();scrollTo(0,0);pullPub()}
   catch(e){console.error(e);toast('تعذر الاتصال بالخادم — حاول مرة أخرى')}finally{BOOKING=0}return}
  BOOKING=1;toast('جارٍ تأكيد الحجز…');const tr=S.trip,n=S.full?seatsOf(tr.v):S.pass.length;
- try{const r=await rpc('mb_public_book',{p_trip:tr.opsId||tr.id,p_names:S.pass.map(x=>x.trim()),p_phone:S.phone,p_n:S.full?S.pass.length:n,p_board:S.board.trim(),p_drop:S.drop.trim(),p_consent:!!S.consent,p_full:!!S.full,p_phone2:(S.phone2||null),p_wa:(S.wa||'1')},1);
+ try{const r=await custRpc('mb_public_book',{p_trip:tr.opsId||tr.id,p_names:S.pass.map(x=>x.trim()),p_phone:S.phone,p_n:S.full?S.pass.length:n,p_board:S.board.trim(),p_drop:S.drop.trim(),p_consent:!!S.consent,p_full:!!S.full,p_phone2:(S.phone2||null),p_wa:(S.wa||'1')});
   if(!r.ok||!r.data||!r.data.ok){toast(errMsg(r));if(r.data&&(r.data.error=='full'||r.data.error=='no_trip'||r.data.error=='not_empty')){await pullPub();S.hist=['home'];S.v='res';render()}return}
   const d=r.data,b={ref:d.ref,trip:tr,name:S.pass[0]+(S.pass.length>1?` +${ar(S.pass.length-1)}`:''),pass:[...S.pass],phone:S.phone,consent:!!S.consent,board:S.board.trim(),drop:S.drop.trim(),seats:d.seats,total:+d.fare,date:tr.date,full:S.full,n:d.seats.length,pay:S.pay};
   A.bookings.unshift(b);saveMine();S.consent=false;S.dupN=0;S.ticket=b;S.hist=['home'];S.v='ticket';render();scrollTo(0,0);pullPub();try{custRpc('mb_link_ticket',{p_ref:d.ref,p_phone:S.phone});MT=null}catch(e){}}
@@ -4035,6 +4072,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')cuMenu(0)});
     else{history.replaceState({mb:'guard'},'',location.href);CUR='guard';}
     if(key(d0)!==CUR){history.pushState(d0,'',location.href);CUR=key(d0);}
   }catch(e){}
+})();
+</script>
+<script>/* ===== password reset link: #access_token=...&type=recovery ===== */
+(function(){
+  function boot(){try{if(typeof custRecoveryFromUrl==='function')custRecoveryFromUrl()}catch(e){}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,200);
 })();
 </script>
 </body>
