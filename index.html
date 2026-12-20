@@ -2730,7 +2730,7 @@ let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}D=D||seed();D.standb
 /* v16: drop the old placeholder seed data from saved copies (only untouched seed rows) */
 (()=>{try{const sd=D.trips.filter(t=>!t.own&&t.to=='القاهرة'&&t.p.length==1&&t.p[0].name=='عميل تجريبي');if(sd.length)D.trips=D.trips.filter(t=>!sd.includes(t));D.emp=D.emp.filter(e=>!(/^سائق \([١٢]\) – عدّل الاسم$/.test(e.n)&&!(e.tx&&e.tx.length)&&!D.trips.some(t=>t.drv==e.id))&&!(e.n=='موظف حجز (١)'&&e.ph=='01000000001'&&!e.uid&&!(e.tx&&e.tx.length)))}catch(e){}})();
 var save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
-const OS={dlg:null,eedit:0,user:null,lr:'clerk',tmp:{},mv:null,modal:null,tab:'trips',tid:null,form:0,eid:null,acc:'rc',rep:'day',rd:td,tf:td,tmode:'all'};
+const OS={dlg:null,eedit:0,user:null,lr:'clerk',tmp:{},mv:null,modal:null,tab:'trips',tid:null,form:0,eid:null,acc:'rc',rep:'day',rd:td,tf:td,tmode:'all',dir:'ذهاب'};
 const otoast=x=>{ots.innerHTML=`<div class="toast">${x}</div>`;setTimeout(()=>ots.innerHTML='',2800)};
 const sel=(id,a,v,x='')=>`<select id="${id}" ${x}>${a.map(x=>{const[k,l]=Array.isArray(x)?x:[x,x];return`<option value="${k}" ${k==v?'selected':''}>${l}</option>`}).join('')}</select>`;
 const f=(l,id,t='text',v='',x='')=>`<div><label>${l}</label><input id="${id}" type="${t}" value="${v}" ${x}></div>`;
@@ -3024,14 +3024,21 @@ const imgPick=(k,l)=>`<label>${l}</label><div style="display:flex;gap:8px;align-
 function pickImg(inp,k){const fl=inp.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);OS.tmp[k]=c.toDataURL('image/jpeg',.7);const p=document.getElementById('pv_'+k);p.src=OS.tmp[k];p.style.display=''};im.src=r.result};r.readAsDataURL(fl)}
 /* trips */
 function tripCard(t){const c=cnt(t),d=emp(t.drv);return `<div class="card" onclick="OS.tid='${t.id}';ogo()" style="cursor:pointer">${t.img?`<img src="${t.img}" style="width:100%;max-height:130px;object-fit:cover;border-radius:10px;margin-bottom:8px">`:''}<div class="li" style="border:0;padding:0"><div><b>${t.from} ← ${t.to}</b>${t.type=='عودة'?' <span class="badge">عودة</span>':''}<small>${fdw(t.date)} · تحرك ${tm(t.time)}${t.arr?' · وصول '+tm(t.arr):''}</small><small ${visStatus(t).startsWith('⚠️')?'style="color:var(--bad);font-weight:700"':''}>${visStatus(t)}</small>${t.at?`<small>📍 ${t.at}</small>`:''}<small>${d.img?`<img class="av" src="${d.img}"> `:'🧑‍✈️ '}${d.n} · 🚐 ${t.plate}</small></div><span class="badge ${c>=capOf(t)?'g':''}">${c}/${capOf(t)}</span></div><div class="bar ${c>=capOf(t)?'full':''}" style="margin-top:10px"><i style="width:${Math.min(100,c/capOf(t)*100)}%"></i></div>${c>=capOf(t)?'<div class="mut" style="margin-top:6px">✅ الرحلة مكتملة</div>':''}<div class="acts" style="padding:8px 0 0" onclick="event.stopPropagation()"><button data-p="trip_edit" onclick="OS.tid='${t.id}';editTrip('${t.id}')"><b>✏️</b>تعديل</button><button data-p="trip_del" onclick="delTrip('${t.id}')"><b>🗑</b>حذف</button></div>${sbRows(t)}</div>`}
-function tripListHtml(L,ALL){
- if(!ALL){return [['ذهاب','رحلات ذهاب'],['عودة','رحلات عودة']].map(function(kv){const k=kv[0],lbl=kv[1];const arr=L.filter(function(t){return ((t.type||'ذهاب')==k)});
-  return '<h2>'+lbl+' ('+ar(arr.length)+')</h2>'+(arr.length?arr.map(tripCard).join(''):'<div class="card mut" style="text-align:center">لا توجد رحلات '+k+' في هذا اليوم</div>')}).join('')}
- if(!L.length)return '<div class="card mut" style="text-align:center">لا توجد رحلات بعد.</div>';
+function tripListHtml(L,ALL,dir,other,nOther){
+ if(!L.length)return `<div class="card mut" style="text-align:center;line-height:2">لا توجد رحلات ${dir}${ALL?' بعد':' في اليوم المحدد'}.${nOther?`<div style="margin-top:10px"><button class="btn s o" onclick="OS.dir='${other}';ogo()">شوف رحلات ${other} (${ar(nOther)})</button></div>`:''}</div>`;
  return L.map(tripCard).join('')}
-function trips(){if(OS.tid)return manifest();const ALL=OS.tmode!=='day',L=ALL?D.trips.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)):D.trips.filter(t=>t.date==OS.tf).sort((a,b)=>a.time.localeCompare(b.time)),TD=D.trips.filter(t=>t.date==today);
-return`${dl()}${ownDash(TD)}<h2>🚐 كشوف الرحلات <button class="btn s o" data-p="cust_find" onclick="OS.tab='find';ogo()">🔎 بحث عميل</button> <button class="btn s" data-p="trip_add" onclick="OS.tmp.carImg='';OS.form=OS.form===1?0:1;ogo()">＋ رحلة</button></h2>${OS.form===1?tripForm():''}<div class="card"><div class="tmode"><button class="${ALL?'on':''}" onclick="OS.tmode='all';ogo()">كل الرحلات (${ar(D.trips.length)})</button><button class="${ALL?'':'on'}" onclick="OS.tmode='day';ogo()">يوم محدد</button></div>${ALL?'':f('عرض رحلات يوم','tf','date',OS.tf,'onchange="OS.tf=this.value;ogo()"')}</div>
-${tripListHtml(L,ALL)}`}
+function trips(){if(OS.tid)return manifest();
+ const ALL=OS.tmode!=='day';
+ const L0=ALL?D.trips.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)):D.trips.filter(t=>t.date==OS.tf).sort((a,b)=>a.time.localeCompare(b.time));
+ const isR=t=>((t.type||'ذهاب')=='عودة');
+ const nD=L0.filter(t=>!isR(t)).length,nR=L0.filter(isR).length;
+ if(OS.dir!='عودة')OS.dir='ذهاب';
+ const L=L0.filter(t=>OS.dir=='عودة'?isR(t):!isR(t));
+ const TD=D.trips.filter(t=>t.date==today);
+ const other=OS.dir=='ذهاب'?'عودة':'ذهاب',nOther=OS.dir=='ذهاب'?nR:nD;
+ const dirBar=`<div class="dirbar"><button class="${OS.dir=='ذهاب'?'on':''}" onclick="OS.dir='ذهاب';ogo()">🚌 ذهاب (${ar(nD)})</button><button class="${OS.dir=='عودة'?'on':''}" onclick="OS.dir='عودة';ogo()">🔁 عودة (${ar(nR)})</button></div>`;
+return`${dl()}${ownDash(TD)}<h2>🚐 كشوف الرحلات <button class="btn s o" data-p="cust_find" onclick="OS.tab='find';ogo()">🔎 بحث عميل</button> <button class="btn s" data-p="trip_add" onclick="OS.tmp.carImg='';OS.form=OS.form===1?0:1;ogo()">＋ رحلة</button></h2>${OS.form===1?tripForm():''}${dirBar}<div class="card"><div class="tmode"><button class="${ALL?'on':''}" onclick="OS.tmode='all';ogo()">كل الرحلات (${ar(L.length)})</button><button class="${ALL?'':'on'}" onclick="OS.tmode='day';ogo()">يوم محدد</button></div>${ALL?'':f('عرض رحلات يوم','tf','date',OS.tf,'onchange="OS.tf=this.value;ogo()"')}</div>
+${tripListHtml(L,ALL,OS.dir,other,nOther)}`}
 function stopsInner(f,t,sel0){sel0=sel0||[];
  const L=D.cities.slice().sort((a,b)=>(a.o??0)-(b.o??0));
  const i=f?L.findIndex(c=>c.n==f):-1,j=t?L.findIndex(c=>c.n==t):-1;
@@ -4119,6 +4126,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')cuMenu(0)});
 .tmode{display:flex;gap:8px;margin-bottom:10px}
 .tmode button{flex:1;background:var(--bg);border:1.5px solid var(--bd);border-radius:12px;padding:10px 8px;font:inherit;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer}
 .tmode button.on{background:var(--navy,#0b1f4b);color:#fff;border-color:transparent}
+.dirbar{display:flex;gap:10px;margin:0 0 12px}
+.dirbar button{flex:1;background:var(--bg);border:1.5px solid var(--bd);border-radius:14px;padding:14px 10px;font:inherit;font-size:16px;font-weight:800;color:var(--mut);cursor:pointer}
+.dirbar button.on{background:var(--navy,#0b1f4b);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(11,31,75,.2)}
 </style>
 <style id="v24">
 .calpop{position:absolute;z-index:90;background:#fff;color:#0b1f4b;border:2px solid #1a2f8f;border-radius:14px;padding:10px;box-shadow:0 12px 34px #0003;width:min(360px,94vw);direction:rtl;font-family:inherit}
