@@ -2742,7 +2742,7 @@ const cnt=t=>t.p.reduce((s,x)=>s+x.n,0),sbOf=tid=>(D.standby||[]).filter(x=>x.ti
 const fare=(t,n)=>n*t.fs,coll=t=>t.p.reduce((s,x)=>s+x.paid,0),due=t=>t.p.reduce((s,x)=>s+x.fare,0);
 /* ===== 1 trips ===== */
 function sbMsg(t,x){const d=emp(t.drv);return `المباشر تراڤيل ✅\nتم ترقية حجزك من قائمة الاحتياطي 🎉\n🎫 رقم الحجز: ${x.ref}\n\n👤 ${x.name}\n👥 عدد الركاب: ${x.n}\n🛣 ${t.from} ← ${t.to}\n📅 ${fdw(t.date)}\n🕒 موعد التحرك: ${tm(t.time)}${t.arr?'\n🏁 الوصول المتوقع: '+tm(t.arr):''}\n📍 مكان التحرك: ${x.from||t.at||t.from}\n🚐 رقم العربية: ${t.plate}${t.drv&&d.n&&d.n!='—'?'\n🧑‍✈️ السائق: '+d.n+' '+(d.ph||''):''}\n\nنتمنى لك رحلة سعيدة 🌟`}
-function sbRows(t){const L=sbOf(t.id);if(!L.length)return'';return`<div class="card" style="border:2px dashed #f59e0b;background:#fffbeb" onclick="event.stopPropagation()"><div class="li" style="border:0;padding:0"><div><b>⏳ قائمة الاحتياطي (${ar(L.length)})</b><small>بالترتيب — الأقدم أول واحد يترقّى.</small></div></div>${L.map((x,i)=>`<div class="li" style="border-top:1px solid #fde68a"><div><b>${i+1}. ${x.name}</b> <span class="badge">${x.n} راكب</span><small>📞 <a href="tel:${x.p1}">${x.p1}</a>${x.from?' · '+x.from+' ← '+x.to:''}</small><small>${x.src=='site'?'🌐 سجّل نفسه من الموقع':(x.by?'🧑‍💼 سجّله: '+x.by:'')}${x.ref?' · 🎫 '+x.ref:''}</small>${x.note?`<small>📝 ${x.note}</small>`:''}</div><div style="text-align:end"><button class="btn s" data-p="__owner" style="margin:0" onclick="promoteSB('${t.id}','${x.id}')">⬆️ ترقية</button></div></div>`).join('')}</div>`}
+function sbRows(t){const L=sbOf(t.id);if(!L.length)return'';return`<div class="card" style="border:2px dashed #f59e0b;background:#fffbeb" onclick="event.stopPropagation()"><div class="li" style="border:0;padding:0"><div><b>⏳ قائمة الاحتياطي (${ar(L.length)})</b><small>بالترتيب — مفيش ترقية تلقائية: اللي ينتقل للكشف لازم تضغط «ترقية».</small></div></div>${L.map((x,i)=>`<div class="li" style="border-top:1px solid #fde68a"><div><b>${i+1}. ${x.name}</b> <span class="badge">${x.n} راكب</span><small>📞 <a href="tel:${x.p1}">${x.p1}</a>${x.from?' · '+x.from+' ← '+x.to:''}</small><small>${x.src=='site'?'🌐 سجّل نفسه من الموقع':(x.by?'🧑‍💼 سجّله: '+x.by:'')}${x.ref?' · 🎫 '+x.ref:''}</small>${x.note?`<small>📝 ${x.note}</small>`:''}</div><div style="display:flex;flex-direction:column;gap:6px;min-width:112px"><button class="btn s" data-p="__owner" style="margin:0" onclick="promoteSB('${t.id}','${x.id}')">⬆️ ترقية</button><button class="btn s o" data-p="pax_edit" style="margin:0" onclick="sbOpen('${x.id}')">✏️ تعديل</button><button class="btn s o" data-p="pax_del" style="margin:0" onclick="sbDel('${x.id}')">🗑 حذف</button></div></div>`).join('')}</div>`}
 async function promoteSB(tid,pid){if(!can('__owner'))return otoast('ليس لديك صلاحية');const t=D.trips.find(x=>x.id==tid),x=sbOf(tid).find(y=>y.id==pid);if(!t||!x)return;
  const go=async(force)=>{const r=await rpc('mb_standby_promote',{p_id:pid,p_force:!!force});
   if(r.data&&r.data.error=='full'){return ask('الرحلة مكتملة ('+ar(r.data.used)+'/'+ar(r.data.cap)+'). ترقية '+x.name+' هتخلي العدد '+ar((r.data.used||0)+x.n)+' — زيادة عن سعة العربية. تحب تكمل؟',()=>go(true))}
@@ -2751,8 +2751,23 @@ async function promoteSB(tid,pid){if(!can('__owner'))return otoast('ليس لد�
   OS.modal={ph:x.p1,text:sbMsg(t2,x),title:'تم ترقية الحجز — إبلاغ العميل',tid:tid,pid:null};
   ogo();otoast('✅ تم ترقية '+x.name+' للقائمة الأساسية')};
  await go(false)}
+function sbOpen(id){OS.sbe={id};ogo()}
+function sbPanel(){const s=OS.sbe;if(!s)return'';const x=(D.standby||[]).find(y=>y.id==s.id);if(!x)return'';
+ return`<div class="card" style="border-color:var(--gold)" onclick="event.stopPropagation()"><b>✏️ تعديل ${x.name} في قائمة الاحتياطي</b>
+ ${f('اسم العميل','sbn','text',escA(x.name))}
+ <div class="g2"><div><label>عدد الركاب</label>${sel('sbn_n',Array.from({length:14},(_,i)=>[i+1,i==0?'فرد واحد':i==1?'اثنان':String(i+1)]),x.n)}</div>${f('الأجرة (اختياري)','sbfare','number',escA(String(x.fare||'')))}</div>
+ ${f('تليفون 1','sbp1','tel',escA(x.p1||''))}${f('تليفون 2 (اختياري)','sbp2','tel',escA(x.p2||''))}
+ ${f('محطة الركوب','sbfr','text',escA(x.from||''))}${f('محطة الوصول','sbto','text',escA(x.to||''))}
+ <label>ملاحظات</label><textarea id="sbnote" rows="2">${escA(x.note||'')}</textarea>
+ <div class="g2"><button class="btn" onclick="sbSave()">حفظ التعديل</button><button class="btn o" onclick="OS.sbe=null;ogo()">إلغاء</button></div></div>`}
+async function sbSave(){const s=OS.sbe;if(!s)return;const g=id=>{const e=document.getElementById(id);return e?e.value:''};
+ const nm=g('sbn').trim();if(!nm)return otoast('اكتب الاسم');
+ const r=await srv('mb_standby_edit',{p_id:s.id,p_name:nm,p_n:+g('sbn_n')||1,p_p1:g('sbp1').trim(),p_p2:g('sbp2').trim(),p_from:g('sbfr').trim(),p_to:g('sbto').trim(),p_note:g('sbnote').trim(),p_fare:(+g('sbfare'))||null});
+ if(!r)return;OS.sbe=null;await pullAll(true);ogo();otoast('✅ اتعدلت بيانات '+nm)}
+function sbDel(id){const x=(D.standby||[]).find(y=>y.id==id);if(!x)return;
+ ask('حذف '+x.name+' من قائمة الاحتياطي؟',async()=>{const r=await srv('mb_standby_delete',{p_id:id});if(!r)return;await pullAll(true);ogo();otoast('🗑 '+x.name+' اتحذف من قائمة الاحتياطي')})}
 function manifest(){const t=T(),c=cnt(t),d=emp(t.drv);const fl=c>=capOf(t);
-return`${dl()}${OS.form&&OS.form!==1?tripForm():''}${movePanel()}${pePanel()}<h2><button class="ib" onclick="OS.tid=null;ogo()">› الرحلات</button></h2><div class="acts card noprint"><button data-p="trip_edit" onclick="editTrip('${t.id}')"><b>✏️</b>تعديل</button><button onclick="cp()"><b>📋</b>نسخ</button><button onclick="OS.sh='${t.id}';OS.tab='sheet';ogo()"><b>📊</b>كشف</button><button data-p="drv_msg" onclick="queueDM(T(),'manual');OS.tab='msgs';ogo()"><b>📨</b>للسائق</button><button data-p="__owner" onclick="ordOpen('${t.id}')"><b>📋</b>أمر تحرك</button><button data-p="trip_del" onclick="delTrip('${t.id}')"><b>🗑</b>حذف</button></div>
+return`${dl()}${OS.form&&OS.form!==1?tripForm():''}${movePanel()}${pePanel()}${sbPanel()}<h2><button class="ib" onclick="OS.tid=null;ogo()">› الرحلات</button></h2><div class="acts card noprint"><button data-p="trip_edit" onclick="editTrip('${t.id}')"><b>✏️</b>تعديل</button><button onclick="cp()"><b>📋</b>نسخ</button><button onclick="OS.sh='${t.id}';OS.tab='sheet';ogo()"><b>📊</b>كشف</button><button data-p="drv_msg" onclick="queueDM(T(),'manual');OS.tab='msgs';ogo()"><b>📨</b>للسائق</button><button data-p="__owner" onclick="ordOpen('${t.id}')"><b>📋</b>أمر تحرك</button><button data-p="trip_del" onclick="delTrip('${t.id}')"><b>🗑</b>حذف</button></div>
 ${fl?`<div class="alert">🔔 اكتمل عدد الرحلة ${c}/${capOf(t)} — لا مقاعد متاحة<br><button class="btn s" style="background:#fff;color:var(--navy);margin-top:8px" onclick="OS.sh='${t.id}';OS.tab='sheet';ogo()">📊 إصدار كشف السائق</button> <button class="btn s" data-p="__owner" style="background:#fff;color:var(--navy);margin-top:8px" onclick="ordOpen('${t.id}')">📋 كشف أمر التحرك</button></div>`:`<div class="card noprint" data-p="__owner"><button class="btn s" style="margin:0" onclick="ordOpen('${t.id}')">📋 كشف أمر التحرك</button></div>`}
 <div class="card"><b style="font-size:17px">${t.from} ← ${t.to}</b><div class="g2 mut" style="margin-top:8px;line-height:1.9"><span>📅 ${fdw(t.date)}</span><span>🕒 تحرك ${tm(t.time)}</span><span>🏁 وصول ${t.arr?tm(t.arr):'—'}</span><span>${d.img?`<img class="av" src="${d.img}"> `:'🧑‍✈️ '}${d.n}</span><span>📞 <a href="tel:${d.ph}">${d.ph}</a></span><span>🚐 ${t.plate}</span><span>👤 الحجز: ${clerkOf(t)}</span></div>${t.at?`<div style="margin-top:8px">📍 مكان التحرك: <b>${t.at}</b></div>`:''}${(t.stops&&t.stops.length)?`<div style="margin-top:6px">🚏 يمر بـ: <b>${t.stops.join('، ')}</b></div>`:''}${t.cf!==false?'<div class="mut">🔒 يُغلق الحجز عند اكتمال العدد</div>':''}${t.img?`<img src="${t.img}" style="width:100%;max-height:150px;object-fit:cover;border-radius:10px;margin-top:8px">`:''}<div class="bar ${fl?'full':''}" style="margin-top:10px"><i style="width:${Math.min(100,c/capOf(t)*100)}%"></i></div><div class="mut" style="margin-top:4px">الركاب ${c} من ${capOf(t)} · المتاح ${Math.max(0,capOf(t)-c)}${waitN(t)?` · ⏳ انتظار ${waitN(t)}`:''}</div></div>
 <div class="kpi"><div><small>المطلوب</small><b>${m(due(t))}</b></div><div><small>المحصّل</small><b>${m(coll(t))}</b></div><div><small>المتبقي</small><b style="color:var(--bad)">${m(due(t)-coll(t))}</b></div></div>
@@ -2766,8 +2781,8 @@ function paxPick(id){OS.paxPick=(OS.paxPick==id?null:id);ogo()}
 function paxSet(id,name){paxD(id,name);OS.paxPick=null;ogo()}
 function paxPickPanel(id){
  const ONLY=id=='pto'?D.cities.filter(c=>isDest9(c.n)):D.cities;
- const mains=ONLY.filter(c=>c.type!=='b').slice().sort((a,b)=>a.km-b.km);
- const subs=ONLY.filter(c=>c.type=='b').slice().sort((a,b)=>a.km-b.km);
+ const mains=ONLY.filter(c=>c.type!=='b').slice().sort((a,b)=>(a.km-b.km)||((a.o??0)-(b.o??0)));
+ const subs=ONLY.filter(c=>c.type=='b').slice().sort((a,b)=>(a.km-b.km)||((a.o??0)-(b.o??0)));
  const ordered=[];mains.forEach(m=>{ordered.push([m,0]);subs.filter(x=>x.p===m.n).forEach(x=>ordered.push([x,1]))});
  subs.filter(x=>!mains.some(m=>m.n===x.p)).forEach(x=>ordered.push([x,1]));
  const row=(c,sub)=>`<div class="stn${sub?' sub':''}" data-n="${escA(c.n)}" style="display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--bd)"><button type="button" class="btn sm" style="margin:0;flex:1;justify-content:flex-start" onclick="paxSet('${id}','${escA(c.n)}')">${sub?'↳':'🏙'} ${escA(c.n)}${sub?' <small style="opacity:.7">محطة</small>':''}</button></div>`;
@@ -2864,7 +2879,7 @@ function lineOrder(f,t,list){const P={};D.cities.forEach(c=>P[c.n]=+c.o);const a
 function routeSeg(f,t){const i=ROUTE.indexOf(f),j=ROUTE.indexOf(t);
 if(i>-1&&j>-1)return i<=j?ROUTE.slice(i,j+1):ROUTE.slice(j,i+1).reverse();
 const r=(typeof between=='function')?between(f,t):[];return [f].concat(r||[]).concat([t]);}
-function syncC(){if(D.cities.every(c=>typeof c.o=='number'))D.cities.sort((a,b)=>a.o-b.o);D.cities.forEach((c,k)=>c.o=k);CITIES=D.cities.slice().sort((a,b)=>a.km-b.km).map(c=>[c.n,c.km,c.type]);KM=Object.fromEntries(CITIES);FARES=D.fares;if(!KM[S.f])S.f=CITIES[0][0];if(!KM[S.t]||S.t==S.f)S.t=CITIES[CITIES.length-1][0]}
+function syncC(){if(D.cities.every(c=>typeof c.o=='number'))D.cities.sort((a,b)=>a.o-b.o);D.cities.forEach((c,k)=>c.o=k);CITIES=D.cities.slice().sort((a,b)=>(a.km-b.km)||((a.o??0)-(b.o??0))).map(c=>[c.n,c.km,c.type]);KM=Object.fromEntries(CITIES);FARES=D.fares;if(!KM[S.f])S.f=CITIES[0][0];if(!KM[S.t]||S.t==S.f)S.t=CITIES[CITIES.length-1][0]}
 function opsCount(tr){const t=tr.opsId?D.trips.find(x=>x.id==tr.opsId):D.trips.find(x=>x.date==tr.date&&x.time==hhmm(tr.tm)&&x.from==tr.f&&x.to==tr.t);return t?cnt(t):null}
 function updBadge(){const e=document.getElementById('mb');if(e){const n=D.msgs.filter(q=>q.status=='pending').length;e.textContent=n?n:''}}
 /* cities + fares */
@@ -3222,7 +3237,7 @@ const ws=X.utils.aoa_to_sheet(A);ws['!cols']=[24,16,28,22].map(w=>({wch:w}));con
 const out=X.write(wb,{bookType:'xlsx',type:'array'});if(await saveFile('عملاء_المباشر_'+td+(onlyConsent?'_موافقون':'')+'.xlsx',out))logA('تصدير بيانات العملاء',L.length+' عميل'+(onlyConsent?' (موافقون فقط)':''))}
 
 /* ===== v14: وضوح ظهور الرحلات للعميل ===== */
-function cityPick(id,val,last){const names=D.cities.slice().sort((a,b)=>a.km-b.km).map(c=>c.n),cur=val||(last?names[names.length-1]:names[0]);
+function cityPick(id,val,last){const names=D.cities.slice().sort((a,b)=>(a.km-b.km)||((a.o??0)-(b.o??0))).map(c=>c.n),cur=val||(last?names[names.length-1]:names[0]);
 return`<div><label>${id=='tff'?'من':'إلى'}</label><select id="${id}" onchange="autoFare();refStops()">${names.map(n=>`<option ${n==cur?'selected':''}>${n}</option>`).join('')}${names.includes(cur)?'':`<option value="${cur}" selected>${cur} ⚠️ غير مضافة في المدن</option>`}</select></div>`}
 function visStatus(t){const now=new Date(),hh=now.getHours()*60+now.getMinutes();
 if(!t.own)return'🔒 رحلة داخلية (غير ظاهرة للعملاء)';if(t.pub===false)return'🔒 مخفية عن العملاء';
