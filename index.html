@@ -2759,8 +2759,8 @@ function sbPanel(){const s=OS.sbe;if(!s)return'';const x=(D.standby||[]).find(y=
  ${f('تليفون 1','sbp1','tel',escA(x.p1||''))}${f('تليفون 2 (اختياري)','sbp2','tel',escA(x.p2||''))}
  ${f('محطة الركوب','sbfr','text',escA(x.from||''))}${f('محطة الوصول','sbto','text',escA(x.to||''))}
  <label>ملاحظات</label><textarea id="sbnote" rows="2">${escA(x.note||'')}</textarea>
- <div class="g2"><button class="btn" onclick="sbSave()">حفظ التعديل</button><button class="btn o" onclick="OS.sbe=null;ogo()">إلغاء</button></div></div>`}
-async function sbSave(){const s=OS.sbe;if(!s)return;const g=id=>{const e=document.getElementById(id);return e?e.value:''};
+ <div class="g2"><button class="btn" onclick="sbStSave()">حفظ التعديل</button><button class="btn o" onclick="OS.sbe=null;ogo()">إلغاء</button></div></div>`}
+async function sbStSave(){const s=OS.sbe;if(!s)return;const g=id=>{const e=document.getElementById(id);return e?e.value:''};
  const nm=g('sbn').trim();if(!nm)return otoast('اكتب الاسم');
  const r=await srv('mb_standby_edit',{p_id:s.id,p_name:nm,p_n:+g('sbn_n')||1,p_p1:g('sbp1').trim(),p_p2:g('sbp2').trim(),p_from:g('sbfr').trim(),p_to:g('sbto').trim(),p_note:g('sbnote').trim(),p_fare:(+g('sbfare'))||null});
  if(!r)return;OS.sbe=null;await pullAll(true);ogo();otoast('✅ اتعدلت بيانات '+nm)}
