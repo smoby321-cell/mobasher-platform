@@ -3480,26 +3480,26 @@ async function custForgot(){
  try{await sbRaw('/auth/v1/recover',{method:'POST',body:{email:em}});toast('لو البريد مسجل عندنا، هيوصلك لينك لإعادة تعيين الباسورد')}catch(e){toast('تعذر الإرسال — جرّب تاني')}
 }
 function authBox(title,sub,body){return `<div class="wrap" style="max-width:460px"><h2>${title}</h2>${sub?`<p class="mut" style="margin:-4px 0 12px;font-size:13px">${sub}</p>`:''}<div class="card">${body}</div></div>`}
-const authIn=(id,label,type,val,extra)=>`<div style="margin-bottom:10px"><label>${label}</label><input id="${id}" type="${type}" value="${nxEsc(val||'')}" ${extra||''} style="width:100%"></div>`;
+const authIn=(id,label,type,val,extra)=>`<div style="margin-bottom:10px"><label>${label}</label><input id="${id}" type="${type}" value="${nxEsc(val||'')}" ${extra||''}></div>`;
 function signupv(){
  return authBox('📝 حساب جديد','اعمل حسابك عشان تأكد حجزك وتلاقي تذاكرك على أي جهاز.',
   authIn('suEmail','البريد الإلكتروني','email',S.suEmail,'inputmode="email" oninput="S.suEmail=this.value"')+
   authIn('suPass','الباسورد','password',S.suPass,'oninput="S.suPass=this.value"')+
   authIn('suPass2','تأكيد الباسورد','password',S.suPass2,'oninput="S.suPass2=this.value"')+
-  `<button class="btn" style="width:100%" onclick="custSignup()">إنشاء الحساب</button>
+  `<button class="btn" onclick="custSignup()">إنشاء الحساب</button>
    <div style="text-align:center;margin-top:12px;font-size:13px">عندك حساب؟ <a href="#" onclick="go('login');return false" style="color:var(--primary);font-weight:700">دخول</a></div>`);
 }
 function codev(){
  return authBox('✉️ تأكيد الحساب',`بعتنالك كود 6 أرقام على ${nxEsc(S.codeEmail||'بريدك')}. اكتبه تحت.`,
-  authIn('cdIn','الكود','text',S.codeInput,'inputmode="numeric" maxlength="6" style="width:100%;letter-spacing:8px;text-align:center;font-size:20px;font-weight:800;direction:ltr" oninput="S.codeInput=this.value"')+
-  `<button class="btn" style="width:100%" onclick="custVerify()">تأكيد</button>
+  authIn('cdIn','الكود','text',S.codeInput,'inputmode="numeric" maxlength="6" style="letter-spacing:8px;text-align:center;font-weight:800;direction:ltr" oninput="S.codeInput=this.value"')+
+  `<button class="btn" onclick="custVerify()">تأكيد</button>
    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn o" style="flex:1" onclick="custResend()">ابعت كود جديد</button><button class="btn o" style="flex:1" onclick="go('login')">عندي حساب</button></div>`);
 }
 function loginv(){
  return authBox('👤 دخول','ادخل ببريدك والباسورد.',
   authIn('liEmail','البريد الإلكتروني','email',S.liEmail,'inputmode="email" oninput="S.liEmail=this.value"')+
   authIn('liPass','الباسورد','password',S.liPass,'oninput="S.liPass=this.value"')+
-  `<button class="btn" style="width:100%" onclick="custLogin()">دخول</button>
+  `<button class="btn" onclick="custLogin()">دخول</button>
    <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px"><a href="#" onclick="custForgot();return false" style="color:var(--primary);font-weight:700">نسيت الباسورد؟</a><a href="#" onclick="go('signup');return false" style="color:var(--primary);font-weight:700">حساب جديد</a></div>`);
 }
 function pubList(date,f0,t0){return PUB.filter(x=>{if(x.trip_date!=date)return false;const st=Array.isArray(x.stops)?x.stops:[];const seq=[x.from_city,...st,x.to_city];if(t0&&seq.indexOf(t0)<0)return false;if(f0&&seq.indexOf(f0)<0)return false;if(f0&&t0){const pf=posOf(f0),pt=posOf(t0),a=posOf(x.from_city),b=posOf(x.to_city);if(pf==null||pt==null||a==null||b==null)return false;if(a<b?!(pf<pt):!(pf>pt))return false}return true}).map(x=>{const a=hm(x.dep_time),b=x.arr_time?hm(x.arr_time):0,km=Math.abs((KM[x.from_city]??0)-(KM[x.to_city]??0));
