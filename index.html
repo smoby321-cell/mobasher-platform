@@ -3270,28 +3270,44 @@ return`<div class="noprint"><h2><button class="ib" onclick="OS.tab='trips';OS.ti
 async function ordSend(id){const t=D.trips.find(x=>x.id==id);otoast('جارٍ تجهيز PDF…');let b;try{b=await pdfBuild(true)}catch(e){}if(!b)return otoast('تعذر إنشاء PDF — حاول مرة أخرى');
 try{const fl=new File([b],ordName(t),{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],text:'أمر شغل '+t.from+' ← '+t.to});return}}catch(e){if(e&&e.name=='AbortError')return}
 if(await saveFile(ordName(t),b)){OS.shDone=id;ogo()}}
-/* ===== v9: طباعة كشف الرحلة وأمر التحرك (A4) ===== */
+/* ===== v10: معاينة وطباعة A4 (كشف الرحلة / أمر الشغل) ===== */
 function prMenu(id){OS.pr=OS.pr==id?null:id;ogo()}
+function prClose(){const r=document.getElementById('prRoot');if(r)r.innerHTML='';try{document.body.style.overflow=''}catch(e){}}
+function prPrint(){try{window.print()}catch(e){otoast('تعذر فتح نافذة الطباعة')}}
 function prDoc(kind,id){
  const t=(id?D.trips.find(x=>x.id==id):null)||(OS.sh?D.trips.find(x=>x.id==OS.sh):null)||T();
  if(!t)return otoast('افتح رحلة الأول');
  OS.pr=null;
+ let doc='';
+ if(kind=='ord'){doc=ordSheet(t)}
+ else{const sEl=document.querySelector('.op .psheet:not(.ordsheet)');if(!sEl)return otoast('افتح الكشف وجرب تاني');doc=sEl.outerHTML}
+ if(!doc)return otoast('تعذر تجهيز المستند');
  let root=document.getElementById('prRoot');
  if(!root){root=document.createElement('div');root.id='prRoot';document.body.appendChild(root)}
- root.innerHTML='';
- if(kind=='ord'){root.innerHTML=ordSheet(t)}
- else{const sEl=document.querySelector('.op .psheet:not(.ordsheet)');if(!sEl)return otoast('تعذر تجهيز كشف الرحلة — افتح الكشف وجرب تاني');root.appendChild(sEl.cloneNode(true))}
  let st=document.getElementById('prStyle');
  if(!st){st=document.createElement('style');st.id='prStyle';document.head.appendChild(st)}
- st.textContent='#prRoot{position:fixed;inset-inline-start:-99999px;top:0;width:'+(kind=='ord'?'760px':'1050px')+';background:#fff;z-index:-1}'+
-  '@media print{body>*{display:none!important}body>#prRoot{display:block!important;position:static!important;width:auto!important;z-index:auto!important}'+
+ const land=kind!='ord';
+ st.textContent=
+  '#prRoot{position:fixed;inset:0;z-index:9999;background:#e9edf5;overflow:auto;-webkit-overflow-scrolling:touch}'+
+  '#prRoot .prbar{position:sticky;top:0;z-index:3;display:flex;gap:8px;align-items:center;padding:9px 10px;background:#0b1f4b;color:#fff;font-family:inherit}'+
+  '#prRoot .prbar b{flex:1;font-size:14px;font-weight:800}'+
+  '#prRoot .prbar button{border:0;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:800;font-family:inherit}'+
+  '#prRoot .prbar .pp{background:#e0b04a;color:#0b1f4b}#prRoot .prbar .pc{background:rgba(255,255,255,.18);color:#fff}'+
+  '#prRoot .prpg{background:#fff;margin:10px auto 26px;box-shadow:0 2px 12px rgba(0,0,0,.18);width:'+(land?'1123px':'794px')+';padding:'+(land?'22px':'28px')+';color:#000}'+
+  '#prRoot .prpg .psheet{border:0!important;border-radius:0!important;padding:0!important;background:#fff!important}'+
+  '#prRoot .prpg .pwrap{overflow:visible!important}'+
+  '@media (max-width:520px){#prRoot .prpg{zoom:'+(land?'.32':'.44')+'}}'+
+  '@media print{html,body{height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important;margin:0!important;padding:0!important}'+
+  'body>*{display:none!important}body>#prRoot{display:block!important;position:static!important;inset:auto!important;width:auto!important;height:auto!important;overflow:visible!important;background:#fff!important;z-index:auto!important}'+
+  '#prRoot .prbar{display:none!important}'+
+  '#prRoot .prpg{zoom:1!important;width:auto!important;margin:0!important;padding:0!important;box-shadow:none!important}'+
   '#prRoot .psheet{border:0!important;border-radius:0!important;padding:0!important;background:#fff!important}'+
-  '#prRoot .pwrap{overflow:visible!important}#prRoot table{page-break-inside:auto}#prRoot tr{page-break-inside:avoid}}'+
-  '@page{size:A4 '+(kind=='ord'?'portrait':'landscape')+';margin:8mm}';
- ogo();
- const done=function(){try{root.innerHTML='';window.removeEventListener('afterprint',done)}catch(e){}};
- window.addEventListener('afterprint',done);
- setTimeout(function(){try{window.print()}catch(e){otoast('تعذر فتح نافذة الطباعة')}},150);
+  '#prRoot .pwrap{overflow:visible!important}#prRoot table{page-break-inside:auto}#prRoot tr{page-break-inside:avoid}'+
+  '*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}'+
+  '@page{size:A4 '+(land?'landscape':'portrait')+';margin:8mm}';
+ root.innerHTML='<div class="prbar"><b>معاينة '+(land?'كشف الرحلة':'أمر الشغل')+'</b><button class="pp" onclick="prPrint()">🖨️ طباعة</button><button class="pc" onclick="prClose()">✕ رجوع</button></div><div class="prpg">'+doc+'</div>';
+ try{document.body.style.overflow='hidden'}catch(e){}
+ setTimeout(function(){try{root.scrollTop=0;window.scrollTo(0,0)}catch(e){}},30);
 }
 /* ===== واجهة العميل: جدول المواعيد + حجز بدون اختيار مقعد ===== */
 const canSched=()=>!!(OS.user&&(OS.user.role=='owner'||OS.user.role=='clerk'));
