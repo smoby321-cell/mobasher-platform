@@ -3125,13 +3125,41 @@ function ctSet(id,k,v){const c=D.contacts.find(x=>x.id==id);if(c){c[k]=v;save();
 function ctDel(id){if(confirm('حذف الرقم؟')){D.contacts=D.contacts.filter(x=>x.id!=id);save();ogo()}}
 function ctAdd(){const n=$('ctn').trim();if(!/^\+?\d{8,14}$/.test(n))return otoast('اكتب رقمًا صحيحًا');D.contacts.push({id:uid(),label:$('ctl'),num:n,wa:1});save();ogo()}
 /* driver sheet: preview / print / excel / send */
-function sheetV(){const t=D.trips.find(x=>x.id==OS.sh);if(!t)return'<div class="card mut">لا توجد رحلة</div>';const d=emp(t.drv),th='border:1px solid #888;padding:3px 6px;font-weight:700;';
-return`<div class="noprint"><h2><button class="ib" onclick="OS.tab='trips';OS.tid='${t.id}';ogo()">› الكشف</button><span class="mut">كشف السائق</span></h2><div class="card"><div class="g2"><button class="btn" style="margin:0" onclick="pdfSave('${t.id}')">📄 حفظ PDF</button><button class="btn" style="margin:0" onclick="xlsxSave('${t.id}')">📊 حفظ Excel</button></div><div class="g2"><button class="btn o" onclick="pdfSend('${t.id}')">📤 إرسال PDF</button><button class="btn o" onclick="xlsxSend('${t.id}')">📤 إرسال Excel</button></div><div class="g2"><button class="btn gold" style="margin:0" onclick="prMenu('${t.id}')">🖨️ طباعة</button><button class="btn o" style="margin:0" onclick="ordOpen('${t.id}')">🧾 أمر شغل</button></div>${OS.pr==t.id?`<div class="card" style="margin:10px 0 0;background:#f6f8fc"><b>هتطبع إيه؟</b><div class="g2" style="margin-top:8px"><button class="btn" style="margin:0" onclick="prDoc('man')">🖨️ كشف الرحلة</button><button class="btn" style="margin:0" onclick="prDoc('ord')">🖨️ أمر شغل</button></div><button class="btn s" style="margin-top:8px" onclick="OS.pr=null;ogo()">إلغاء</button></div>`:''}${OS.shDone==t.id?`<div class="alert" style="margin:10px 0 0">تم حفظ الملف ✔ افتح محادثة السائق وأرفقه<br><button class="btn s" style="background:#fff;margin-top:8px" onclick="shWa('${t.id}')">📲 فتح واتساب السائق</button></div>`:''}<div class="mut" style="margin-top:8px">واتساب لا يقبل إرفاق ملف تلقائيًا: احفظ الكشف ثم أرفقه في محادثة السائق.</div></div></div>
-<div class="psheet pwrap"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0b1f4b;padding-bottom:8px"><img src="${LOGO}" style="height:52px;border-radius:6px"><div style="text-align:end"><b style="font-size:20px">كشف رحلة</b><div>${fdw(t.date)}</div></div></div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;margin:8px 0;font-size:14px;font-weight:700"><div>🛣 <b>${t.from} ← ${t.to}</b></div><div>🕒 التحرك: <b>${tm(t.time)}</b> · الوصول: <b>${t.arr?tm(t.arr):'—'}</b></div><div>📍 مكان التحرك: <b>${t.at||'—'}</b></div><div>🚐 العربية: <b>${t.plate}</b></div><div>🧑‍✈️ السائق: <b>${d.n}</b> ${d.ph||''}</div><div>👤 الحجز: <b>${clerkOf(t)}</b> · الركاب: <b>${cnt(t)}/${capOf(t)}</b></div></div>
-<div style="overflow-x:auto" class="pwrap"><table style="border-collapse:collapse;width:100%;min-width:680px;font-size:13px;font-weight:700"><tr style="background:#0b1f4b;color:#fff">${['م','الاسم','عدد','الركوب','الوصول','التليفون','الدفع','الأجرة','المدفوع','المتبقي','ملاحظات'].map(h=>`<th style="${th}">${h}</th>`).join('')}</tr>${paxSorted(t).map((x,i)=>`<tr style="${x.vip?'background:#fff4d6':i%2?'background:#f3f6fb':''}"><td style="${th}">${i+1}</td><td style="${th}"><b>${x.vip?'⭐ ':''}${x.name}</b></td><td style="${th};text-align:center">${x.n}</td><td style="${th}">${x.from}</td><td style="${th}">${x.to}</td><td style="${th}" dir="ltr">${x.p1}${x.wa=='1'?' 🟢':''}${x.p2?'<br>'+x.p2+(x.wa=='2'?' 🟢':''):''}</td><td style="${th}">${x.pay}</td><td style="${th}">${m(x.fare)}</td><td style="${th}">${m(x.paid)}</td><td style="${th};font-weight:700;color:${x.fare>x.paid?'#c00':'#080'}">${m(x.fare-x.paid)}</td><td style="${th}">${x.note||''}</td></tr>`).join('')}${Array.from({length:Math.max(0,capOf(t)-paxSorted(t).length)},(_,k)=>`<tr><td style="${th}height:22px">${paxSorted(t).length+k+1}</td><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td></tr>`).join('')}${Array.from({length:5},()=>`<tr><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td><td style="${th}height:22px"></td></tr>`).join('')}<tr style="background:#e0b04a55;font-weight:800"><td style="${th}" colspan="2">الإجمالي</td><td style="${th};text-align:center">${cnt(t)}</td><td style="${th}" colspan="4"></td><td style="${th}">${m(due(t))}</td><td style="${th}">${m(coll(t))}</td><td style="${th}">${m(due(t)-coll(t))}</td><td style="${th}"></td></tr></table></div>
-${t.pk.length?`<div style="margin-top:14px"><b>📦 الطرود</b><table style="border-collapse:collapse;width:100%;font-size:13px;font-weight:700;margin-top:6px"><tr style="background:#13306b;color:#fff">${['المرسل','المستلم','تليفون','المحتوى','الأجرة','الدفع'].map(h=>`<th style="${th}">${h}</th>`).join('')}</tr>${t.pk.map(k=>`<tr><td style="${th}">${k.s}</td><td style="${th}">${k.r}</td><td style="${th}" dir="ltr">${k.ph}</td><td style="${th}">${k.what}</td><td style="${th}">${m(k.fee)}</td><td style="${th}">${k.paid?'مدفوع':'غير مدفوع'}</td></tr>`).join('')}</table></div>`:''}
-<div style="display:flex;justify-content:space-around;margin-top:10px;font-size:13.5px;font-weight:700"><div>توقيع السائق: ____________</div><div>توقيع موظف الحجز: ____________</div></div></div>`}
+function manSheetBody(t,o){o=o||{};const nar=!!o.narrow;const d=emp(t.drv),P=paxSorted(t);
+const th=nar?'border:1px solid #888;padding:1px 2px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;':'border:1px solid #888;padding:3px 6px;font-weight:700;';
+const ALL=[
+ {h:'م',w:'4%',f:(x,i)=>i+1},
+ {h:'الاسم',w:nar?'17%':'20%',f:x=>`<b>${x.vip?'⭐ ':''}${x.name}</b>`},
+ {h:'عدد',w:nar?'5%':'4%',f:x=>x.n},
+ {h:'الركوب',w:nar?'12%':'12%',f:x=>x.from},
+ {h:'الوصول',w:nar?'12%':'12%',f:x=>x.to},
+ {h:'التليفون',w:nar?'20%':'20%',f:(x)=>x.p1+(x.wa=='1'?' 🟢':'')+(x.p2?('<br>'+x.p2+(x.wa=='2'?' 🟢':'')):'')},
+ {h:'الدفع',w:'8%',f:x=>x.pay,nar:0},
+ {h:'الأجرة',w:nar?'10%':'9%',f:x=>m(x.fare)},
+ {h:'المدفوع',w:nar?'10%':'9%',f:x=>m(x.paid)},
+ {h:'المتبقي',w:nar?'10%':'10%',f:x=>`<span style="font-weight:700;color:${x.fare>x.paid?'#c00':'#080'}">${m(x.fare-x.paid)}</span>`},
+ {h:'ملاحظات',w:'11%',f:x=>x.note||'',nar:0}
+];
+const C=nar?ALL.filter(c=>c.nar!==0):ALL;
+const colg=nar?('<colgroup>'+C.map(c=>`<col style="width:${c.w}">`).join('')+'</colgroup>'):'';
+const tbl=nar?'border-collapse:collapse;width:100%;font-size:12px;font-weight:700;table-layout:fixed':'border-collapse:collapse;width:100%;min-width:680px;font-size:13px;font-weight:700';
+const rh=nar?'height:15px':'height:22px';
+const blank=()=>`<tr>${C.map(()=>`<td style="${th}${rh}"></td>`).join('')}</tr>`;
+const totalRow=()=>{let out='',skip=false;C.forEach((c,i)=>{if(skip){skip=false;return}
+ if(i==0){out+=`<td style="${th}" colspan="2">الإجمالي</td>`;skip=true;return}
+ let v='';if(c.h=='عدد')v=cnt(t);else if(c.h=='الأجرة')v=m(due(t));else if(c.h=='المدفوع')v=m(coll(t));else if(c.h=='المتبقي')v=m(due(t)-coll(t));
+ out+=`<td style="${th}${c.h=='عدد'?'text-align:center':''}${nar?'font-size:11px;':''}">${v}</td>`});
+ return `<tr style="background:#e0b04a55;font-weight:800">${out}</tr>`};
+return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0b1f4b;padding-bottom:6px"><img src="${LOGO}" style="height:${nar?'38px':'52px'};border-radius:6px"><div style="text-align:end"><b style="font-size:${nar?'16px':'20px'}">كشف رحلة ${t.type||'ذهاب'}</b><div style="font-size:${nar?'11.5px':'13px'}">${fdw(t.date)}</div></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:${nar?'2px 8px':'5px 14px'};margin:${nar?'3px 0':'8px 0'};font-size:${nar?'11.5px':'14px'};font-weight:700"><div>🛣 <b>${t.from} ← ${t.to}</b></div><div>🕒 التحرك: <b>${tm(t.time)}</b> · الوصول: <b>${t.arr?tm(t.arr):'—'}</b></div><div>📍 مكان التحرك: <b>${t.at||'—'}</b></div><div>🚐 العربية: <b>${t.plate}</b></div><div>🧑‍✈️ السائق: <b>${d.n}</b> ${d.ph||''}</div><div>👤 الحجز: <b>${clerkOf(t)}</b> · الركاب: <b>${cnt(t)}/${capOf(t)}</b></div></div>
+<div style="overflow-x:auto" class="pwrap"><table style="${tbl}">${colg}<tr style="background:#0b1f4b;color:#fff">${C.map(c=>`<th style="${th}">${c.h}</th>`).join('')}</tr>${P.map((x,i)=>`<tr style="${x.vip?'background:#fff4d6':i%2?'background:#f3f6fb':''}">${C.map((c,j)=>`<td style="${th}${j==2?'text-align:center':''}"${c.h=='التليفون'?' dir="ltr"':''}>${c.f(x,i)}</td>`).join('')}</tr>`).join('')}${Array.from({length:Math.max(0,capOf(t)-P.length)},(_,k)=>`<tr><td style="${th}${rh}">${P.length+k+1}</td>${C.slice(1).map(()=>`<td style="${th}${rh}"></td>`).join('')}</tr>`).join('')}${Array.from({length:5},()=>blank()).join('')}${totalRow()}</table></div>
+${t.pk.length?`<div style="margin-top:${nar?'6px':'14px'}"><b>📦 الطرود</b><table style="border-collapse:collapse;width:100%;font-size:13px;font-weight:700;margin-top:6px"><tr style="background:#13306b;color:#fff">${['المرسل','المستلم','تليفون','المحتوى','الأجرة','الدفع'].map(h=>`<th style="${th}">${h}</th>`).join('')}</tr>${t.pk.map(k=>`<tr><td style="${th}">${k.s}</td><td style="${th}">${k.r}</td><td style="${th}" dir="ltr">${k.ph}</td><td style="${th}">${k.what}</td><td style="${th}">${m(k.fee)}</td><td style="${th}">${k.paid?'مدفوع':'غير مدفوع'}</td></tr>`).join('')}</table></div>`:''}
+<div style="display:flex;justify-content:space-around;margin-top:${nar?'6px':'10px'};font-size:${nar?'12px':'13.5px'};font-weight:700"><div>توقيع السائق: ____________</div><div>توقيع موظف الحجز: ____________</div></div>`}
+function retTrip(t){if(!t||!t.drv)return null;const c=D.trips.filter(x=>(x.type||'ذهاب')=='عودة'&&x.drv==t.drv&&x.id!=t.id);if(!c.length)return null;const same=c.filter(x=>x.date==t.date);if(same.length)return same.slice().sort((a,b)=>String(a.time).localeCompare(String(b.time)))[0];const near=c.map(x=>({x:x,d:Math.abs(Date.parse(x.date)-Date.parse(t.date))})).filter(o=>o.d<=864e5).sort((a,b)=>a.d-b.d);return near.length?near[0].x:null}
+function sheetV(){const t=D.trips.find(x=>x.id==OS.sh);if(!t)return'<div class="card mut">لا توجد رحلة</div>';
+const rt=retTrip(t);
+return `<div class="noprint"><h2><button class="ib" onclick="OS.tab='trips';OS.tid='${t.id}';ogo()">› الكشف</button><span class="mut">كشف السائق</span></h2><div class="card"><div class="g2"><button class="btn" style="margin:0" onclick="pdfSave('${t.id}')">📄 حفظ PDF</button><button class="btn" style="margin:0" onclick="xlsxSave('${t.id}')">📊 حفظ Excel</button></div><div class="g2"><button class="btn o" onclick="pdfSend('${t.id}')">📤 إرسال PDF</button><button class="btn o" onclick="xlsxSend('${t.id}')">📤 إرسال Excel</button></div><div class="g2"><button class="btn gold" style="margin:0" onclick="prMenu('${t.id}')">🖨️ طباعة</button><button class="btn o" style="margin:0" onclick="ordOpen('${t.id}')">🧾 أمر شغل</button></div>${OS.pr==t.id?`<div class="card" style="margin:10px 0 0;background:#f6f8fc"><b>هتطبع إيه؟</b><div class="g2" style="margin-top:8px"><button class="btn" style="margin:0" onclick="prDoc('man','${t.id}')">🖨️ كشف ${t.type||'ذهاب'} بس</button>${rt?`<button class="btn" style="margin:0" onclick="prDoc('man','${rt.id}')">🖨️ كشف عودة بس</button>`:''}</div><div class="g2" style="margin-top:8px">${rt?`<button class="btn gold" style="margin:0" onclick="prDoc('both','${t.id}')">🖨️ ذهاب وعودة مع بعض</button>`:`<button class="btn gold" style="margin:0" onclick="prDoc('man','${t.id}')">🖨️ كشف الرحلة</button>`}<button class="btn o" style="margin:0" onclick="prDoc('ord','${t.id}')">🖨️ أمر شغل</button></div>${rt?`<div class="mut" style="margin-top:8px">عودة السائق: ${rt.from} ← ${rt.to} · ${fdw(rt.date)} · ${tm(rt.time)}</div>`:'<div class="mut" style="margin-top:8px">مفيش رحلة عودة مسجلة على نفس السائق.</div>'}${OS.pr==t.id?`<button class="btn s" style="margin-top:8px" onclick="OS.pr=null;ogo()">إلغاء</button>`:''}</div>`:''}${OS.shDone==t.id?`<div class="alert" style="margin:10px 0 0">تم حفظ الملف ✔ افتح محادثة السائق وأرفقه<br><button class="btn s" style="background:#fff;margin-top:8px" onclick="shWa('${t.id}')">📲 فتح واتساب السائق</button></div>`:''}<div class="mut" style="margin-top:8px">واتساب لا يقبل إرفاق ملف تلقائيًا: احفظ الكشف ثم أرفقه في محادثة السائق.</div></div></div>
+<div class="psheet pwrap">${manSheetBody(t,{})}</div>`}
 const shName=t=>`كشف_${t.from}_${t.to}_${t.date}.xlsx`.replace(/\s+/g,'_');
 const bkNm=x=>!x.by?'':((x.by=='الموقع'||x.by=='أونلاين')?'أونلاين':x.by);
 function xlsxFile(t){const X=window.XLSX;if(!X)return null;const d=emp(t.drv),H=['م','الاسم','عدد الركاب','محطة الركوب','محطة الوصول','تليفون 1','تليفون 2','واتساب على','طريقة الدفع','الأجرة','المدفوع','المتبقي','ملاحظات','حجزه'],rows=paxSorted(t).map((x,i)=>[i+1,(x.vip?'⭐ ':'')+x.name,x.n,x.from,x.to,x.p1,x.p2||'',x.wa=='1'?'الأول':x.wa=='2'?'الثاني':'—',x.pay,x.fare,x.paid,x.fare-x.paid,x.note||'',bkNm(x)]);
@@ -3278,15 +3306,19 @@ function prDoc(kind,id){
  const t=(id?D.trips.find(x=>x.id==id):null)||(OS.sh?D.trips.find(x=>x.id==OS.sh):null)||T();
  if(!t)return otoast('افتح رحلة الأول');
  OS.pr=null;
- let doc='';
- if(kind=='ord'){doc=ordSheet(t)}
- else{const sEl=document.querySelector('.op .psheet:not(.ordsheet)');if(!sEl)return otoast('افتح الكشف وجرب تاني');doc=sEl.outerHTML}
+ let doc='',land=true,ttl='كشف الرحلة';
+ if(kind=='ord'){doc=ordSheet(t);land=false;ttl='أمر الشغل'}
+ else if(kind=='both'){
+  const rt=retTrip(t);
+  if(!rt)return otoast('مفيش رحلة عودة مسجلة على نفس السائق');
+  doc='<div class="prboth"><div class="prh">'+manSheetBody(t,{narrow:1})+'</div><div class="prh">'+manSheetBody(rt,{narrow:1})+'</div></div>';
+  ttl='ذهاب وعودة';
+ } else {doc='<div class="psheet pwrap">'+manSheetBody(t,{})+'</div>';ttl='كشف '+(t.type||'ذهاب')}
  if(!doc)return otoast('تعذر تجهيز المستند');
  let root=document.getElementById('prRoot');
  if(!root){root=document.createElement('div');root.id='prRoot';document.body.appendChild(root)}
  let st=document.getElementById('prStyle');
  if(!st){st=document.createElement('style');st.id='prStyle';document.head.appendChild(st)}
- const land=kind!='ord';
  st.textContent=
   '#prRoot{position:fixed;inset:0;z-index:9999;background:#e9edf5;overflow:auto;-webkit-overflow-scrolling:touch}'+
   '#prRoot .prbar{position:sticky;top:0;z-index:3;display:flex;gap:8px;align-items:center;padding:9px 10px;background:#0b1f4b;color:#fff;font-family:inherit}'+
@@ -3296,16 +3328,20 @@ function prDoc(kind,id){
   '#prRoot .prpg{background:#fff;margin:10px auto 26px;box-shadow:0 2px 12px rgba(0,0,0,.18);width:'+(land?'1123px':'794px')+';padding:'+(land?'22px':'28px')+';color:#000}'+
   '#prRoot .prpg .psheet{border:0!important;border-radius:0!important;padding:0!important;background:#fff!important}'+
   '#prRoot .prpg .pwrap{overflow:visible!important}'+
+  '#prRoot .prboth{display:flex;gap:12px;align-items:flex-start}'+
+  '#prRoot .prboth>.prh{flex:1 1 0;min-width:0}'+
+  '#prRoot .prboth>.prh+.prh{border-inline-start:1px dashed #8a94ad;padding-inline-start:12px}'+
   '@media (max-width:520px){#prRoot .prpg{zoom:'+(land?'.32':'.44')+'}}'+
   '@media print{html,body{height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important;margin:0!important;padding:0!important}'+
   'body>*{display:none!important}body>#prRoot{display:block!important;position:static!important;inset:auto!important;width:auto!important;height:auto!important;overflow:visible!important;background:#fff!important;z-index:auto!important}'+
   '#prRoot .prbar{display:none!important}'+
   '#prRoot .prpg{zoom:1!important;width:auto!important;margin:0!important;padding:0!important;box-shadow:none!important}'+
   '#prRoot .psheet{border:0!important;border-radius:0!important;padding:0!important;background:#fff!important}'+
+  '#prRoot .prboth>.prh+.prh{border-inline-start:1px dashed #8a94ad!important}'+
   '#prRoot .pwrap{overflow:visible!important}#prRoot table{page-break-inside:auto}#prRoot tr{page-break-inside:avoid}'+
   '*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}'+
   '@page{size:A4 '+(land?'landscape':'portrait')+';margin:5mm}';
- root.innerHTML='<div class="prbar"><b>معاينة '+(land?'كشف الرحلة':'أمر الشغل')+'</b><button class="pp" onclick="prPrint()">🖨️ طباعة</button><button class="pc" onclick="prClose()">✕ رجوع</button></div><div class="prpg">'+doc+'</div>';
+ root.innerHTML='<div class="prbar"><b>معاينة '+ttl+'</b><button class="pp" onclick="prPrint()">🖨️ طباعة</button><button class="pc" onclick="prClose()">✕ رجوع</button></div><div class="prpg">'+doc+'</div>';
  try{document.body.style.overflow='hidden'}catch(e){}
  setTimeout(function(){try{root.scrollTop=0;window.scrollTo(0,0)}catch(e){}},30);
 }
