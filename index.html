@@ -3127,7 +3127,7 @@ function ctDel(id){if(confirm('حذف الرقم؟')){D.contacts=D.contacts.filt
 function ctAdd(){const n=$('ctn').trim();if(!/^\+?\d{8,14}$/.test(n))return otoast('اكتب رقمًا صحيحًا');D.contacts.push({id:uid(),label:$('ctl'),num:n,wa:1});save();ogo()}
 /* driver sheet: preview / print / excel / send */
 function manSheetBody(t,o){o=o||{};const nar=!!o.narrow;const d=emp(t.drv),P=paxSorted(t);
-const th=nar?'border:1px solid #888;padding:1px 2px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;':'border:1px solid #888;padding:3px 6px;font-weight:700;';
+const th=nar?'border:1px solid #888;padding:1px 2px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;':'border:1px solid #888;padding:3px 6px;font-weight:800;';
 const thW=nar?'border:1px solid #888;padding:1px 2px;font-weight:700;white-space:normal;word-break:break-word;':th;
 const thh=nar?'border:1px solid #888;padding:1px 2px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;':th;
 const mn=v=>nar?Math.round(v).toLocaleString('en'):m(v);
@@ -3146,19 +3146,19 @@ const ALL=[
 ];
 const C=nar?ALL.filter(c=>c.nar!==0):ALL;
 const colg=nar?('<colgroup>'+C.map(c=>`<col style="width:${c.w}">`).join('')+'</colgroup>'):'';
-const tbl=nar?'border-collapse:collapse;width:100%;font-size:13px;font-weight:700;table-layout:fixed':'border-collapse:collapse;width:100%;min-width:680px;font-size:13px;font-weight:700';
-const rh=nar?'height:15px':'height:22px';
+const tbl=nar?'border-collapse:collapse;width:100%;font-size:13px;font-weight:700;table-layout:fixed':'border-collapse:collapse;width:100%;min-width:680px;font-size:16px;font-weight:800;line-height:1.2';
+const rh=nar?'height:15px':'height:24px';
 const blank=()=>`<tr>${C.map(()=>`<td style="${th}${rh}"></td>`).join('')}</tr>`;
 const totalRow=()=>{let out='',skip=false;C.forEach((c,i)=>{if(skip){skip=false;return}
  if(i==0){out+=`<td style="${th}" colspan="2">الإجمالي</td>`;skip=true;return}
  let v='';if(c.h=='عدد')v=cnt(t);else if(c.h=='الأجرة')v=mn(due(t));else if(c.h=='المدفوع')v=mn(coll(t));else if(c.h=='المتبقي')v=mn(due(t)-coll(t));
  out+=`<td style="${th}${c.h=='عدد'?'text-align:center':''}${nar?'font-size:11px;':''}">${v}</td>`});
  return `<tr style="background:#e0b04a55;font-weight:800">${out}</tr>`};
-return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0b1f4b;padding-bottom:6px"><img src="${LOGO}" style="height:${nar?'38px':'52px'};border-radius:6px"><div style="text-align:end"><b style="font-size:${nar?'16px':'20px'}">كشف رحلة ${t.type||'ذهاب'}</b><div style="font-size:${nar?'11.5px':'13px'}">${fdw(t.date)}</div></div></div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:${nar?'2px 8px':'5px 14px'};margin:${nar?'3px 0':'8px 0'};font-size:${nar?'11.5px':'14px'};font-weight:700"><div><b>${t.from} ← ${t.to}</b></div><div>التحرك: <b>${tm(t.time)}</b> · الوصول: <b>${t.arr?tm(t.arr):'—'}</b></div><div>مكان التحرك: <b>${t.at||'—'}</b></div><div>العربية: <b>${t.plate}</b></div><div>الكابتن: <b>${d.n}</b> ${d.ph||''}</div><div>الحجز: <b>${clerkOf(t)}</b> · الركاب: <b>${cnt(t)}/${capOf(t)}</b></div></div>
+return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0b1f4b;padding-bottom:6px"><img src="${LOGO}" style="height:${nar?'38px':'52px'};border-radius:6px"><div style="text-align:end"><b style="font-size:${nar?'16px':'22px'}">كشف رحلة ${t.type||'ذهاب'}</b><div style="font-size:${nar?'11.5px':'14px'}">${fdw(t.date)}</div></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:${nar?'2px 8px':'5px 14px'};margin:${nar?'3px 0':'8px 0'};font-size:${nar?'11.5px':'15px'};font-weight:800"><div><b>${t.from} ← ${t.to}</b></div><div>التحرك: <b>${tm(t.time)}</b> · الوصول: <b>${t.arr?tm(t.arr):'—'}</b></div><div>مكان التحرك: <b>${t.at||'—'}</b></div><div>العربية: <b>${t.plate}</b></div><div>الكابتن: <b>${d.n}</b> ${d.ph||''}</div><div>الحجز: <b>${clerkOf(t)}</b> · الركاب: <b>${cnt(t)}/${capOf(t)}</b></div></div>
 <div style="overflow-x:auto" class="pwrap"><table style="${tbl}">${colg}<tr style="background:#0b1f4b;color:#fff">${C.map(c=>`<th style="${thh}">${(nar&&c.sh)?c.sh:c.h}</th>`).join('')}</tr>${P.map((x,i)=>`<tr style="${x.vip?'background:#fff4d6':i%2?'background:#f3f6fb':''}">${C.map((c,j)=>`<td style="${(nar&&c.h=='ملاحظات')?thW:th}${j==2?'text-align:center':''}"${c.h=='التليفون'?' dir="ltr"':''}>${c.f(x,i)}</td>`).join('')}</tr>`).join('')}${Array.from({length:Math.max(0,capOf(t)-P.length)},(_,k)=>`<tr><td style="${th}${rh}">${P.length+k+1}</td>${C.slice(1).map(()=>`<td style="${th}${rh}"></td>`).join('')}</tr>`).join('')}${Array.from({length:5},()=>blank()).join('')}${totalRow()}</table></div>
 ${t.pk.length?`<div style="margin-top:${nar?'6px':'14px'}"><b>الطرود</b><table style="border-collapse:collapse;width:100%;font-size:13px;font-weight:700;margin-top:6px"><tr style="background:#13306b;color:#fff">${['المرسل','المستلم','تليفون','المحتوى','الأجرة','الدفع'].map(h=>`<th style="${th}">${h}</th>`).join('')}</tr>${t.pk.map(k=>`<tr><td style="${th}">${k.s}</td><td style="${th}">${k.r}</td><td style="${th}" dir="ltr">${k.ph}</td><td style="${th}">${k.what}</td><td style="${th}">${m(k.fee)}</td><td style="${th}">${k.paid?'مدفوع':'غير مدفوع'}</td></tr>`).join('')}</table></div>`:''}
-<div style="display:flex;justify-content:space-around;margin-top:${nar?'6px':'10px'};font-size:${nar?'12px':'13.5px'};font-weight:700"><div>توقيع الكابتن: ____________</div><div>توقيع موظف الحجز: ____________</div></div>`}
+<div style="display:flex;justify-content:space-around;margin-top:${nar?'6px':'10px'};font-size:${nar?'12px':'15px'};font-weight:700"><div>توقيع الكابتن: ____________</div><div>توقيع موظف الحجز: ____________</div></div>`}
 function retTrip(t){if(!t||!t.drv)return null;const c=D.trips.filter(x=>(x.type||'ذهاب')=='عودة'&&x.drv==t.drv&&x.id!=t.id);if(!c.length)return null;const same=c.filter(x=>x.date==t.date);if(same.length)return same.slice().sort((a,b)=>String(a.time).localeCompare(String(b.time)))[0];const near=c.map(x=>({x:x,d:Math.abs(Date.parse(x.date)-Date.parse(t.date))})).filter(o=>o.d<=864e5).sort((a,b)=>a.d-b.d);return near.length?near[0].x:null}
 function sheetV(){const t=D.trips.find(x=>x.id==OS.sh);if(!t)return'<div class="card mut">لا توجد رحلة</div>';
 const rt=retTrip(t);
@@ -3306,24 +3306,27 @@ if(await saveFile(ordName(t),b)){OS.shDone=id;ogo()}}
 function prMenu(id){OS.pr=OS.pr==id?null:id;ogo()}
 function prClose(){const r=document.getElementById('prRoot');if(r)r.innerHTML='';try{document.body.style.overflow=''}catch(e){}}
 function prPrint(){try{window.print()}catch(e){otoast('تعذر فتح نافذة الطباعة')}}
-function pdfFromJpeg(b64,pxW,pxH,ptW,ptH,dw,dh,dx,dy){
- const bin=atob(b64),n=bin.length,img=new Uint8Array(n);
- for(let i=0;i<n;i++)img[i]=bin.charCodeAt(i);
- const enc=t=>{const a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i)&255;return a};
+function pdfFromJpegs(imgs,ptW,ptH){
  const parts=[],offs=[];let pos=0;
+ const enc=t=>{const a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i)&255;return a};
  const push=b=>{parts.push(b);pos+=b.length};
  const obj=(num,body,stream)=>{offs[num]=pos;push(enc(num+' 0 obj\n'+body+'\n'));if(stream){push(enc('stream\n'));push(stream);push(enc('\nendstream\n'))}push(enc('endobj\n'))};
  push(enc('%PDF-1.4\n'));
+ const n=imgs.length,kids=[];
+ for(let i=0;i<n;i++)kids.push((3+i*3)+' 0 R');
  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
- obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
- obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+ptW+' '+ptH+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
- obj(4,'<< /Type /XObject /Subtype /Image /Width '+pxW+' /Height '+pxH+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>',img);
- const cs=enc('q '+dw+' 0 0 '+dh+' '+dx+' '+dy+' cm /Im0 Do Q');
- obj(5,'<< /Length '+cs.length+' >>',cs);
- const xref=pos;
- let x='xref\n0 6\n0000000000 65535 f \n';
- for(let i=1;i<=5;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
- x+='trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
+ obj(2,'<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+n+' >>');
+ for(let i=0;i<n;i++){
+  const im=imgs[i],pn=3+i*3,inm=pn+1,cn=pn+2;
+  obj(pn,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+ptW+' '+ptH+'] /Resources << /XObject << /Im0 '+inm+' 0 R >> >> /Contents '+cn+' 0 R >>');
+  obj(inm,'<< /Type /XObject /Subtype /Image /Width '+im.pxW+' /Height '+im.pxH+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.bytes.length+' >>',im.bytes);
+  const cs=enc('q '+im.dw+' 0 0 '+im.dh+' '+im.dx+' '+im.dy+' cm /Im0 Do Q');
+  obj(cn,'<< /Length '+cs.length+' >>',cs);
+ }
+ const xref=pos,total=3+n*3;
+ let x='xref\n0 '+total+'\n0000000000 65535 f \n';
+ for(let i=1;i<total;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+ x+='trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
  push(enc(x));
  return new Blob(parts,{type:'application/pdf'});
 }
@@ -3334,46 +3337,52 @@ async function prMakePdf(){
  const land=root.dataset.land==='1';
  const W=land?1123:794,H=land?794:1123,S=2.2;
  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+ const FF='font-family:\'Noto Naskh Arabic\',\'Noto Sans Arabic\',\'IBM Plex Sans Arabic\',\'Noto Color Emoji\',system-ui,sans-serif;font-weight:700;font-size:13px';
  const css='<style>'+
   '*{box-sizing:border-box}'+
-  '.prboth{display:flex;gap:12px;align-items:flex-start}'+
-  '.prboth>.prh{flex:1 1 0;min-width:0}'+
-  '.prboth>.prh+.prh{border-inline-start:1px dashed #8a94ad;padding-inline-start:12px}'+
   '.psheet{border:0!important;border-radius:0!important;padding:0!important;background:#fff!important}'+
   '.pwrap{overflow:visible!important}'+
   'table{border-collapse:collapse}'+
   'div[style*="-webkit-line-clamp"]{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;max-height:none!important;line-height:1.15!important}'+
   '</style>';
- const dv=document.createElement('div');
- dv.setAttribute('dir','rtl');
- dv.style.cssText='position:fixed;left:-10000px;top:0;width:'+W+'px;padding:20px;background:#fff;color:#000;font-family:\'Noto Naskh Arabic\',\'Noto Sans Arabic\',\'IBM Plex Sans Arabic\',\'Noto Color Emoji\',system-ui,sans-serif;font-weight:700;font-size:13px';
- dv.innerHTML=css+pg.innerHTML;
- document.body.appendChild(dv);
- let need=dv.scrollHeight;
- document.body.removeChild(dv);
- const H2=Math.max(H,Math.min(need+8,Math.round(H*1.6)));
  const NS='http://www.w3.org/2000/svg';
- const svgEl=document.createElementNS(NS,'svg');
- svgEl.setAttribute('xmlns',NS);svgEl.setAttribute('width',W);svgEl.setAttribute('height',H2);
- svgEl.setAttribute('viewBox','0 0 '+W+' '+H2);
- const fo=document.createElementNS(NS,'foreignObject');
- fo.setAttribute('x',0);fo.setAttribute('y',0);fo.setAttribute('width',W);fo.setAttribute('height',H2);
- dv.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
- dv.style.cssText='width:'+W+'px;height:'+H2+'px;padding:20px;background:#fff;color:#000;font-family:\'Noto Naskh Arabic\',\'Noto Sans Arabic\',\'IBM Plex Sans Arabic\',\'Noto Color Emoji\',system-ui,sans-serif;font-weight:700;font-size:13px;overflow:hidden';
- fo.appendChild(dv);svgEl.appendChild(fo);
- const svgTxt=new XMLSerializer().serializeToString(svgEl);
- const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgTxt);
- const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('raster'));im.src=url});
- const cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H2*S);
- const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
- cx.drawImage(img,0,0,cv.width,cv.height);
- const jpg=cv.toDataURL('image/jpeg',0.92).split(',')[1];
- const ptW=land?841.89:595.28,ptH=land?595.28:841.89;
- const asp=H2/W,pasp=ptH/ptW;
- let dw,dh,dx,dy;
- if(asp>pasp){dh=ptH;dw=ptH/asp;dx=(ptW-dw)/2;dy=0}
- else{dw=ptW;dh=ptW*asp;dx=0;dy=(ptH-dh)/2}
- return pdfFromJpeg(jpg,cv.width,cv.height,ptW,ptH,dw,dh,dx,dy);
+ const nodes=Array.from(pg.children).filter(nd=>nd.nodeType===1);
+ const list=nodes.length?nodes:[pg];
+ const ptW=land?841.89:595.28,ptH=land?595.28:841.89,pasp=ptH/ptW;
+ const out=[];
+ for(const nd of list){
+  const dv=document.createElement('div');
+  dv.setAttribute('dir','rtl');
+  dv.style.cssText='position:fixed;left:-10000px;top:0;width:'+W+'px;padding:20px;background:#fff;color:#000;'+FF;
+  dv.innerHTML=css+nd.outerHTML;
+  document.body.appendChild(dv);
+  const need=dv.scrollHeight;
+  document.body.removeChild(dv);
+  const H2=Math.max(H,Math.min(need+8,Math.round(H*1.6)));
+  dv.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
+  dv.style.cssText='width:'+W+'px;height:'+H2+'px;padding:20px;background:#fff;color:#000;'+FF+';overflow:hidden';
+  const svgEl=document.createElementNS(NS,'svg');
+  svgEl.setAttribute('xmlns',NS);svgEl.setAttribute('width',W);svgEl.setAttribute('height',H2);
+  svgEl.setAttribute('viewBox','0 0 '+W+' '+H2);
+  const fo=document.createElementNS(NS,'foreignObject');
+  fo.setAttribute('x',0);fo.setAttribute('y',0);fo.setAttribute('width',W);fo.setAttribute('height',H2);
+  fo.appendChild(dv);svgEl.appendChild(fo);
+  const svgTxt=new XMLSerializer().serializeToString(svgEl);
+  const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgTxt);
+  const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('raster'));im.src=url});
+  const cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H2*S);
+  const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+  cx.drawImage(img,0,0,cv.width,cv.height);
+  const b64=cv.toDataURL('image/jpeg',0.92).split(',')[1];
+  const bin=atob(b64),bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  const asp=H2/W;
+  let dw,dh,dx,dy;
+  if(asp>pasp){dh=ptH;dw=ptH/asp;dx=(ptW-dw)/2;dy=0}
+  else{dw=ptW;dh=ptW*asp;dx=0;dy=(ptH-dh)/2}
+  out.push({bytes:bytes,pxW:cv.width,pxH:cv.height,dw:dw.toFixed(2),dh:dh.toFixed(2),dx:dx.toFixed(2),dy:dy.toFixed(2)});
+ }
+ return pdfFromJpegs(out,ptW,ptH);
 }
 async function prPdfGo(){
  const btn=document.getElementById('prGo');
@@ -3403,12 +3412,12 @@ function prDoc(kind,id){
  const t=(id?D.trips.find(x=>x.id==id):null)||(OS.sh?D.trips.find(x=>x.id==OS.sh):null)||T();
  if(!t)return otoast('افتح رحلة الأول');
  OS.pr=null;
- let doc='',land=false,ttl='كشف الرحلة';
+ let doc='',land=true,ttl='كشف الرحلة';
  if(kind=='ord'){doc=ordSheet(t);land=false;ttl='أمر الشغل'}
  else if(kind=='both'){
   const rt=retTrip(t);
   if(!rt)return otoast('مفيش رحلة عودة مسجلة على نفس الكابتن');
-  land=true;doc='<div class="prboth"><div class="prh">'+manSheetBody(t,{narrow:1})+'</div><div class="prh">'+manSheetBody(rt,{narrow:1})+'</div></div>';
+  doc='<div class="psheet pwrap">'+manSheetBody(t,{})+'</div><div class="psheet pwrap">'+manSheetBody(rt,{})+'</div>';
   ttl='ذهاب وعودة';
  } else {doc='<div class="psheet pwrap">'+manSheetBody(t,{})+'</div>';ttl='كشف '+(t.type||'ذهاب')}
  if(!doc)return otoast('تعذر تجهيز المستند');
@@ -3436,6 +3445,7 @@ function prDoc(kind,id){
   '#prRoot .psheet{border:0!important;border-radius:0!important;padding:0!important;background:#fff!important}'+
   '#prRoot .prboth>.prh+.prh{border-inline-start:1px dashed #8a94ad!important}'+
   '#prRoot .pwrap{overflow:visible!important}#prRoot table{page-break-inside:auto}#prRoot tr{page-break-inside:avoid}'+
+  '#prRoot .prpg>.psheet+.psheet{page-break-before:always;break-before:page}'+
   '*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}'+
   '@page{size:A4 '+(land?'landscape':'portrait')+';margin:5mm}';
  root.dataset.land=land?'1':'0';
