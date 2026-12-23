@@ -3947,10 +3947,11 @@ async function custLogin(){
  AUTHBUSY=1;toast('بندخّلك…');
  try{
   let em=id.toLowerCase();
+  try{const pc=await sbRaw('/rest/v1/rpc/mb_login_precheck',{method:'POST',body:{p_login:id}});if(pc.ok&&pc.data==='limit'){toast('محاولات دخول كتير — استنى ربع ساعة وجرّب تاني');return}}catch(e){}
   if(id.indexOf('@')<0){
-   const lr=await sbRaw('/rest/v1/rpc/mb_profile_login',{method:'POST',body:{p_username:id,p_password:p}});
+   const lr=await sbRaw('/rest/v1/rpc/mb_login_resolve',{method:'POST',body:{p_username:id}});
    if(!lr.ok||!lr.data){toast('اسم المستخدم أو الباسورد غير صحيح');return}
-   em=String(lr.data);
+   em=String(lr.data).toLowerCase();
   }else if(!emOK(em)){toast('اكتب بريد إلكتروني صحيح');return}
   const r=await sbRaw('/auth/v1/token?grant_type=password',{method:'POST',body:{email:em,password:p}});
   if(r.ok&&custSetSession(r.data)){toast('أهلاً بيك ✅');await custLoadProfile();if(!PROF){S.pfUn='';S.pfPh=S.phone||'';S.pfAd='';S.pfPhoto='';S.v='profile';S.hist=[];render();scrollTo(0,0);return}afterAuth();return}
