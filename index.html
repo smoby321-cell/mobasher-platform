@@ -2831,7 +2831,7 @@ function tripHit(x,q){const s=(q||'').trim();if(!s)return true;const d=s.replace
 function manifest(){const t=T(),c=cnt(t),d=emp(t.drv);const fl=c>=capOf(t);if(OS.pq&&OS.pq.tid&&OS.pq.tid!=t.id)OS.pq=null;if(OS.kEdit&&!(t.pk||[]).some(k=>k.id==OS.kEdit))OS.kEdit=null;if(OS.pr&&OS.pr!=t.id)OS.pr=null;const ke=OS.kEdit?((t.pk||[]).find(k=>k.id==OS.kEdit)||null):null;
 return`${dl()}${OS.form&&OS.form!==1?tripForm():''}${movePanel()}${swapPanel()}${pePanel()}${sbPanel()}<h2><button class="ib" onclick="OS.tid=null;ogo()">› الرحلات</button></h2><div class="acts card noprint"><button data-p="trip_edit" onclick="editTrip('${t.id}')"><b>✏️</b>تعديل</button><button onclick="cp()"><b>📋</b>نسخ</button><button onclick="OS.sh='${t.id}';OS.tab='sheet';ogo()"><b>📊</b>كشف</button><button onclick="tripFind()"><b>🔎</b>بحث عميل</button><button data-p="drv_msg" onclick="queueDM(T(),'manual');OS.tab='msgs';ogo()"><b>📨</b>للكابتن</button><button data-p="__owner" onclick="ordOpen('${t.id}')"><b>📋</b>أمر شغل</button><button data-p="trip_del" onclick="delTrip('${t.id}')"><b>🗑</b>حذف</button></div>
 ${fl?`<div class="alert">🔔 اكتمل عدد الرحلة ${c}/${capOf(t)} — لا مقاعد متاحة<br><button class="btn s" style="background:#fff;color:var(--navy);margin-top:8px" onclick="OS.sh='${t.id}';OS.tab='sheet';ogo()">📊 إصدار كشف الكابتن</button> <button class="btn s" data-p="__owner" style="background:#fff;color:var(--navy);margin-top:8px" onclick="ordOpen('${t.id}')">📋 كشف أمر الشغل</button></div>`:`<div class="card noprint" data-p="__owner"><button class="btn s" style="margin:0" onclick="ordOpen('${t.id}')">📋 كشف أمر الشغل</button></div>`}
-<div class="card"><b style="font-size:17px">${t.from} ← ${t.to}</b><div class="g2 mut" style="margin-top:8px;line-height:1.9"><span>📅 ${fdw(t.date)}</span><span>🕒 تحرك ${tm(t.time)}</span><span>🏁 وصول ${t.arr?tm(t.arr):'—'}</span><span>${d.img?`<img class="av" src="${d.img}"> `:'🧑‍✈️ '}${d.n}</span><span>📞 <a href="tel:${d.ph}">${d.ph}</a></span><span>🚐 ${t.plate}</span><span>👤 الحجز: ${clerkOf(t)}</span></div>${t.at?`<div style="margin-top:8px">📍 مكان التحرك: <b>${t.at}</b></div>`:''}${(t.stops&&t.stops.length)?`<div style="margin-top:6px">🚏 يمر بـ: <b>${t.stops.join('، ')}</b></div>`:''}${t.cf!==false?'<div class="mut">🔒 يُغلق الحجز عند اكتمال العدد</div>':''}${t.img?`<img src="${t.img}" style="width:100%;max-height:150px;object-fit:cover;border-radius:10px;margin-top:8px">`:''}<div class="bar ${fl?'full':''}" style="margin-top:10px"><i style="width:${Math.min(100,c/capOf(t)*100)}%"></i></div><div class="mut" style="margin-top:4px">الركاب ${c} من ${capOf(t)} · المتاح ${Math.max(0,capOf(t)-c)}${waitN(t)?` · ⏳ انتظار ${waitN(t)}`:''}</div></div>
+<div class="card"><b style="font-size:17px">${t.from} ← ${t.to}</b><div class="g2 mut" style="margin-top:8px;line-height:1.9"><span>📅 ${fdw(t.date)}</span><span>🕒 تحرك ${tm(t.time)}</span><span>🏁 وصول ${t.arr?tm(t.arr):'—'}</span><span>${d.img?`<img class="av" src="${d.img}"> `:'🧑‍✈️ '}${d.n}</span><span>📞 <a href="tel:${d.ph}">${d.ph}</a></span><span>🚐 ${t.plate}</span><span>👤 الحجز: ${clerkOf(t)}</span></div>${t.at?`<div style="margin-top:8px">📍 مكان التحرك: <b>${t.at}</b></div>`:''}${(t.stops&&t.stops.length)?`<div style="margin-top:6px">🚏 يمر بـ: <b>${t.stops.join('، ')}</b><div style="margin-top:8px"><button class="btn s gold" style="margin:0" onclick="applyStopsLine('${t.id}')">🚏 نفس المحطات على رحلات الخط في الشهر</button></div></div>`:''}${t.cf!==false?'<div class="mut">🔒 يُغلق الحجز عند اكتمال العدد</div>':''}${t.img?`<img src="${t.img}" style="width:100%;max-height:150px;object-fit:cover;border-radius:10px;margin-top:8px">`:''}<div class="bar ${fl?'full':''}" style="margin-top:10px"><i style="width:${Math.min(100,c/capOf(t)*100)}%"></i></div><div class="mut" style="margin-top:4px">الركاب ${c} من ${capOf(t)} · المتاح ${Math.max(0,capOf(t)-c)}${waitN(t)?` · ⏳ انتظار ${waitN(t)}`:''}</div></div>
 <div class="kpi"><div><small>المطلوب</small><b>${m(due(t))}</b></div><div><small>المحصّل</small><b>${m(coll(t))}</b></div><div><small>المتبقي</small><b style="color:var(--bad)">${m(due(t)-coll(t))}</b></div></div>
 ${(OS.pq&&OS.pq.open)?`<div class="card" style="border:2px solid #0ea5e9;background:#f0f9ff"><b>🔎 بحث عن عميل في الرحلة</b><div class="row" style="margin-top:8px"><input id="tpq" type="search" inputmode="search" placeholder="رقم التليفون أو جزء منه، أو اسم العميل" value="${escA(OS.pq.q||'')}" onkeydown="if(event.key==='Enter'){doTripFind()}" style="margin:0"><button class="btn" style="margin:0;white-space:nowrap" onclick="doTripFind()">بحث</button></div><div class="mut" style="margin-top:6px">بيدوّر في ركاب الرحلة دي بس (${ar((t.p||[]).length)} راكب).</div></div>`:''}
 <h2>👥 الركاب (${c})</h2>${(()=>{const q=(OS.pq&&OS.pq.done)?(OS.pq.q||'').trim():'';let PL=paxSorted(t);if(q)PL=PL.filter(x=>tripHit(x,q));const lastId=(PL.reduce((a,x)=>((+x.ts||0)>((a&&+a.ts)||0)?x:a),null)||{}).id;return (q?`<div class="card" style="border:2px solid #0ea5e9;background:#f0f9ff;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px"><b>نتيجة البحث: ${ar(PL.length)}</b><button class="btn s o" style="margin:0" onclick="tripFindClear()">مسح البحث</button></div>`:'')+PL.map((x,i)=>`<div class="card ${x.vip?'vip':''}${x.id==lastId?' lastb':''}" ${bl(x)?'style="border:2px solid var(--bad);background:#dc262614"':''}><div class="li" style="border:0;padding:0"><div><b>${x.vip?'⭐ ':''}${i+1}. ${x.name}</b> <span class="badge">${x.n} راكب</span>${x.id==lastId?' <span class="badge lb1">🆕 آخر حجز</span>':''}${bl(x)?' <span class="badge r">⛔ غير مرغوب فيه'+(bl(x).reason?': '+bl(x).reason:'')+'</span>':''}${x.st=='in'?' <span class="badge t">✅ صعد</span>':x.st=='no'?' <span class="badge r">❌ لم يحضر</span>':''}<small>📍 ${x.from} ← ${x.to}</small>${bkNm(x)?`<small>${bkNm(x)=='أونلاين'?'🌐 أونلاين':'🧑‍💼 حجزه: '+bkNm(x)}${x.ts?' · '+new Date(x.ts).toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):''}</small>`:''}<small>📞 <a href="tel:${x.p1}">${x.p1}</a>${x.wa=='1'?' 🟢واتس':''} ${x.p2?` · <a href="tel:${x.p2}">${x.p2}</a>${x.wa=='2'?' 🟢واتس':''}`:''}</small>${dupBadge(x)}${x.wa!='0'?`<small><a href="https://wa.me/20${(x.wa=='1'?x.p1:x.p2).replace(/^0/,'')}" target="_blank" rel="noopener">فتح واتساب</a></small>`:''}${x.note?`<small>📝 ${x.note}</small>`:''}${x.ref?`<small>🎫 رقم الحجز: <b dir="ltr">${x.ref}</b></small>`:''}</div><div style="text-align:end"><b>${m(x.fare)}</b><br><span class="badge ${x.paid>=x.fare?'t':x.paid?'g':'r'}">${x.pay} · ${x.paid>=x.fare?'مدفوع':'دفع '+m(x.paid)}</span></div></div>
@@ -3076,12 +3076,14 @@ return`<div class="card"><b>${e?'✏️ تعديل الرحلة':'رحلة جد�
 
 /* ===== إضافة رحلات شهر كامل مرة واحدة ===== */
 const WD_NAMES=[['0','الأحد'],['1','الاتنين'],['2','التلات'],['3','الأربع'],['4','الخميس'],['5','الجمعة'],['6','السبت']];
-function mCitySel(id,val,last){const cs=D.cities.slice().sort((a,b)=>(a.km-b.km)||((a.o??0)-(b.o??0))).map(c=>c.n);
+function mCitySel(id,val,last,on){const cs=D.cities.slice().sort((a,b)=>(a.km-b.km)||((a.o??0)-(b.o??0))).map(c=>c.n);
  const cur=val||(last?cs[cs.length-1]:cs[0]);
- return `<div><label>${last?'إلى':'من'}</label><select id="${id}">${cs.map(n=>`<option ${n==cur?'selected':''}>${escA(n)}</option>`).join('')}</select></div>`}
+ return `<div><label>${last?'إلى':'من'}</label><select id="${id}"${on?` onchange="${on}"`:''}>${cs.map(n=>`<option ${n==cur?'selected':''}>${escA(n)}</option>`).join('')}</select></div>`}
 function monthForm(){
  const d=new Date(),ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
  const cls=[...new Set([...D.emp.filter(x=>x.r=='حجز').map(x=>x.n),'المالك'])];
+ const cs=D.cities.slice().sort((a,b)=>(a.km-b.km)||((a.o??0)-(b.o??0))).map(c=>c.n);
+ const mfF=cs[0]||'',mfO=cs[cs.length-1]||'',mfS=lineStops(mfF,mfO);
  return `<div class="card"><b>🗓 رحلات شهر كامل</b>
  <div class="mut">اختار الشهر والأيام اللي فيها شغل، والنظام يعمل الرحلات مرة واحدة بدل يوم بيوم. أي رحلة موجودة بنفس التاريخ والوقت والخط هتتخطى تلقائيًا.</div>
  <div class="g2" style="margin-top:8px">
@@ -3089,8 +3091,8 @@ function monthForm(){
   ${f('موعد التحرك','mfT','time','07:00','onchange="mCount()"')}
   ${f('موعد الوصول','mfA','time','')}
   <div></div>
-  ${mCitySel('mfF',null,0)}
-  ${mCitySel('mfO',null,1)}
+  ${mCitySel('mfF',null,0,'mRefStops()')}
+  ${mCitySel('mfO',null,1,'mRefStops()')}
  </div>
  <label style="margin-top:10px">أيام الشهر اللي فيها رحلات</label>
  <div style="display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px">${WD_NAMES.map(w=>`<label style="display:flex;gap:6px;align-items:center;color:var(--tx)"><input type="checkbox" id="mfW${w[0]}" style="width:auto" checked onchange="mCount()"> ${w[1]}</label>`).join('')}</div>
@@ -3102,6 +3104,7 @@ function monthForm(){
   ${f('أجرة الفرد','mfFS','number',150)}
   <div><label>موظف الحجز</label>${sel('mfCL',cls,(OS.user&&OS.user.role=='clerk')?OS.user.name:'المالك')}</div>
  </div>
+ <div class="card" style="margin-top:10px"><b>🚏 محطات العربية (للركوب)</b><div class="mut">علّم المحطات اللي العربية هتقف فيها — نفس المحطات هتتحط على كل الرحلات اللي هتتعمل من هنا. لو في رحلة قديمة على نفس الخط، محطاتها بتتعلّم لوحدها وتقدر تغيرها.</div><div id="mfstops">${stopsInner(mfF,mfO,mfS)}</div></div>
  <label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:10px"><input type="checkbox" id="mfPub" style="width:auto" checked> 🌐 إظهار الرحلات في واجهة العملاء</label>
  <div id="mfc" class="mut" style="margin-top:8px"></div>
  <div class="g2" style="margin-top:10px"><button class="btn" onclick="saveMonth()">إنشاء الرحلات</button><button class="btn o" onclick="OS.mform=0;ogo()">إلغاء</button></div></div>`;
@@ -3116,6 +3119,17 @@ function mCount(){const el=document.getElementById('mfc');if(!el)return;
   const ds=y+'-'+String(mo).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
   if(D.trips.some(x=>x.date==ds&&x.from==f&&x.to==to&&x.time==t))dup++;else n++}
  el.textContent='هيتعمل '+ar(n)+' رحلة'+(dup?(' — و'+ar(dup)+' رحلة موجودة قبل كده وهتتخطى'):'');
+}
+function lineStops(f,o){const L=D.trips.filter(t=>t.from==f&&t.to==o&&(t.stops||[]).length);if(!L.length)return[];L.sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||'')));return L[L.length-1].stops.slice()}
+function mStopsSel(){const b=document.getElementById('mfstops');return b?[...b.querySelectorAll('.tfst:checked')].map(x=>x.value):[]}
+function mRefStops(){const b=document.getElementById('mfstops');if(!b)return;const f=(document.getElementById('mfF')||{}).value,o=(document.getElementById('mfO')||{}).value;
+ const keep=mStopsSel();b.innerHTML=stopsInner(f,o,keep.length?keep:lineStops(f,o));mCount()}
+function applyStopsLine(id){const t=D.trips.find(x=>x.id==id);if(!t)return;
+ if(!(t.stops||[]).length)return otoast('علّم المحطات في الرحلة دي الأول واحفظ');
+ const ym=(t.date||'').slice(0,7);
+ const same=D.trips.filter(x=>x.id!=t.id&&x.from==t.from&&x.to==t.to&&(x.date||'').slice(0,7)==ym&&(x.stops||[]).join('|')!=t.stops.join('|'));
+ if(!same.length)return otoast('مفيش رحلات تانية على الخط ده في الشهر ده محتاجة تعديل');
+ ask('تطبيق محطات الرحلة دي ('+ar(t.stops.length)+' محطة) على '+ar(same.length)+' رحلة على خط '+t.from+' ← '+t.to+' في نفس الشهر؟',function(){same.forEach(x=>{x.stops=t.stops.slice()});save();ogo();otoast('اتظبطت '+ar(same.length)+' رحلة')});
 }
 function saveMonth(){
  if(!can('trip_add'))return otoast('ليس لديك صلاحية');
@@ -3132,6 +3146,7 @@ function saveMonth(){
  const clerk=(document.getElementById('mfCL')||{}).value||'المالك';
  const typ=(document.getElementById('mfType')||{}).value||'ذهاب';
  const pub=!!(document.getElementById('mfPub')||{}).checked;
+ const stops=mStopsSel();
  const ym=m.split('-').map(Number),y=ym[0],mo=ym[1],dim=new Date(y,mo,0).getDate();
  const days=[0,1,2,3,4,5,6].filter(i=>{const c=document.getElementById('mfW'+i);return c&&c.checked});
  if(!days.length)return otoast('علّم يوم واحد على الأقل');
@@ -3140,12 +3155,12 @@ function saveMonth(){
   const wd=new Date(y,mo-1,dd).getDay();if(days.indexOf(wd)<0)continue;
   const ds=y+'-'+String(mo).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
   if(D.trips.some(x=>x.date==ds&&x.from==f&&x.to==to&&x.time==t)){dup++;continue}
-  D.trips.push({id:uid(),own:true,date:ds,time:t,arr:a,from:f,to:to,type:typ,at:'',drv:drv,plate:plate,vt:vt,clerk:clerk,fs:fs,fp:fs,cf:true,pub:pub,img:'',stops:[],p:[],pk:[]});
+  D.trips.push({id:uid(),own:true,date:ds,time:t,arr:a,from:f,to:to,type:typ,at:'',drv:drv,plate:plate,vt:vt,clerk:clerk,fs:fs,fp:fs,cf:true,pub:pub,img:'',stops:stops.slice(),p:[],pk:[]});
   made++;
  }
  if(!D.plates.includes(plate))D.plates.push(plate);
  save();OS.mform=0;OS.tmode='all';ogo();
- otoast(made?('اتعملت '+ar(made)+' رحلة'+(dup?(' — و'+ar(dup)+' كانت موجودة قبل كده'):'')):'مفيش رحلات جديدة — كله موجود قبل كده');
+ otoast(made?('اتعملت '+ar(made)+' رحلة'+(stops.length?(' بمحطات: '+stops.join('، ')):'')+(dup?(' — و'+ar(dup)+' كانت موجودة قبل كده'):'')):'مفيش رحلات جديدة — كله موجود قبل كده');
 }
 /* ===== نافذة فتح الحجز للعملاء ===== */
 function bkDays(){const n=+(((typeof D!=='undefined'&&D&&D.org)||{}).bookDays||0);return (isFinite(n)&&n>0)?Math.round(n):0}
