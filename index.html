@@ -3558,7 +3558,7 @@ function prDoc(kind,id){
   '@page{size:A4 portrait;margin:5mm}';
  root.style.display='block';
  root.dataset.land=land?'1':'0';
- root.innerHTML='<div class="prbar"><b>معاينة '+ttl+'</b><button class="pp" onclick="prPrint()">🖨️ طباعة</button><button class="pp" id="prGo" onclick="prPdfGo()">📄 حفظ PDF</button><button class="pc" onclick="prClose()">✕ رجوع</button></div><div class="prhint">دوس «🖨️ طباعة» → هتطلع <b>ورقة واحدة للذهاب وورقة واحدة للعودة</b>، الكشف كله على الورقة. لو الورقة طلعت طولي، لفّها بالعرض عشان تقراها. وعايز نسخة PDF بالعرض جاهزة؟ استخدم «📄 حفظ PDF».</div><div class="prpg">'+doc+'</div>';
+ root.innerHTML='<div class="prbar"><b>معاينة '+ttl+'</b><button class="pp" onclick="prPrint()">🖨️ طباعة</button><button class="pp" id="prGo" onclick="prPdfGo()">📄 حفظ PDF</button><button class="pc" onclick="prClose()">✕ رجوع</button></div><div class="prhint">دوس «🖨️ طباعة» → <b>ورقة واحدة للذهاب وورقة واحدة للعودة</b>، الكشف كله على الورقة. الكشف بيطلع مدوّر على ورقة A4 طولي — لفّ الورقة عشان تقراه. عايز نسخة PDF بالعرض؟ استخدم «📄 حفظ PDF».</div><div class="prpg">'+doc+'</div>';
  try{document.body.style.overflow='hidden'}catch(e){}
  setTimeout(function(){try{root.scrollTop=0;window.scrollTo(0,0)}catch(e){}},30);
  if(land)setTimeout(prFit,60);
@@ -3567,7 +3567,7 @@ function prDoc(kind,id){
 function prFit(){
  try{
   const root=document.getElementById('prRoot');if(!root)return;
-  const AVW=748,AVH=1075,BASE=1079;
+  const AVW=661,AVH=983,BASE=1079;   /* 175×260 مم — مساحة آمنة جوه أي هوامش في نافذة الطباعة */
   root.querySelectorAll('.prrot').forEach(function(w){
    const sh=w.querySelector('.psheet');if(!sh)return;
    const sw0=sh.offsetWidth||BASE,hh0=sh.offsetHeight||794;
