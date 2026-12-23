@@ -3236,21 +3236,21 @@ const thh=nar?'border:1px solid #888;padding:1px 2px;font-weight:800;white-space
 const mn=v=>nar?Math.round(v).toLocaleString('en'):m(v);
 const phTxt=v=>`<span style="letter-spacing:1.9px;font-weight:900;font-size:18px;font-variant-numeric:tabular-nums">${v}</span>`;
 const ALL=[
- {h:'م',w:nar?'5%':'3.5%',f:(x,i)=>i+1},
- {h:'الاسم',sh:'الاسم',w:nar?'15%':'20%',f:x=>`<b>${x.vip?(nar?'':'VIP '):''}${x.name||'—'}</b>`},
- {h:'عدد',w:nar?'5%':'3.5%',f:x=>(+x.n||1)},
- {h:'الركوب',sh:'ركوب',w:nar?'11%':'12%',f:x=>x.from||t.from},
- {h:'الوصول',sh:'وصول',w:nar?'11%':'12%',f:x=>x.to||t.to},
- {h:'التليفون',sh:'تليفون',w:nar?'17%':'20%',f:x=>phTxt(x.p1||'—')+((!nar&&x.wa=='1')?' <span style=\"display:inline-block;width:7px;height:7px;border-radius:50%;background:#25d366;vertical-align:middle\"></span>':'')+(x.p2?('<br>'+phTxt(x.p2)+((!nar&&x.wa=='2')?' <span style=\"display:inline-block;width:7px;height:7px;border-radius:50%;background:#25d366;vertical-align:middle\"></span>':'')):'')},
- {h:'الدفع',w:'8%',f:x=>x.pay||'—',nar:0},
- {h:'الأجرة',sh:'أجرة',w:nar?'7.5%':'9%',f:x=>mn(+x.fare||0)},
- {h:'المدفوع',sh:'مدفوع',w:nar?'7.5%':'9%',f:x=>mn(+x.paid||0)},
- {h:'المتبقي',sh:'متبقي',w:nar?'7.5%':'10%',f:x=>`<span style="font-weight:700;color:${(+x.fare||0)>(+x.paid||0)?'#c00':'#080'}">${mn((+x.fare||0)-(+x.paid||0))}</span>`},
- {h:'ملاحظات',sh:'ملاحظات',w:nar?'13.5%':'11%',f:x=>nar?`<div style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:100%;word-break:break-word;white-space:normal">${x.note||''}</div>`:(x.note||'')}
+ {h:'م',w:nar?'5%':'3.5%',lw:'40px',f:(x,i)=>i+1},
+ {h:'الاسم',sh:'الاسم',w:nar?'15%':'20%',lw:'162px',f:x=>`<b>${x.vip?(nar?'':'VIP '):''}${x.name||'—'}</b>`},
+ {h:'عدد',w:nar?'5%':'3.5%',lw:'50px',f:x=>(+x.n||1)},
+ {h:'الركوب',sh:'ركوب',w:nar?'11%':'17%',lw:'109px',f:x=>x.from||t.from},
+ {h:'الوصول',sh:'وصول',w:nar?'11%':'12%',lw:'78px',f:x=>x.to||t.to},
+ {h:'التليفون',sh:'تليفون',w:nar?'17%':'15%',lw:'172px',f:x=>phTxt(x.p1||'—')+((!nar&&x.wa=='1')?' <span style=\"display:inline-block;width:7px;height:7px;border-radius:50%;background:#25d366;vertical-align:middle\"></span>':'')+(x.p2?('<br>'+phTxt(x.p2)+((!nar&&x.wa=='2')?' <span style=\"display:inline-block;width:7px;height:7px;border-radius:50%;background:#25d366;vertical-align:middle\"></span>':'')):'')},
+ {h:'الدفع',w:'8%',lw:'81px',f:x=>x.pay||'—',nar:0},
+ {h:'الأجرة',sh:'أجرة',w:nar?'7.5%':'9%',lw:'106px',f:x=>mn(+x.fare||0)},
+ {h:'المدفوع',sh:'مدفوع',w:nar?'7.5%':'9%',lw:'83px',f:x=>mn(+x.paid||0)},
+ {h:'المتبقي',sh:'متبقي',w:nar?'7.5%':'10%',lw:'106px',f:x=>`<span style="font-weight:700;color:${(+x.fare||0)>(+x.paid||0)?'#c00':'#080'}">${mn((+x.fare||0)-(+x.paid||0))}</span>`},
+ {h:'ملاحظات',sh:'ملاحظات',w:nar?'13.5%':'11%',lw:'92px',f:x=>nar?`<div style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:100%;word-break:break-word;white-space:normal">${x.note||''}</div>`:(x.note||'')}
 ];
 const C=nar?ALL.filter(c=>c.nar!==0):ALL;
-const colg=nar?('<colgroup>'+C.map(c=>`<col style="width:${c.w}">`).join('')+'</colgroup>'):'';
-const tbl=nar?'border-collapse:collapse;width:100%;font-size:13px;font-weight:700;table-layout:fixed':'border-collapse:collapse;width:100%;min-width:680px;font-size:16px;font-weight:800;line-height:1.2';
+const colg=nar?('<colgroup>'+C.map(c=>`<col style="width:${c.w}">`).join('')+'</colgroup>'):('<colgroup>'+C.map(c=>`<col style="width:${c.lw||'auto'}">`).join('')+'</colgroup>');
+const tbl=nar?'border-collapse:collapse;width:100%;font-size:13px;font-weight:700;table-layout:fixed':'border-collapse:collapse;width:100%;min-width:680px;font-size:16px;font-weight:800;line-height:1.2;table-layout:fixed';
 const rh=nar?'height:15px':'height:24px';
 const blank=()=>`<tr>${C.map(()=>`<td style="${th}${rh}"></td>`).join('')}</tr>`;
 const totalRow=()=>{let out='',skip=false;C.forEach((c,i)=>{if(skip){skip=false;return}
