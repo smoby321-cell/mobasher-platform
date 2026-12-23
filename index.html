@@ -2664,8 +2664,20 @@ return`<div class="hm"><div class="hero"><svg class="hero-arc" viewBox="0 0 900 
 function swp(){[S.f,S.t]=[S.t,S.f];render()}
 function px(d){S.pax=Math.max(1,Math.min(12,S.pax+d));render()}
 function search(){if(S.f===S.t)return toast('اختر مدينتين مختلفتين');go('res')}
+const preZagSt=st=>{const p=posOf(st),z=posOf('الزقازيق');return p!=null&&z!=null&&p<=z};
+function zagHint(L){try{
+ if(!preZagSt(S.f)||!isDest9(S.t))return '';
+ const lf=tr=>{const n=seatsOf(tr.v)-bookedSet(tr).size;return (tr.left!=null?+tr.left:n)};
+ if((L||[]).some(tr=>lf(tr)>=S.pax))return '';
+ const why=(L&&L.length)?('كل رحلات '+S.f+' لـ '+S.t+' مكتملة'):('مفيش رحلات من '+S.f+' لـ '+S.t+' يوم '+fd(S.date));
+ const o=pubList(S.date,'الزقازيق',S.t).filter(tr=>lf(tr)>=S.pax).sort((a,b)=>a.tm-b.tm);
+ if(!o.length)return `<div class="card" style="border:2px solid var(--bd)"><b style="font-size:15px">🚏 ${why}</b><div class="mut" style="margin-top:8px;line-height:1.8">ومفيش رحلات من <b>الزقازيق</b> لـ ${S.t} كمان في ${fd(S.date)}. جرّب يوم تاني، أو سجّل في قائمة الانتظار على رحلة مكتملة.</div></div>`;
+ const rows=o.slice(0,3).map(tr=>`<div class="li" style="align-items:center;border-color:#f1e2b8"><div><b style="font-size:15px">${t12(tr.tm)}</b><small>💺 ${ar(lf(tr))} مقعد متاح · ${priceTxt(tr.price)}</small></div></div>`).join('');
+ return `<div class="card" style="border:2px solid #f59e0b;background:#fffbeb"><b style="font-size:15px">🚏 ${why}</b><div style="margin:8px 0;font-size:13px;color:#7c2d12;line-height:1.8">بس فيه رحلات من <b>الزقازيق</b> لنفس الوجهة (${S.t}):</div>${rows}<button class="btn gold" style="margin-top:10px" onclick="S.f='الزقازيق';render();scrollTo(0,0)">شوف رحلات الزقازيق (${ar(o.length)})</button><div class="mut" style="margin-top:8px;font-size:12px;line-height:1.7">اقتراح بس — محطتك مش هتتغير غير لما تدوس. الأجرة من الزقازيق ممكن تختلف، والميعاد ده ميعاد قيام الرحلة من الزقازيق.</div></div>`;
+}catch(e){return ''}}
 function results(){const _bk=bkGate(S.date);if(!_bk.ok)return `<div class="wrap"><div class="rhead"><div><h2>${S.f} ← ${S.t}</h2><p>${fd(S.date)}</p></div><button class="ib" onclick="back()">✏️ تعديل</button></div><div class="card" style="text-align:center;padding:24px 14px"><div style="font-size:36px">⏳</div><b style="display:block;margin-top:8px;font-size:17px">الحجز لسه مفتحش للتاريخ ده</b><div class="mut" style="margin-top:8px;line-height:1.8">${_bk.msg}</div><button class="btn gold" style="margin-top:16px" onclick="S.date='${_bk.openAt}';render()">اختار أول يوم متاح (${fd(_bk.openAt)})</button></div></div>`;const L=genTrips(),so=S.sort||'time';L.sort((a,b)=>so=='price'?a.price-b.price||a.tm-b.tm:so=='dur'?a.dur-b.dur||a.tm-b.tm:a.tm-b.tm);
 return`<div class="wrap"><div class="rhead"><div><h2>${S.f} ← ${S.t}</h2><p>${fd(S.date)} · ${ar(S.pax)} راكب · ${ar(L.length)} رحلات متاحة</p></div><button class="ib" onclick="back()">✏️ تعديل</button></div><div class="tabs">${[['time','🕒 الأبكر'],['price','💵 الأرخص'],['dur','⚡ الأسرع']].map(x=>`<button class="${so==x[0]?'on':''}" onclick="S.sort='${x[0]}';render()">${x[1]}</button>`).join('')}</div>
+${zagHint(L)}
 <div class="crowl">${L.map(tr=>{const left=seatsOf(tr.v)-bookedSet(tr).size,V=VEH[tr.v],st=(tr.stops&&tr.stops.length?lineOrder(tr.f,tr.t,tr.stops):routeSeg(S.f,S.t).slice(1,-1)),full=left<=0,few=left>0&&left<5;
 return`<div class="crow${full?' off':''}"><div class="crow-tp"><b>${t12(tr.tm)}</b><i></i><b>${t12(tr.tm+tr.dur)}</b></div>
 <div class="crow-mid"><span class="crow-dur">${ar(Math.floor(tr.dur/60))}س ${ar(tr.dur%60)}د</span><span class="crow-veh">${V.i} ${V.n}</span><span class="crow-st${full?' full':few?' few':''}">${full?'🚫 مكتملة':'💺 '+ar(left)+' متاح'}</span></div>
