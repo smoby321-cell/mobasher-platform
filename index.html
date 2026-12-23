@@ -2575,6 +2575,12 @@ let CITIES=[["فاقوس",0],["أبو كبير",20],["ههيا",35],["الزقا
 let KM=Object.fromEntries(CITIES);
 const DESTS9=["قاعده محمد نجيب","العلمين","سيدي عبدالرحمن","الضبعه","زاويه العوام","فوكا","رأس الحكمه","حنيش","مطروح"];
 const isDest9=n=>DESTS9.indexOf(n)>-1;
+/* محطات الساحل: بتختار منها في صفحة الأجرة كبداية للعودة، ووجهتها محطات الداخل */
+const FARE_ORIGINS9=["مطروح","حنيش","رأس الحكمه","فوكا","زاويه العوام","الضبعه","سيدي عبدالرحمن","العلمين","قاعده محمد نجيب"];
+const isCoast=n=>DESTS9.indexOf(n)>-1;
+const fareOrigins=()=>{const f=['فاقوس','الزقازيق'].filter(n=>D.cities.some(c=>c.n==n)),co=FARE_ORIGINS9.filter(n=>D.cities.some(c=>c.n==n));return co.concat(f)};
+const fareDests=a=>D.cities.filter(c=>c.n!==a.n&&(isCoast(a.n)?!isCoast(c.n):isCoast(c.n)));
+const fareEx=(a,b)=>{if(!a||!b)return null;const k=[a,b].sort().join('|');return (FARES[k]!=null&&+FARES[k]>0)?+FARES[k]:null};
 const mainOf=n=>{const k=KM[n];return (k!=null&&k>=KM["الزقازيق"])?"الزقازيق":"فاقوس"};
 const VEH={bus:{n:"أتوبيس",i:"🚌",rows:11,l:2,r:2,m:1,tag:"مكيف · مريح"},hiace:{n:"ميكروباص هاي إس",i:"🚐",rows:5,l:2,r:1,m:1.25,tag:"سريع · 15 راكب"},vip:{n:"ميكروباص خاص",i:"🚙",rows:3,l:1,r:1,m:1.7,tag:"VIP · 6 ركاب"}};
 const TIMES=[[6*60,"bus"],[8*60+30,"hiace"],[11*60,"vip"],[14*60,"bus"],[17*60+30,"hiace"],[21*60,"bus"]];
@@ -2588,6 +2594,7 @@ let FARES={};
 const fareAt=(a,b)=>{if(!a||!b)return null;const mm=mainOf(a);if(mm&&mm!==a){const k2=[mm,b].sort().join('|');if(FARES[k2]!=null&&+FARES[k2]>0)return +FARES[k2]}const k=[a,b].sort().join('|');if(FARES[k]!=null&&+FARES[k]>0)return +FARES[k];return null};
 /* أجرة الراكب الواحد: من صفحة الأجرة حسب محطة ركوبه — ولو مفيش، فرق الأجرة من محطة القيام */
 const paxFare=(t,a,b)=>{a=a||t.from;b=b||t.to;const ex=fareAt(a,b),full=fareAt(t.from,b),board=fareAt(t.from,a);
+ if(isCoast(t.from)){const rx=fareEx(a,b);if(rx!=null)return{v:rx,src:'return'}}
  if(a===t.from){if(ex!=null)return{v:ex,src:'origin'};if(full!=null)return{v:full,src:'full'}}
  else{ if(full!=null&&board!=null&&full>board)return{v:full-board,src:'segment'};
        if(ex!=null)return{v:ex,src:'exact'};
@@ -3008,20 +3015,20 @@ function addCity(){const n=$('cnm').trim(),k=$('ckm'),ty=$('cty'),par=$('cp')||'
 function delCity(n){if(D.cities.length<=2)return otoast('لازم يفضل مدينتين على الأقل');if(!confirm('حذف '+n+'؟'))return;D.cities=D.cities.filter(c=>c.n!=n);Object.keys(D.fares).forEach(k=>{if(k.split('|').includes(n))delete D.fares[k]});syncC();save();ogo()}
 let FSEL={};
 function fareSel(n,on){if(on)FSEL[n]=1;else delete FSEL[n];const e=document.getElementById('fselc');if(e)e.textContent=ar(Object.keys(FSEL).length)}
-function fareSelAll(on){const a=D.cities.find(c=>c.n==OS.fc)||D.cities[0];FSEL={};if(on)D.cities.forEach(c=>{if(c.n!=a.n&&isDest9(c.n))FSEL[c.n]=1});ogo()}
+function fareSelAll(on){const a=D.cities.find(c=>c.n==OS.fc)||D.cities[0];FSEL={};if(on)fareDests(a).forEach(c=>{FSEL[c.n]=1});ogo()}
 function fareApply(clear){const a=D.cities.find(c=>c.n==OS.fc)||D.cities[0];const names=Object.keys(FSEL);if(!names.length)return otoast('علّم على الأماكن الأول');const el=document.getElementById('fbulk');const v=el?+el.value:0;if(!clear&&!(v>0))return otoast('اكتب الأجرة الأول');names.forEach(n=>{const k=[a.n,n].sort().join('|');if(clear)delete D.fares[k];else D.fares[k]=v});FSEL={};save();ogo();otoast((clear?'تم مسح أجرة ':'تم تحديد أجرة ')+ar(names.length)+' مكان ✔')}
 function faresV(){
  if(!(typeof OS!=='undefined'&&OS.user&&OS.user.role=='owner'))return `<div class="wrap"><h2>💵 الأجرة بين الأماكن</h2><div class="empty"><b>مش متاح</b><div class="mut" style="margin-top:6px;font-size:13px">الشاشة دي للمالك بس.</div><div style="margin-top:14px"><button class="btn" onclick="OS.tab='trips';OS.tid=null;ogo()">رجوع</button></div></div></div>`;
- const a=D.cities.find(c=>c.n==OS.fc&&(c.n=='فاقوس'||c.n=='الزقازيق'))||D.cities.find(c=>c.n=='فاقوس')||D.cities[0];OS.fc=a.n;const nsel=Object.keys(FSEL).length;
+ const FO=fareOrigins(),a=D.cities.find(c=>c.n==OS.fc&&FO.indexOf(c.n)>-1)||D.cities.find(c=>c.n=='فاقوس')||D.cities[0];OS.fc=a.n;const nsel=Object.keys(FSEL).length;
 return `<h2>💵 الأجرة بين الأماكن</h2>
-<div class="card"><label>اختر المكان</label><select onchange="FSEL={};OS.fc=this.value;ogo()">${D.cities.filter(c=>c.n=='فاقوس'||c.n=='الزقازيق').map(c=>`<option ${c.n==a.n?'selected':''}>${c.n}</option>`).join('')}</select><div class="mut" style="margin-top:6px">أجرة الفرد بالميكروباص الهاي إس من <b>${a.n}</b> إلى:</div></div>
+<div class="card"><label>اختر المكان</label><select onchange="FSEL={};OS.fc=this.value;ogo()">${FO.map(n=>`<option ${n==a.n?'selected':''}>${n}</option>`).join('')}</select><div class="mut" style="margin-top:6px">أجرة الفرد بالميكروباص الهاي إس من <b>${a.n}</b> إلى:</div></div>
 <div class="card"><b style="font-size:14px">تحديد جماعي</b><div class="mut" style="margin:6px 0 10px">علّم على الأماكن اللي عايزها، اكتب الأجرة مرة واحدة، واضغط «طبّق على المحدد».</div>
 <div class="row"><button class="btn sm" onclick="fareSelAll(1)">تحديد الكل</button><button class="btn sm" onclick="fareSelAll(0)">إلغاء التحديد</button></div>
 <div class="mut" style="margin-top:10px">المحدد: <b id="fselc">${ar(nsel)}</b> مكان</div>
 <div class="row" style="margin-top:10px"><div><label>الأجرة</label><input id="fbulk" type="number" inputmode="numeric" placeholder="مثال: 290"></div></div>
 <button class="btn gold" style="margin-top:10px" onclick="fareApply(0)">طبّق على المحدد</button>
 <button class="btn" style="margin-top:8px" onclick="fareApply(1)">امسح أجرة المحدد</button></div>
-<div class="card">${D.cities.filter(c=>c.n!=a.n&&isDest9(c.n)).map(c=>{const k=[a.n,c.n].sort().join('|');const nm=c.n.replace(/'/g,"\\'");return `<div class="li" style="align-items:center"><div style="display:flex;align-items:center;gap:10px"><input type="checkbox" style="width:auto;margin:0" ${FSEL[c.n]?'checked':''} onchange="fareSel('${nm}',this.checked)"><div><b>${c.n}</b><small>${c.type=='b'?'🚏 محطة':'🏙 مدينة'}${D.fares[k]!=null?' · معدّلة':' · فاضية'}</small></div></div><div style="width:120px"><input type="number" value="${D.fares[k]!=null?D.fares[k]:''}" onchange="setFare('${k}',this.value)"></div></div>`}).join('')}<div class="mut">الأتوبيس والميكروباص الخاص تُحسب تلقائيًا من هذه الأجرة في موقع العملاء.</div></div>`}
+<div class="card">${fareDests(a).map(c=>{const k=[a.n,c.n].sort().join('|');const nm=c.n.replace(/'/g,"\\'");return `<div class="li" style="align-items:center"><div style="display:flex;align-items:center;gap:10px"><input type="checkbox" style="width:auto;margin:0" ${FSEL[c.n]?'checked':''} onchange="fareSel('${nm}',this.checked)"><div><b>${c.n}</b><small>${c.type=='b'?'🚏 محطة':'🏙 مدينة'}${D.fares[k]!=null?' · معدّلة':' · فاضية'}</small></div></div><div style="width:120px"><input type="number" value="${D.fares[k]!=null?D.fares[k]:''}" onchange="setFare('${k}',this.value)"></div></div>`}).join('')}<div class="mut">الأتوبيس والميكروباص الخاص تُحسب تلقائيًا من هذه الأجرة في موقع العملاء.</div></div>`}
 function setFare(k,v){if(+v>0)D.fares[k]=+v;else delete D.fares[k];FARES=D.fares;save();otoast('تم حفظ الأجرة ✔')}
 /* messages */
 function manText(t,why){const d=emp(t.drv);let s=`🚐 ${why}\nكشف رحلة ${t.from} ← ${t.to}\n${fdw(t.date)} - ${tm(t.time)}\nالعربية: ${t.plate}\nالركاب: ${cnt(t)}/${capOf(t)}\n`;t.p.forEach((x,i)=>{s+=`\n${i+1}) ${x.vip?'⭐':''}${x.name} (${x.n}) ${x.from}←${x.to}\n   📞 ${x.p1}${x.p2?' / '+x.p2:''} | المتبقي ${m(x.fare-x.paid)}${x.note?'\n   📝 '+x.note:''}`});if(t.pk.length){s+='\n\n📦 الطرود:';t.pk.forEach(k=>s+=`\n- ${k.what} إلى ${k.r} ${k.ph} (${k.paid?'مدفوع':'يُحصَّل '+m(k.fee)})`)}return s+`\n\nإجمالي المطلوب تحصيله: ${m(due(t)-coll(t))}`}
