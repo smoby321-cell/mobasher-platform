@@ -2593,12 +2593,9 @@ let FARES={};
 /* أجرة المحطة من صفحة الأجرة: (المحطة → الوصول) بالنص أو بمحطتها الرئيسية */
 const fareAt=(a,b)=>{if(!a||!b)return null;const mm=mainOf(a);if(mm&&mm!==a){const k2=[mm,b].sort().join('|');if(FARES[k2]!=null&&+FARES[k2]>0)return +FARES[k2]}const k=[a,b].sort().join('|');if(FARES[k]!=null&&+FARES[k]>0)return +FARES[k];return null};
 /* أجرة الراكب الواحد: من صفحة الأجرة حسب محطة ركوبه — ولو مفيش، فرق الأجرة من محطة القيام */
-const paxFare=(t,a,b)=>{a=a||t.from;b=b||t.to;const ex=fareAt(a,b),full=fareAt(t.from,b),board=fareAt(t.from,a);
- if(isCoast(t.from)){const rx=fareEx(a,b);if(rx!=null)return{v:rx,src:'return'}}
- if(a===t.from){if(ex!=null)return{v:ex,src:'origin'};if(full!=null)return{v:full,src:'full'}}
- else{ if(full!=null&&board!=null&&full>board)return{v:full-board,src:'segment'};
-       if(ex!=null)return{v:ex,src:'exact'};
-       if(full!=null)return{v:full,src:'full'}}
+const paxFare=(t,a,b)=>{a=a||t.from;b=b||t.to;
+ const px=fareEx(a,b); if(px!=null)return{v:px,src:'pair'};
+ const mx=fareAt(a,b); if(mx!=null)return{v:mx,src:'main'};
  return{v:(+t.fs>0?+t.fs:0),src:'trip'}};
 /* أجرة الرحلة الافتراضية (تُستخدم في قائمة العملاء فقط) */
 const tripFareNow=()=>{const el=document.getElementById('tffs');const typed=el?(+el.value||0):0;if(typed>0)return typed;const a=document.getElementById('tff'),b=document.getElementById('tfo');const av=a?a.value:'',bv=b?b.value:'';return (fareAt(av,bv)??baseFare(av,bv))};
