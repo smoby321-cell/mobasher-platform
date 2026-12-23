@@ -4241,7 +4241,19 @@ function custDel(id){if(!OS.user||OS.user.role!='owner')return;const c=D.custome
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})})}
+const BUILD='2026-12-23-1556';/*BUILD:2026-12-23-1556*/
+if('serviceWorker' in navigator){addEventListener('load',function(){
+ navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
+})}
+/* تحديث تلقائي: لو فيه نسخة أحدث على السيرفر، افتحها بدل النسخة القديمة المخزّنة */
+setTimeout(function(){try{
+ fetch('./index.html?b='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+  var m=/\/\*BUILD:([\w.\-]+)\*\//.exec(t);if(!m||m[1]===BUILD)return;
+  var k='upd:'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
+  location.replace(location.href.split('#')[0].split('?')[0]+'?v='+encodeURIComponent(m[1])+(location.hash||''));
+ }).catch(function(){});
+}catch(e){}},3000);
 </script>
 <style>.pwbox{position:relative;display:block}.pwbox .eye{position:absolute;inset-inline-start:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;cursor:pointer;font-size:16px;line-height:1;padding:2px;opacity:.75;z-index:3}.pwbox .eye:active{opacity:1}</style>
 <script>
