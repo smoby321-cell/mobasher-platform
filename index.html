@@ -2739,11 +2739,11 @@ const dl=()=>`<datalist id="cs">${D.cities.map(c=>`<option>${c.n}</option>`).joi
 const capOf=t=>seatsOf((t&&t.vt&&VEH[t.vt])?t.vt:'hiace');
 const newRef=()=>{const used=new Set();try{A.bookings.forEach(b=>used.add(b.ref));D.trips.forEach(t=>t.p.forEach(p=>p.ref&&used.add(p.ref)))}catch(e){}let r;do{r='MB-'+(100000+Math.floor(Math.random()*900000))}while(used.has(r));return r};
 const ensureRef=x=>{if(!x.ref){x.ref=newRef();save()}return x.ref};
-const cnt=t=>t.p.reduce((s,x)=>s+x.n,0),sbOf=tid=>(D.standby||[]).filter(x=>x.tid==tid).sort((a,b)=>a.ts-b.ts),T=()=>D.trips.find(t=>t.id==OS.tid),clerkOf=t=>{const b=[...new Set((((t||{}).p)||[]).map(x=>x.by).filter(Boolean))];return b.length?(b.length>2?b.slice(0,2).join(' + ')+' وآخرين':b.join(' + ')):((t&&t.clerk)||'—')},emp=id=>{if(!id)return{n:'غير محدد',ph:''};const e=D.emp.find(x=>x.id==id);return e?(e.n?e:Object.assign({},e,{n:e.ph||'—'})):{n:(/^[0-9a-f]{8}-/i.test(String(id))?'—':String(id)),ph:''}};
+const cnt=t=>t.p.reduce((s,x)=>s+(+x.n||0),0),sbOf=tid=>(D.standby||[]).filter(x=>x.tid==tid).sort((a,b)=>a.ts-b.ts),T=()=>D.trips.find(t=>t.id==OS.tid),clerkOf=t=>{const b=[...new Set((((t||{}).p)||[]).map(x=>x.by).filter(Boolean))];return b.length?(b.length>2?b.slice(0,2).join(' + ')+' وآخرين':b.join(' + ')):((t&&t.clerk)||'—')},emp=id=>{if(!id)return{n:'غير محدد',ph:''};const e=D.emp.find(x=>x.id==id);return e?(e.n?e:Object.assign({},e,{n:e.ph||'—'})):{n:(/^[0-9a-f]{8}-/i.test(String(id))?'—':String(id)),ph:''}};
 const capNames=()=>[...new Set([...D.emp.filter(e=>e.r=='سائق'&&e.n).map(e=>e.n),...D.trips.map(t=>emp(t.drv).n).filter(n=>n&&n!='—'&&n!='غير محدد')])];
 const capVal=v=>{const s=String(v||'').trim();if(!s)return '';const e=D.emp.find(x=>x.id==s)||D.emp.find(x=>x.n==s);return e?e.id:s};
 const capName=t=>{const n=emp(t&&t.drv).n;return (n=='—'||n=='غير محدد')?'':n};
-const fare=(t,n)=>n*t.fs,coll=t=>t.p.reduce((s,x)=>s+x.paid,0),due=t=>t.p.reduce((s,x)=>s+x.fare,0);
+const fare=(t,n)=>n*t.fs,coll=t=>t.p.reduce((s,x)=>s+(+x.paid||0),0),due=t=>t.p.reduce((s,x)=>s+(+x.fare||0),0);
 /* ===== 1 trips ===== */
 function sbMsg(t,x){const d=emp(t.drv);return `المباشر تراڤيل ✅\nتم ترقية حجزك من قائمة الاحتياطي 🎉\n🎫 رقم الحجز: ${x.ref}\n\n👤 ${x.name}\n👥 عدد الركاب: ${x.n}\n🛣 ${t.from} ← ${t.to}\n📅 ${fdw(t.date)}\n🕒 موعد التحرك: ${tm(t.time)}${t.arr?'\n🏁 الوصول المتوقع: '+tm(t.arr):''}\n📍 مكان التحرك: ${x.from||t.at||t.from}\n🚐 رقم العربية: ${t.plate}${t.drv&&d.n&&d.n!='—'?'\n🧑‍✈️ الكابتن: '+d.n+' '+(d.ph||''):''}\n\nنتمنى لك رحلة سعيدة 🌟`}
 function sbRows(t){const L=sbOf(t.id);if(!L.length)return'';return`<div class="card" style="border:2px dashed #f59e0b;background:#fffbeb" onclick="event.stopPropagation()"><div class="li" style="border:0;padding:0"><div><b>⏳ قائمة الاحتياطي (${ar(L.length)})</b><small>بالترتيب — مفيش ترقية تلقائية: اللي ينتقل للكشف لازم تضغط «ترقية».</small></div></div>${L.map((x,i)=>`<div class="li" style="border-top:1px solid #fde68a"><div><b>${i+1}. ${x.name}</b> <span class="badge">${x.n} راكب</span><small>📞 <a href="tel:${x.p1}">${x.p1}</a>${x.from?' · '+x.from+' ← '+x.to:''}</small><small>${x.src=='site'?'🌐 سجّل نفسه من الموقع':(x.by?'🧑‍💼 سجّله: '+x.by:'')}${x.ref?' · 🎫 '+x.ref:''}</small>${x.note?`<small>📝 ${x.note}</small>`:''}</div><div style="display:flex;flex-direction:column;gap:6px;min-width:112px"><button class="btn s" data-p="sb_promote" style="margin:0" onclick="promoteSB('${t.id}','${x.id}')">⬆️ ترقية</button><button class="btn s o" data-p="pax_edit" style="margin:0" onclick="sbOpen('${x.id}')">✏️ تعديل</button><button class="btn s o" data-p="pax_del" style="margin:0" onclick="sbDel('${x.id}')">🗑 حذف</button></div></div>`).join('')}</div>`}
@@ -3237,15 +3237,15 @@ const mn=v=>nar?Math.round(v).toLocaleString('en'):m(v);
 const phTxt=v=>`<span style="letter-spacing:1.9px;font-weight:900;font-size:18px;font-variant-numeric:tabular-nums">${v}</span>`;
 const ALL=[
  {h:'م',w:nar?'5%':'3.5%',f:(x,i)=>i+1},
- {h:'الاسم',sh:'الاسم',w:nar?'15%':'20%',f:x=>`<b>${x.vip?(nar?'':'VIP '):''}${x.name}</b>`},
- {h:'عدد',w:nar?'5%':'3.5%',f:x=>x.n},
- {h:'الركوب',sh:'ركوب',w:nar?'11%':'12%',f:x=>x.from},
- {h:'الوصول',sh:'وصول',w:nar?'11%':'12%',f:x=>x.to},
- {h:'التليفون',sh:'تليفون',w:nar?'17%':'20%',f:x=>phTxt(x.p1)+((!nar&&x.wa=='1')?' <span style=\"display:inline-block;width:7px;height:7px;border-radius:50%;background:#25d366;vertical-align:middle\"></span>':'')+(x.p2?('<br>'+phTxt(x.p2)+((!nar&&x.wa=='2')?' <span style=\"display:inline-block;width:7px;height:7px;border-radius:50%;background:#25d366;vertical-align:middle\"></span>':'')):'')},
- {h:'الدفع',w:'8%',f:x=>x.pay,nar:0},
- {h:'الأجرة',sh:'أجرة',w:nar?'7.5%':'9%',f:x=>mn(x.fare)},
- {h:'المدفوع',sh:'مدفوع',w:nar?'7.5%':'9%',f:x=>mn(x.paid)},
- {h:'المتبقي',sh:'متبقي',w:nar?'7.5%':'10%',f:x=>`<span style="font-weight:700;color:${x.fare>x.paid?'#c00':'#080'}">${mn(x.fare-x.paid)}</span>`},
+ {h:'الاسم',sh:'الاسم',w:nar?'15%':'20%',f:x=>`<b>${x.vip?(nar?'':'VIP '):''}${x.name||'—'}</b>`},
+ {h:'عدد',w:nar?'5%':'3.5%',f:x=>(+x.n||1)},
+ {h:'الركوب',sh:'ركوب',w:nar?'11%':'12%',f:x=>x.from||t.from},
+ {h:'الوصول',sh:'وصول',w:nar?'11%':'12%',f:x=>x.to||t.to},
+ {h:'التليفون',sh:'تليفون',w:nar?'17%':'20%',f:x=>phTxt(x.p1||'—')+((!nar&&x.wa=='1')?' <span style=\"display:inline-block;width:7px;height:7px;border-radius:50%;background:#25d366;vertical-align:middle\"></span>':'')+(x.p2?('<br>'+phTxt(x.p2)+((!nar&&x.wa=='2')?' <span style=\"display:inline-block;width:7px;height:7px;border-radius:50%;background:#25d366;vertical-align:middle\"></span>':'')):'')},
+ {h:'الدفع',w:'8%',f:x=>x.pay||'—',nar:0},
+ {h:'الأجرة',sh:'أجرة',w:nar?'7.5%':'9%',f:x=>mn(+x.fare||0)},
+ {h:'المدفوع',sh:'مدفوع',w:nar?'7.5%':'9%',f:x=>mn(+x.paid||0)},
+ {h:'المتبقي',sh:'متبقي',w:nar?'7.5%':'10%',f:x=>`<span style="font-weight:700;color:${(+x.fare||0)>(+x.paid||0)?'#c00':'#080'}">${mn((+x.fare||0)-(+x.paid||0))}</span>`},
  {h:'ملاحظات',sh:'ملاحظات',w:nar?'13.5%':'11%',f:x=>nar?`<div style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:100%;word-break:break-word;white-space:normal">${x.note||''}</div>`:(x.note||'')}
 ];
 const C=nar?ALL.filter(c=>c.nar!==0):ALL;
