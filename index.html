@@ -2561,9 +2561,6 @@ var qrcode = function() {
 }));
 
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script>/* Al Mobasher Travel - customer booking logic (classic script, shares globals with app-2.js) */
 const NUM='latn';/* 'latn' = 0123 everywhere (default). 'arab' = ٠١٢٣ on the customer side */
 const ar=s=>NUM=='arab'?String(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):String(s);
@@ -3302,16 +3299,20 @@ function sheetV(){const t=D.trips.find(x=>x.id==OS.sh);if(!t)return'<div class="
 const rt=retTrip(t);
 return `<div class="noprint"><h2><button class="ib" onclick="OS.tab='trips';OS.tid='${t.id}';ogo()">› الكشف</button><span class="mut">كشف الكابتن</span></h2><div class="card"><div class="g2"><button class="btn" style="margin:0" onclick="pdfSave('${t.id}')">📄 حفظ PDF</button><button class="btn" style="margin:0" onclick="xlsxSave('${t.id}')">📊 حفظ Excel</button></div><div class="g2"><button class="btn o" onclick="pdfSend('${t.id}')">📤 إرسال PDF</button><button class="btn o" onclick="xlsxSend('${t.id}')">📤 إرسال Excel</button></div><div class="g2"><button class="btn gold" style="margin:0" onclick="prMenu('${t.id}')">🖨️ طباعة</button><button class="btn o" style="margin:0" onclick="ordOpen('${t.id}')">🧾 أمر شغل</button></div>${OS.pr==t.id?`<div class="card" style="margin:10px 0 0;background:#f6f8fc"><b>هتطبع إيه؟</b><div class="g2" style="margin-top:8px"><button class="btn" style="margin:0" onclick="prDoc('man','${t.id}')">🖨️ كشف ${t.type||'ذهاب'} بس</button>${rt?`<button class="btn" style="margin:0" onclick="prDoc('man','${rt.id}')">🖨️ كشف عودة بس</button>`:''}</div><div class="g2" style="margin-top:8px">${rt?`<button class="btn gold" style="margin:0" onclick="prDoc('both','${t.id}')">🖨️ ذهاب وعودة مع بعض</button>`:`<button class="btn gold" style="margin:0" onclick="prDoc('man','${t.id}')">🖨️ كشف الرحلة</button>`}<button class="btn o" style="margin:0" onclick="prDoc('ord','${t.id}')">🖨️ أمر شغل</button></div>${rt?`<div class="mut" style="margin-top:8px">عودة الكابتن: ${rt.from} ← ${rt.to} · ${fdw(rt.date)} · ${tm(rt.time)}</div>`:'<div class="mut" style="margin-top:8px">مفيش رحلة عودة مسجلة على نفس الكابتن.</div>'}${OS.pr==t.id?`<button class="btn s" style="margin-top:8px" onclick="OS.pr=null;ogo()">إلغاء</button>`:''}</div>`:''}${OS.shDone==t.id?`<div class="alert" style="margin:10px 0 0">تم حفظ الملف ✔ افتح محادثة الكابتن وأرفقه<br><button class="btn s" style="background:#fff;margin-top:8px" onclick="shWa('${t.id}')">📲 فتح واتساب الكابتن</button></div>`:''}<div class="mut" style="margin-top:8px">واتساب لا يقبل إرفاق ملف تلقائيًا: احفظ الكشف ثم أرفقه في محادثة الكابتن.</div></div></div>
 <div class="psheet pwrap">${manSheetBody(t,{})}</div>`}
+/* مكتبات التصدير بتتحمّل أول ما تحتاجها بس */
+const CDN={xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',h2c:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'};
+const CDNQ={};
+function libLoad(n){if(CDNQ[n])return CDNQ[n];CDNQ[n]=new Promise(function(res,rej){var s=document.createElement('script');s.src=CDN[n];s.async=true;s.onload=function(){res(true)};s.onerror=function(){CDNQ[n]=null;rej(new Error('cdn '+n))};document.head.appendChild(s)});return CDNQ[n]}
 const shName=t=>`كشف_${t.from}_${t.to}_${t.date}.xlsx`.replace(/\s+/g,'_');
 const bkNm=x=>!x.by?'':((x.by=='الموقع'||x.by=='أونلاين')?'أونلاين':x.by);
-function xlsxFile(t){const X=window.XLSX;if(!X)return null;const d=emp(t.drv),H=['م','الاسم','عدد الركاب','محطة الركوب','محطة الوصول','تليفون 1','تليفون 2','واتساب على','طريقة الدفع','الأجرة','المدفوع','المتبقي','ملاحظات','حجزه'],rows=paxSorted(t).map((x,i)=>[i+1,(x.vip?'⭐ ':'')+x.name,x.n,x.from,x.to,x.p1,x.p2||'',x.wa=='1'?'الأول':x.wa=='2'?'الثاني':'—',x.pay,x.fare,x.paid,x.fare-x.paid,x.note||'',bkNm(x)]);
+async function xlsxFile(t){if(!window.XLSX){try{await libLoad('xlsx')}catch(e){return null}}const X=window.XLSX;if(!X)return null;const d=emp(t.drv),H=['م','الاسم','عدد الركاب','محطة الركوب','محطة الوصول','تليفون 1','تليفون 2','واتساب على','طريقة الدفع','الأجرة','المدفوع','المتبقي','ملاحظات','حجزه'],rows=paxSorted(t).map((x,i)=>[i+1,(x.vip?'⭐ ':'')+x.name,x.n,x.from,x.to,x.p1,x.p2||'',x.wa=='1'?'الأول':x.wa=='2'?'الثاني':'—',x.pay,x.fare,x.paid,x.fare-x.paid,x.note||'',bkNm(x)]);
 const A=[['المباشر تراڤيل — كشف رحلة'],[],['من',t.from,'إلى',t.to],['التاريخ',t.date,'اليوم',day(t.date)],['موعد التحرك',tm(t.time),'موعد الوصول',t.arr?tm(t.arr):'—'],['مكان التحرك',t.at||'—','رقم العربية',t.plate],['الكابتن',d.n,'تليفون الكابتن',d.ph||''],['موظف الحجز',clerkOf(t),'عدد الركاب',cnt(t)+' / '+capOf(t)],[],H,...rows,['','الإجمالي',cnt(t),'','','','','','',due(t),coll(t),due(t)-coll(t),'']];
 const ws=X.utils.aoa_to_sheet(A);ws['!cols']=[5,22,10,16,16,14,14,12,13,10,10,10,28,14].map(w=>({wch:w}));ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:12}}];const wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};X.utils.book_append_sheet(wb,ws,'كشف الرحلة');
 if(t.pk.length){const w2=X.utils.aoa_to_sheet([['م','المرسل','المستلم','تليفون المستلم','المحتوى','أجرة الشحن','الدفع'],...t.pk.map((k,i)=>[i+1,k.s,k.r,k.ph,k.what,k.fee,k.paid?'مدفوع':'غير مدفوع'])]);w2['!cols']=[5,16,16,14,24,12,12].map(w=>({wch:w}));X.utils.book_append_sheet(wb,w2,'الطرود')}
 return X.write(wb,{bookType:'xlsx',type:'array'})}
 async function saveFile(name,data){try{const w=window.claude&&claude.use?await claude.use('downloads'):null;if(w){await w.save({filename:name,data});otoast('تم حفظ الملف ✔');return true}const bl_=new Blob([data],{type:name.endsWith('.pdf')?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),u=URL.createObjectURL(bl_),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);otoast('تم حفظ الملف ✔');return true}catch(e){if(!e||e.code!='declined')otoast('تعذر حفظ الملف');return false}}
-async function xlsxSave(id){const t=D.trips.find(x=>x.id==id),b=xlsxFile(t);if(!b)return otoast('تعذر تحميل مكتبة Excel — حاول مرة أخرى');await saveFile(shName(t),b)}
-async function xlsxSend(id){const t=D.trips.find(x=>x.id==id),b=xlsxFile(t);if(!b)return otoast('تعذر تحميل مكتبة Excel — حاول مرة أخرى');
+async function xlsxSave(id){const t=D.trips.find(x=>x.id==id),b=await xlsxFile(t);if(!b)return otoast('تعذر تحميل مكتبة Excel — حاول مرة أخرى');await saveFile(shName(t),b)}
+async function xlsxSend(id){const t=D.trips.find(x=>x.id==id),b=await xlsxFile(t);if(!b)return otoast('تعذر تحميل مكتبة Excel — حاول مرة أخرى');
 try{const fl=new File([b],shName(t),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],text:'كشف رحلة '+t.from+' ← '+t.to});return}}catch(e){if(e&&e.name=='AbortError')return}
 if(await saveFile(shName(t),b)){OS.shDone=id;ogo()}}
 function shWa(id){const t=D.trips.find(x=>x.id==id),d=emp(t.drv);if(!d.ph)return otoast('أضف رقم الكابتن من تبويب الموظفون');waSend(d.ph,'كشف رحلة '+t.from+' ← '+t.to+'\n'+fdw(t.date)+' - '+tm(t.time)+'\nالركاب: '+cnt(t)+'/'+capOf(t)+'\n(الكشف الكامل مرفق)')}
@@ -3334,7 +3335,7 @@ async function saveFile(name,data){try{const w=window.claude&&claude.use?await c
  const u=URL.createObjectURL(bl_),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
  if(isAndroid){offerFile(name,u);setTimeout(()=>URL.revokeObjectURL(u),120000)}else{setTimeout(()=>URL.revokeObjectURL(u),4000)}
  otoast('تم تجهيز الملف ✔');return true}catch(e){if(!e||e.code!='declined')otoast('تعذر حفظ الملف');return false}}
-async function pdfBuild(portrait){if(!window.html2canvas||!window.jspdf)return null;const src=document.querySelector(portrait?'.op .ordsheet':'.op .psheet');if(!src)return null;
+async function pdfBuild(portrait){if(!window.html2canvas||!window.jspdf){try{await Promise.all([libLoad('h2c'),libLoad('jspdf')])}catch(e){return null}}if(!window.html2canvas||!window.jspdf)return null;const src=document.querySelector(portrait?'.op .ordsheet':'.op .psheet');if(!src)return null;
 const w=document.createElement('div');w.style.cssText='position:absolute;left:-4000px;top:0;width:'+(portrait?760:1050)+'px';const c=document.createElement('div');c.className='psheet';c.style.cssText='background:#fff;color:#000;padding:16px;direction:rtl;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif';c.innerHTML=src.innerHTML;w.appendChild(c);document.getElementById('opw').appendChild(w);
 let undo=null;try{undo=deOklch();const cv=await html2canvas(c,{scale:2,backgroundColor:'#fff'});if(undo){undo();undo=null}const P=new window.jspdf.jsPDF({orientation:portrait?'portrait':'landscape',unit:'mm',format:'a4'}),W=portrait?194:281,H=portrait?281:194,ph=Math.floor(cv.width*H/W);
 for(let y=0,i=0;y<cv.height;y+=ph,i++){const s=document.createElement('canvas');s.width=cv.width;s.height=Math.min(ph,cv.height-y);s.getContext('2d').drawImage(cv,0,y,cv.width,s.height,0,0,cv.width,s.height);if(i)P.addPage();P.addImage(s.toDataURL('image/jpeg',.92),'JPEG',8,8,W,s.height*W/cv.width)}
@@ -3714,7 +3715,7 @@ function tkShow(url){const d=document.createElement('div');d.style.cssText='posi
 function tkMsg(m){const o=document.getElementById('opw');(o&&o.style.display!='none'?otoast:toast)(m)}
 function paxTicket(t,x){return{ref:ensureRef(x),clerk:1,trip:{f:t.from,t:t.to,tm:hm(t.time),v:VEH[t.vt]?t.vt:'hiace',date:t.date,at:t.at},name:x.name,pass:[x.name],phone:x.p1,seats:[],n:x.n,full:false,total:x.fare,board:x.from,drop:x.to}}
 function tkSaveP(kind,tid,pid){const t=D.trips.find(z=>z.id==tid),x=t&&t.p.find(p=>p.id==pid);if(!x)return otoast('تعذر العثور على الحجز');return tkSave(kind,paxTicket(t,x))}
-async function tkSave(kind,b0){const b=b0||S.ticket;tkMsg('جارٍ تجهيز التذكرة…');let cv;try{cv=await tkBuild(b)}catch(e){console.error(e);return tkMsg('تعذر تجهيز التذكرة — حاول مرة أخرى')}
+async function tkSave(kind,b0){const b=b0||S.ticket;tkMsg('جارٍ تجهيز التذكرة…');if(kind=='pdf'&&!window.jspdf){try{await libLoad('jspdf')}catch(e){}}let cv;try{cv=await tkBuild(b)}catch(e){console.error(e);return tkMsg('تعذر تجهيز التذكرة — حاول مرة أخرى')}
 let data,name,type;
 if(kind=='pdf'&&!window.jspdf){tkMsg('تعذر تحميل مكتبة PDF — سيتم الحفظ كصورة');kind='png'}
 if(kind=='pdf'){const wmm=150,hmm=wmm*cv.height/cv.width,P=new window.jspdf.jsPDF({unit:'mm',format:[wmm,hmm],orientation:'portrait'});P.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',0,0,wmm,hmm);data=P.output('arraybuffer');name='تذكرة_'+b.ref+'.pdf';type='application/pdf'}
@@ -4277,17 +4278,17 @@ function custDel(id){if(!OS.user||OS.user.role!='owner')return;const c=D.custome
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-const BUILD='2026-12-23-1556';/*BUILD:2026-12-23-1556*/
+const BUILD='2026-12-24-0045';/*BUILD:2026-12-24-0045*/
 if('serviceWorker' in navigator){addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
 })}
 /* تحديث تلقائي: لو فيه نسخة أحدث على السيرفر، افتحها بدل النسخة القديمة المخزّنة */
 setTimeout(function(){try{
- fetch('./index.html?b='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-  var m=/\/\*BUILD:([\w.\-]+)\*\//.exec(t);if(!m||m[1]===BUILD)return;
-  var k='upd:'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
-  location.replace(location.href.split('#')[0].split('?')[0]+'?v='+encodeURIComponent(m[1])+(location.hash||''));
+ fetch('./version.json?b='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+  var v=j&&j.build;if(!v||v===BUILD)return;
+  var k='upd:'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
+  location.replace(location.href.split('#')[0].split('?')[0]+'?v='+encodeURIComponent(v)+(location.hash||''));
  }).catch(function(){});
 }catch(e){}},3000);
 </script>
