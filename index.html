@@ -3305,7 +3305,7 @@ try{const fl=new File([b],ordName(t),{type:'application/pdf'});if(navigator.canS
 if(await saveFile(ordName(t),b)){OS.shDone=id;ogo()}}
 /* ===== v10: معاينة وطباعة A4 (كشف الرحلة / أمر الشغل) ===== */
 function prMenu(id){OS.pr=OS.pr==id?null:id;ogo()}
-function prClose(){const r=document.getElementById('prRoot');if(r)r.innerHTML='';try{document.body.style.overflow=''}catch(e){}}
+function prClose(){const r=document.getElementById('prRoot');if(r){r.innerHTML='';r.style.display='none';}const st=document.getElementById('prStyle');if(st)st.textContent='';try{document.body.style.overflow='';document.documentElement.style.overflow=''}catch(e){}try{window.scrollTo(0,0)}catch(e){}}
 function prPrint(){try{window.print()}catch(e){otoast('تعذر فتح نافذة الطباعة')}}
 function pdfFromJpegs(imgs,ptW,ptH){
  const parts=[],offs=[];let pos=0;
@@ -3449,6 +3449,7 @@ function prDoc(kind,id){
   '#prRoot .prpg>.psheet+.psheet{page-break-before:always;break-before:page}'+
   '*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}'+
   '@page{size:A4 '+(land?'landscape':'portrait')+';margin:5mm}';
+ root.style.display='block';
  root.dataset.land=land?'1':'0';
  root.innerHTML='<div class="prbar"><b>معاينة '+ttl+'</b><button class="pp" id="prGo" onclick="prPdfGo()">📄 حفظ PDF للطباعة</button><button class="pc" onclick="prPrint()">🖨️ طباعة المتصفح</button><button class="pc" onclick="prClose()">✕ رجوع</button></div><div class="prpg">'+doc+'</div>';
  try{document.body.style.overflow='hidden'}catch(e){}
