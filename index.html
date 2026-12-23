@@ -3488,6 +3488,26 @@ async function prMakePdf(){
  }
  return pdfFromJpegs(out,ptW,ptH);
 }
+async function prPrintGo(btn){
+ const old=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='⏳ بجهّز الملف…'}
+ let w=null;
+ try{w=window.open('','_blank')}catch(e){}
+ try{
+  const blob=await prMakePdf();
+  if(!blob){try{if(w)w.close()}catch(e){}return}
+  const url=URL.createObjectURL(blob);
+  if(w&&!w.closed){try{w.location.href=url;otoast('اتفتح ملف الطباعة — دوس طباعة من عارض الـPDF');return}catch(e){}}
+  const a=document.createElement('a');a.href=url;a.download='كشف-الرحلة.pdf';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);a.remove()},6000);
+  otoast('الملف نزل على جهازك — افتحه واطبعه، ورقة لكل اتجاه');
+ }catch(e){
+  try{if(w)w.close()}catch(_){}
+  otoast('تعذر تجهيز الطباعة — جرّب «حفظ PDF»');
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent=old||'🖨️ طباعة'}
+ }
+}
 async function prPdfGo(){
  const btn=document.getElementById('prGo');
  const old=btn?btn.textContent:'';
@@ -3535,6 +3555,7 @@ function prDoc(kind,id){
   '#prRoot .prbar b{flex:1;font-size:14px;font-weight:800}'+
   '#prRoot .prbar button{border:0;border-radius:10px;padding:8px 11px;font-size:13px;font-weight:800;font-family:inherit}'+
   '#prRoot .prbar .pp{background:#e0b04a;color:#0b1f4b}#prRoot .prbar .pc{background:rgba(255,255,255,.18);color:#fff}'+
+  '#prRoot .prhint{background:#fff8e8;color:#5a4310;font-size:12px;font-weight:700;line-height:1.7;padding:8px 10px;border-bottom:1px solid #f0c36d}'+
   '#prRoot .prpg{background:#fff;margin:10px auto 26px;box-shadow:0 2px 12px rgba(0,0,0,.18);width:'+(land?'1123px':'794px')+';padding:'+(land?'22px':'28px')+';color:#000}'+
   '#prRoot .prpg .psheet{border:0!important;border-radius:0!important;padding:0!important;background:#fff!important}'+
   '#prRoot .prpg .pwrap{overflow:visible!important}'+
@@ -3544,7 +3565,7 @@ function prDoc(kind,id){
   '@media (max-width:520px){#prRoot .prpg{zoom:'+(land?'.32':'.44')+'}}'+
   '@media print{html,body{height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important;margin:0!important;padding:0!important}'+
   'body>*{display:none!important}body>#prRoot{display:block!important;position:static!important;inset:auto!important;width:auto!important;height:auto!important;overflow:visible!important;background:#fff!important;z-index:auto!important}'+
-  '#prRoot .prbar{display:none!important}'+
+  '#prRoot .prbar,#prRoot .prhint{display:none!important}'+
   '#prRoot .prpg{zoom:1!important;width:auto!important;margin:0!important;padding:0!important;box-shadow:none!important}'+
   '#prRoot .psheet{border:0!important;border-radius:0!important;padding:0!important;background:#fff!important}'+
   '#prRoot .prboth>.prh+.prh{border-inline-start:1px dashed #8a94ad!important}'+
@@ -3554,7 +3575,7 @@ function prDoc(kind,id){
   '@page{size:A4 '+(land?'landscape':'portrait')+';margin:5mm}';
  root.style.display='block';
  root.dataset.land=land?'1':'0';
- root.innerHTML='<div class="prbar"><b>معاينة '+ttl+'</b><button class="pp" id="prGo" onclick="prPdfGo()">📄 حفظ PDF للطباعة</button><button class="pc" onclick="prPrint()">🖨️ طباعة المتصفح</button><button class="pc" onclick="prClose()">✕ رجوع</button></div><div class="prpg">'+doc+'</div>';
+ root.innerHTML='<div class="prbar"><b>معاينة '+ttl+'</b><button class="pp" onclick="prPrintGo(this)">🖨️ طباعة</button><button class="pp" id="prGo" onclick="prPdfGo()">📄 حفظ PDF</button><button class="pc" onclick="prPrint()">🖨️ طباعة المتصفح</button><button class="pc" onclick="prClose()">✕ رجوع</button></div><div class="prhint">الطباعة من هنا بتجهّز PDF بالعرض — <b>ورقة واحدة للذهاب وورقة واحدة للعودة</b>. أما «طباعة المتصفح» فاختار فيها حجم الورق <b>A4 أفقي (Landscape)</b> وإلا هتتقسم على ورقتين.</div><div class="prpg">'+doc+'</div>';
  try{document.body.style.overflow='hidden'}catch(e){}
  setTimeout(function(){try{root.scrollTop=0;window.scrollTo(0,0)}catch(e){}},30);
 }
