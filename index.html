@@ -2722,9 +2722,10 @@ function mine(){
  if(MT===null){custLoadTickets();}
  const L=MT||[];
  const q=String(S.mq||'').trim().toLowerCase();
- const HIT=q?L.filter(b=>{try{const hay=[b.ref||'',b.name||'',b.trip_date||'',fd(b.trip_date||''),b.from||b.from_city||'',b.to||b.to_city||''].join(' ').toLowerCase();return hay.indexOf(q)>=0}catch(e){return false}}):L;
+ const qd=q.replace(/\D/g,'');
+ const HIT=q?L.filter(b=>{try{const hay=[b.ref||'',b.name||'',b.trip_date||'',fd(b.trip_date||''),b.from||b.from_city||'',b.to||b.to_city||'',b.p1||'',b.p2||''].join(' ').toLowerCase();if(hay.indexOf(q)>=0)return true;if(qd.length>=3){const ph=String((b.p1||'')+' '+(b.p2||'')).replace(/\D/g,'');if(ph.indexOf(qd)>=0)return true}return false}catch(e){return false}}):L;
  const rows=HIT.length?HIT.map(b=>{const st=mtStatus(b);return `<div class="card" onclick="openMT('${nxEsc(b.ref||'')}')" style="cursor:pointer"><div class="tt"><b>${nxEsc(b.from||b.from_city||'')} ← ${nxEsc(b.to||b.to_city||'')}</b><span class="badge ${st[1]}">${st[0]}</span></div><div class="meta" style="margin-top:8px"><span>${fd(b.trip_date)} · ${t12(hm(b.dep_time||'00:00'))}</span><span>${priceTxt(b.fare)}</span></div><div class="mut" style="font-size:12px;margin-top:4px" dir="ltr">${nxEsc(b.ref||'')}</div><div class="mut" style="font-size:12px;margin-top:6px">${nxEsc(b.name||'')} · ${ar(b.n||1)} راكب${b.seats&&b.seats.length?' · مقاعد '+b.seats.map(x=>ar(x)).join('، '):''}</div><div style="margin-top:8px;font-size:12.5px;font-weight:700;color:var(--primary)">افتح التذكرة والـQR ›</div></div>`}).join(''):(MT===null?'<div class="card mut">جارٍ تحميل تذاكرك…</div>':'<div class="empty">مفيش تذاكر على حسابك لسه.<br>أي حجز تأكده بحسابك هيظهر هنا على طول.</div>');
- const srch=`<div class="card" style="padding:10px"><input id="mtq" type="search" value="${escA(S.mq||'')}" placeholder="🔎 رقم الحجز أو اسم الراكب أو التاريخ" oninput="S.mq=this.value;render();var e=document.getElementById('mtq');if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}"></div>`;
+ const srch=`<div class="card" style="padding:10px"><input id="mtq" type="search" value="${escA(S.mq||'')}" placeholder="🔎 رقم الحجز أو اسم الراكب أو التليفون أو التاريخ" oninput="S.mq=this.value;render();var e=document.getElementById('mtq');if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}"></div>`;
  const empty=L.length&&!HIT.length?`<div class="card" style="text-align:center"><b>مفيش تذكرة بالبحث ده</b><div class="mut" style="margin-top:6px">جرّب رقم الحجز أو اسم الراكب أو التاريخ.</div></div>`:'';
  return `<div class="wrap"><h2>🎫 تذاكري</h2>${L.length?srch:''}${rows}${empty}${callLine()}
  <div class="g2" style="margin-top:10px"><button class="btn o" style="margin:0" onclick="S.pfUn='';S.pfPh='';S.pfAd='';S.pfPhoto='';go('profile')">✏️ بياناتك</button><button class="btn o" style="margin:0" onclick="custOut()">تسجيل خروج</button></div></div>`;
@@ -4500,7 +4501,7 @@ setInterval(()=>{if(document.hidden)return;
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-const BUILD='2026-12-24-1200';/*BUILD:2026-12-24-1200*/
+const BUILD='2026-12-24-1215';/*BUILD:2026-12-24-1215*/
 if('serviceWorker' in navigator){addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
