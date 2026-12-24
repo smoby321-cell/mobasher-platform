@@ -4295,7 +4295,7 @@ function gateNotice(){
  const d=document.createElement('div');
  d.id='gateOv';d.className='gateov';
  d.innerHTML='<div class="gatebox" role="dialog" aria-modal="true" aria-labelledby="gateT">'
-  +'<div class="gateic">👤</div>'
+  +'<div class="gateic" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary,#1d6fe0)"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.9 19.8c1-3.5 3.7-5.5 7.1-5.5s6.1 2 7.1 5.5"/></svg></div>'
   +'<b id="gateT">محتاج حساب عشان تأكد الحجز</b>'
   +'<p>الرحلة والمقاعد اللي اخترتها محفوظة. اعمل حساب جديد أو ادخل بحسابك، ونرجّعك على طول لنفس الحجز.</p>'
   +'<button class="btn" onclick="gateGo(\'signup\')">حساب جديد</button>'
