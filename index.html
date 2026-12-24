@@ -4445,11 +4445,12 @@ async function addP(fareOk){if(!can('pax_add'))return otoast('ليس لديك ص
  const r=await rpc('mb_staff_book',{p_trip:t.id,p_name:name,p_n:n,p_from:pFrom,p_to:(paxD('pto')??t.to)||null,p_p1:$('pp1'),p_p2:$('pp2')||null,p_wa:$('pw'),p_pay:pm,p_paid:pd,p_fare:fr,p_vip:ck('pvip'),p_note:$('pnote')||null});
  if(!r.ok||!r.data||!r.data.ok){otoast(r.data&&r.data.error=='full'?'لا تكفي المقاعد: المتاح '+(r.data.left??0):errMsg(r));return pullAll(true)}
  await pullAll(true);const t2=D.trips.find(x=>x.id==t.id),x=t2&&t2.p.find(z=>z.ref==r.data.ref);if(!x)return ogo();
+ notifyCaptain(t.id,'add',name+' — '+t2.from+' ← '+t2.to);
  logA('تسجيل عميل',name+' — '+t2.from+'←'+t2.to);if(bl(x))otoast('⛔ تنبيه: هذا العميل في القائمة السوداء');if(cnt(t2)>=capOf(t2)&&t2.cf!==false)queueDM(t2,'full');askCust(t2,x);OS.paxD={};save();ogo();if(cnt(t2)>=capOf(t2))otoast(`🔔 اكتمل عدد الرحلة ${cnt(t2)}/${capOf(t2)}`)}
 async function vp(id){if(!can('pax_edit'))return otoast('ليس لديك صلاحية');const x=P(id);if(await srv('mb_pax_patch',{p_id:id,p_patch:{vip:!x.vip}})){await pullAll(true);ogo()}}
 function onote(id){if(!can('pax_edit'))return otoast('ليس لديك صلاحية');const x=P(id);askVal('الملاحظة',x.note||'',async a=>{if(await srv('mb_pax_patch',{p_id:id,p_patch:{note:a}})){await pullAll(true);ogo()}})}
 function pay(id){if(!can('pax_pay'))return otoast('ليس لديك صلاحية');const x=P(id);askVal('المبلغ المدفوع (المتبقي '+(x.fare-x.paid)+' ج.م)',Math.max(0,x.fare-x.paid),async a=>{if(a&&+a>0){if(await srv('mb_pax_pay',{p_id:id,p_amount:+a,p_method:null})){logA('تسجيل دفع',x.name+' '+a+' ج.م');await pullAll(true);ogo()}}},'number')}
-function delP(id){if(!can('pax_del'))return otoast('ليس لديك صلاحية');ask('حذف العميل من الكشف؟',async()=>{const t=T(),q=t.p.find(z=>z.id==id);if(!q)return;const r=await srv('mb_pax_delete',{p_id:id});if(!r)return;await pullAll(true);const t2=D.trips.find(z=>z.id==t.id)||t;const c=notifyWait(t2,q.n);if(c)otoast('💬 جُهّزت '+c+' رسالة لقائمة الانتظار — راجعها من أيقونة 💬');logA('حذف عميل من الكشف',q.name+' — '+t.from+'←'+t.to);ogo()})}
+function delP(id){if(!can('pax_del'))return otoast('ليس لديك صلاحية');ask('حذف العميل من الكشف؟',async()=>{const t=T(),q=t.p.find(z=>z.id==id);if(!q)return;const r=await srv('mb_pax_delete',{p_id:id});if(!r)return;notifyCaptain(t.id,'cancel',q.name+' — '+t.from+' ← '+t.to);await pullAll(true);const t2=D.trips.find(z=>z.id==t.id)||t;const c=notifyWait(t2,q.n);if(c)otoast('💬 جُهّزت '+c+' رسالة لقائمة الانتظار — راجعها من أيقونة 💬');logA('حذف عميل من الكشف',q.name+' — '+t.from+'←'+t.to);ogo()})}
 async function doMove(){if(!can('pax_move'))return otoast('ليس لديك صلاحية');const t=T(),to=D.trips.find(z=>z.id==$('mvt')),x=t.p.find(p=>p.id==OS.mv.pid),rs=$('mvr').trim();if(!to||!x)return otoast('اختر الرحلة الجديدة');if(!rs)return otoast('اكتب سبب النقل');
  const r=await rpc('mb_move',{p_id:x.id,p_to:to.id,p_reason:rs});if(!r.ok||!r.data||!r.data.ok){otoast(r.data&&r.data.error=='full'?'الرحلة الجديدة لا تتسع: المتاح '+(r.data.left??0):errMsg(r));return pullAll(true)}
  OS.mv=null;await pullAll(true);const to2=D.trips.find(z=>z.id==to.id),x2=to2&&to2.p.find(p=>p.id==x.id),t2=D.trips.find(z=>z.id==t.id);if(t2)notifyWait(t2,x.n);if(to2&&cnt(to2)>=capOf(to2)&&to2.cf!==false)queueDM(to2,'full');logA('نقل راكب',x.name+' إلى '+to.plate);if(x2)askCust(to2,x2,'move');save();ogo();otoast('تم نقل '+x.name+' ✔')}
@@ -4597,7 +4598,7 @@ setInterval(()=>{if(document.hidden)return;
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-const BUILD='2026-12-24-1430';/*BUILD:2026-12-24-1430*/
+const BUILD='2026-12-24-1505';/*BUILD:2026-12-24-1505*/
 if('serviceWorker' in navigator){addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
@@ -5095,16 +5096,46 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')cuMenu(0)});
       else{new Notification(title,opts)}
     }catch(e){}
   };
+  var VAPID_PUB='BD5KxibYgQyf8oETQkQjSTNMcjLY3bK4nkV1KPnkDHEQZtpqmubsYS-ch2LeU_Y8KPTaFYLsKMTquL4E-BJ3Qs8';
+  function b64ToU8(b64){
+    var pad='='.repeat((4-b64.length%4)%4), s=(b64+pad).replace(/-/g,'+').replace(/_/g,'/');
+    var raw=atob(s), out=new Uint8Array(raw.length);
+    for(var i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+    return out;
+  }
+  window.drvPushOn=function(){try{return localStorage.getItem('mbPushOn')==='1'}catch(e){return false}};
+  window.drvPushOff=function(){try{localStorage.removeItem('mbPushOn')}catch(e){}drGo()};
   window.drvAskPerm=async function(){
     try{
-      if(!('Notification' in window))return drToast('الجهاز ده مش بيدعم الإشعارات');
+      if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))return drToast('الجهاز ده مش بيدعم الإشعارات');
       var p=await Notification.requestPermission();
-      if(p==='granted'){
-        try{if(navigator.serviceWorker&&!navigator.serviceWorker.controller){await navigator.serviceWorker.register('./sw.js')}}catch(e){}
-        drToast('تم تفعيل الإشعارات ✔');drvSysNotify('المباشر تراڤيل','الإشعارات شغالة — هتوصلك تنبيهات الحجز الجديد والإلغاء');
-      } else {drToast('الإشعارات مرفوضة — فعّلها من إعدادات المتصفح')}
-    }catch(e){drToast('تعذر تفعيل الإشعارات')}
+      if(p!=='granted')return drToast('الإشعارات مرفوضة — فعّلها من إعدادات المتصفح');
+      var reg=await navigator.serviceWorker.register('./sw-push.js',{scope:'./push/'});
+      await navigator.serviceWorker.ready;
+      var sub=await reg.pushManager.getSubscription();
+      if(!sub){
+        sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(VAPID_PUB)});
+      }
+      var j=sub.toJSON(),uid=DR.user&&(DR.user.uid||DR.user.id);
+      var r=await sb('/rest/v1/mb_push_subs?on_conflict=user_id,endpoint',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:uid,role:'driver',endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,ua:String(navigator.userAgent||'').slice(0,140),updated_at:new Date().toISOString()}});
+      if(!r.ok){drToast('تعذر حفظ الاشتراك — جرّب تاني');return drGo()}
+      try{localStorage.setItem('mbPushOn','1')}catch(e){}
+      drToast('تم تفعيل الإشعارات ✔ هتوصلك حتى والتطبيق مقفول');
+      drvSysNotify('المباشر تراڤيل','الإشعارات شغالة — هتوصلك تنبيهات الحجز الجديد والإلغاء');
+    }catch(e){drToast('تعذر تفعيل الإشعارات: '+(e&&e.message?e.message:e))}
     drGo();
+  };
+  window.drvPushTest=async function(){
+    var t=drT();if(!t)return drToast('افتح رحلة الأول');
+    drToast('بنبعت إشعار تجريبي…');
+    await notifyCaptain(t.id,'add','إشعار تجريبي من التطبيق — '+t.from+' ← '+t.to);
+  };
+  window.notifyCaptain=async function(tripId,kind,text){
+    try{
+      var tok=await sbToken();
+      var r=await fetch(SB_URL+'/functions/v1/push-send',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({trip_id:tripId,kind:kind,text:text})});
+      return r.ok;
+    }catch(e){return false}
   };
   window.drvPush=function(kind,text,tripId,title){
     var L=drvNotifs();
@@ -5319,8 +5350,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')cuMenu(0)});
       var perm=(('Notification' in window)?Notification.permission:'unsupported');
       var top='<div class="card" style="border:2px solid '+(un?'#dc2626':'#93c5fd')+';background:'+(un?'#fef2f2':'#eff6ff')+'">'+
         '<div class="li" style="border:0;padding:0"><div><b>'+(un?'🔔 عندك '+un+' إشعار جديد':'🔔 الإشعارات')+'</b>'+
-        '<small>'+(perm==='granted'?'الإشعارات مفعّلة على الجهاز':'فعّل الإشعارات عشان يوصلك تنبيه الحجز الجديد أو الإلغاء')+'</small></div>'+
-        '<div style="text-align:end">'+(perm==='granted'?'<button class="ib" onclick="DR.m={notif:1};drGo()">📥</button>':'<button class="btn s" onclick="drvAskPerm()">تفعيل</button>')+'</div></div></div>';
+        '<small>'+(drvPushOn()?'الإشعارات مفعّلة — بتوصلك حتى والتطبيق مقفول':(perm==='granted'?'اضغط تفعيل عشان يوصلك تنبيه الحجز الجديد أو الإلغاء':'فعّل الإشعارات عشان يوصلك تنبيه الحجز الجديد أو الإلغاء'))+'</small></div>'+
+        '<div style="text-align:end">'+(drvPushOn()?'<button class="ib" onclick="DR.m={notif:1};drGo()">📥</button>':'<button class="btn s" onclick="drvAskPerm()">تفعيل</button>')+'</div></div></div>';
       return top+s;
     };
   })();
