@@ -3134,9 +3134,10 @@ function subWait(){const t=S.wt,n=$('wn').trim(),p=$('wp');if(n.length<2)return 
 function cancelB(ref){if(!confirm('إلغاء الحجز؟'))return;const b=A.bookings.find(x=>x.ref==ref);if(!b)return;A.bookings=A.bookings.filter(x=>x.ref!=ref);D.trips.forEach(t=>{const q=t.p.find(p=>(p.note||'').includes(ref));if(q){t.p=t.p.filter(p=>p!==q);notifyWait(t,q.n)}});save();toast('تم إلغاء الحجز');S.hist=[];S.v='home';render()}
 function mode(k){const e=i=>document.getElementById(i);['cuw','opw','drw'].forEach(i=>e(i).style.display='none');e({cu:'cuw',op:'opw',dr:'drw'}[k]).style.display='';['app','nav','oapp','onav','dapp'].forEach(i=>e(i).innerHTML='');if(k=='cu')render();else if(k=='op'){OS.tab='trips';OS.tid=null;ogo()}else drGo();scrollTo(0,0);try{routeSave()}catch(e){}}
 /* ===== auth / permissions / photos / trip control ===== */
-const PERMS=[['pax_add','إضافة عميل للكشف',1],['pax_fare','تحديد أجرة العميل عند الحجز',1],['pax_pay','تسجيل دفع العميل',1],['pax_edit','تمييز العميل والملاحظات',1],['pax_del','حذف عميل من الكشف',0],['pax_move','نقل راكب بين السيارات',0],['sb_promote','ترقية قائمة الاحتياطي',1],['cust_find','بحث عن عميل بالموبايل',1],['pkg','تسجيل الطرود',1],['cust_msg','رسالة واتساب للعميل',1],['drv_msg','تجهيز رسالة للكابتن',0],['trip_add','إضافة رحلة',0],['trip_edit','تعديل الرحلة وأوقاتها',0],['trip_del','حذف الرحلة',0],['tab_staff','الموظفون والمرتبات',0],['tab_acct','الحسابات',0],['tab_gps','متابعة GPS',1],['cities','المدن والمحطات',0],['fares','الأجرة',0],['msgs','مركز رسائل واتساب',1],['black','حذف من القائمة السوداء',0],['black_add','إضافة عميل للقائمة السوداء',1]];
+const PERMS=[['pax_add','إضافة عميل للكشف',1],['pax_fare','تحديد أجرة العميل عند الحجز',1],['pax_pay','تسجيل دفع العميل',1],['pax_edit','تمييز العميل والملاحظات',1],['pax_del','حذف عميل من الكشف',0],['pax_move','نقل راكب بين السيارات',0],['sb_promote','ترقية قائمة الاحتياطي',1],['cust_find','بحث عن عميل بالموبايل',1],['pkg','تسجيل الطرود',1],['cust_msg','رسالة واتساب للعميل',1],['drv_msg','تجهيز رسالة للكابتن',0],['trip_edit','تعديل الرحلة وأوقاتها',0],['trip_del','حذف الرحلة',0],['tab_staff','الموظفون والمرتبات',0],['tab_acct','الحسابات',0],['tab_gps','متابعة GPS',1],['cities','المدن والمحطات',0],['fares','الأجرة',0],['msgs','مركز رسائل واتساب',1],['black','حذف من القائمة السوداء',0],['black_add','إضافة عميل للقائمة السوداء',1]];
 D.perms={...Object.fromEntries(PERMS.map(p=>[p[0],!!p[2]])),...(D.perms||{})};D.auth=undefined;/* pins: see v8 */;
-const can=k=>!!OS.user&&(k=='__any'||OS.user.role=='owner'||(k!='__owner'&&!!D.perms[k]));
+/* v24: إضافة الرحلات للمالك فقط — مش بتتفتح بصلاحية، ومش بتتأثر بالكونفيج المخزّن على الموبايل */
+const can=k=>!!OS.user&&(k=='__any'||OS.user.role=='owner'||(k!='__owner'&&k!='trip_add'&&!!D.perms[k]));
 const tabOk=()=>{const t=OS.tab;if(t=='trips')return 1;if(t=='payrev')return can('pax_pay')||OS.user.role=='owner';if(t=='more'||t=='sheet')return 1;if(t=='find')return can('cust_find');
  if(['perms','contacts','log','org','order','cust'].includes(t))return OS.user.role=='owner';if(t=='black')return 1;if(['cities','fares','msgs'].includes(t))return can(t);return can('tab_'+t)};
 function applyPerms(){document.querySelectorAll('[data-p]').forEach(e=>{e.style.display=can(e.dataset.p)?'':'none'});const w=document.getElementById('who');if(w)w.textContent=OS.user?(OS.user.role=='owner'?'👑 ':'👤 ')+(OS.user.name||'—'):'غير مسجّل'}
@@ -3167,7 +3168,7 @@ function trips(){if(OS.tid)return manifest();
  const bk=(+(((D.org||{}).bookDays)||0));
 return`${dl()}${ownDash(TD)}${pendN?`<div class="card" style="border:2px solid #f59e0b;background:#fffbeb;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer" onclick="OS.tab='payrev';OS.tid=null;ogo()"><b>💳 ${ar(pendN)} دفعة بانتطار المراجعة</b><span class="badge g">راجع ›</span></div>`:''}
 <h2>🚐 كشوف الرحلات</h2><div class="g2" style="margin-bottom:10px"><button class="btn s o" style="margin:0" data-p="cust_find" onclick="OS.tab='find';ogo()">🔎 بحث عميل</button><button class="btn s" style="margin:0" data-p="trip_add" onclick="OS.tmp.carImg='';OS.rep='one';OS.repDays=[];OS.form=OS.form===1?0:1;ogo()">＋ رحلة جديدة</button></div>
-${OS.form===1?tripForm():''}
+${(OS.form===1&&can('trip_add'))?tripForm():''}
 <div class="card"><div class="tmode"><button class="${ALL?'on':''}" onclick="OS.tmode='all';ogo()">كل الرحلات (${ar(L.length)})</button><button class="${ALL?'':'on'}" onclick="OS.tmode='day';ogo()">يوم محدد</button></div>${ALL?'':f('عرض رحلات يوم','tf','date',OS.tf,'onchange="OS.tf=this.value;ogo()"')}${dirBar}</div>
 ${tripListHtml(L,ALL,OS.dir,other,nOther)}
 <details class="card" style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">⚙️ إعدادات الحجز للعملاء <span class="mut" style="font-weight:400">— ${bk?('الحجز يفتح قبل السفر بـ '+ar(bk)+' يوم'):'مفتوح دايماً'}</span></summary><div class="mut" style="margin-top:8px">اختار قبل السفر بكام يوم يفتح الحجز للعملاء. «مفتوح دايماً» = زي دلوقتي بالظبط من غير أي قيد.</div><select onchange="D.org.bookDays=+this.value;save();otoast('اتحفظ ✔');ogo()">${[[0,'مفتوح دايماً (زي دلوقتي)'],[1,'قبل السفر بيوم'],[2,'قبل السفر بيومين'],[3,'قبل السفر بـ 3 أيام'],[5,'قبل السفر بـ 5 أيام'],[7,'قبل السفر بأسبوع'],[10,'قبل السفر بـ 10 أيام'],[14,'قبل السفر بأسبوعين'],[30,'قبل السفر بشهر']].map(o=>`<option value="${o[0]}" ${bk==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></details>`}
@@ -4603,7 +4604,7 @@ setInterval(()=>{if(document.hidden)return;
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-const BUILD='2026-12-24-1915';/*BUILD:2026-12-24-1915*/
+const BUILD='2026-12-24-2032';/*BUILD:2026-12-24-2032*/
 if('serviceWorker' in navigator){addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
