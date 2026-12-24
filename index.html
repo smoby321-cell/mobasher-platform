@@ -3940,7 +3940,7 @@ const isOnline=()=>navigator.onLine!==false;
 
 /* ---- mapping ---- */
 const mapPax=r=>({id:r.id,name:r.name,n:r.n,from:r.from_st||'',to:r.to_st||'',p1:r.p1||'',p2:r.p2||'',wa:r.wa||'1',pay:r.pay,paid:+r.paid,fare:+r.fare,vip:r.vip?1:0,note:r.note||'',st:r.st||'',ref:r.ref,seats:r.seats||[],by:r.by_name||'',ts:Date.parse(r.created_at),src:r.src,pv:r.pv||'',pref:r.pref||'',receipt:r.receipt||''});
-const mapTrip=(r,old)=>({id:r.id,own:true,type:r.trip_type||'ذهاب',date:r.trip_date,time:r.dep_time,arr:r.arr_time||'',from:r.from_city,to:r.to_city,vt:r.vt,cap:r.capacity,plate:r.plate||'',drv:r.driver_id||'',clerk:r.clerk_name||'',fs:+r.fare_single,fp:+r.fare_pair,at:r.pickup||'',pub:r.published,cf:r.close_when_full,state:r.state||undefined,img:r.img||'',stops:r.stops||[],p:(r.mb_passengers||[]).sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)).map(mapPax),pk:(Array.isArray(r.parcels)?r.parcels:((old&&old.pk)||[])),startedAt:old&&old.startedAt,endedAt:old&&old.endedAt,rcDone:old&&old.rcDone});
+const mapTrip=(r,old)=>({id:r.id,own:true,type:r.trip_type||'ذهاب',date:r.trip_date,time:r.dep_time,arr:r.arr_time||'',from:r.from_city,to:r.to_city,vt:r.vt,cap:r.capacity,plate:r.plate||'',drv:r.driver_id||'',clerk:r.clerk_name||'',fs:+r.fare_single,fp:+r.fare_pair,at:r.pickup||'',pub:r.published,cf:r.close_when_full,state:r.state||undefined,img:r.img||'',stops:r.stops||[],p:(r.mb_passengers||[]).sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)).map(mapPax),pk:(Array.isArray(r.parcels)?r.parcels:((old&&old.pk)||[])),startedAt:(r.started_at?Date.parse(r.started_at):(old&&old.startedAt)),endedAt:old&&old.endedAt,rcDone:old&&old.rcDone});
 const tripRow=v=>({trip_date:v.date,trip_type:v.type||'ذهاب',dep_time:v.time,arr_time:v.arr||null,from_city:v.from,to_city:v.to,vt:v.vt||'hiace',capacity:capOf({vt:v.vt}),plate:v.plate,driver_id:v.drv||null,clerk_name:v.clerk||null,fare_single:v.fs,fare_pair:v.fp,pickup:v.at||null,published:v.pub!==false,close_when_full:v.cf!==false,img:v.img||null,stops:(v.stops&&v.stops.length?v.stops:null)});
 
 
@@ -4597,7 +4597,7 @@ setInterval(()=>{if(document.hidden)return;
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-const BUILD='2026-12-24-1315';/*BUILD:2026-12-24-1315*/
+const BUILD='2026-12-24-1430';/*BUILD:2026-12-24-1430*/
 if('serviceWorker' in navigator){addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
@@ -5067,5 +5067,296 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')cuMenu(0)});
   window.render=function(){var x=r.apply(this,arguments);try{if(typeof avMenuClose==='function')avMenuClose();if(typeof avRender==='function')avRender();if(typeof S!=='undefined'&&S.v==='profile'&&typeof profileBoot==='function')profileBoot()}catch(e){}return x};
 })();
 </script>
+<script>/* ===== v9 — تطبيق الكابتن: إشعارات الحجز، تراجع البدء، لم يحضر، آخر ٤ أرقام، الكاش، الطرود ===== */
+(function(){
+  var LS='mbDrvNotif', SK='mbDrvSnap', OSK='mbOfficeSeen';
+  function rd(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+  function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+  window.drvNotifs=function(){return rd(LS,[])};
+  window.drvUnread=function(){return drvNotifs().filter(function(n){return !n.rd}).length};
+
+  window.drvBeep=function(){
+    try{if(navigator.vibrate)navigator.vibrate([300,120,300,120,300])}catch(e){}
+    try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var a=new A();
+      var o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);
+      o.type='sine';o.frequency.value=880;g.gain.value=.14;o.start();
+      setTimeout(function(){try{o.frequency.value=660}catch(e){}},170);
+      setTimeout(function(){try{o.stop();a.close()}catch(e){}},400);
+    }catch(e){}
+  };
+  window.drvSysNotify=async function(title,body){
+    try{
+      if(!('Notification' in window)||Notification.permission!=='granted')return;
+      var opts={body:body,tag:'mobasher-driver',renotify:true,requireInteraction:true,vibrate:[300,120,300,120,300],icon:'./icons/icon-192.png',badge:'./icons/icon-192.png',data:{url:location.href}};
+      var reg=null;
+      try{if(navigator.serviceWorker)reg=await navigator.serviceWorker.getRegistration()}catch(e){}
+      if(reg&&reg.showNotification){await reg.showNotification(title,opts)}
+      else{new Notification(title,opts)}
+    }catch(e){}
+  };
+  window.drvAskPerm=async function(){
+    try{
+      if(!('Notification' in window))return drToast('الجهاز ده مش بيدعم الإشعارات');
+      var p=await Notification.requestPermission();
+      if(p==='granted'){
+        try{if(navigator.serviceWorker&&!navigator.serviceWorker.controller){await navigator.serviceWorker.register('./sw.js')}}catch(e){}
+        drToast('تم تفعيل الإشعارات ✔');drvSysNotify('المباشر تراڤيل','الإشعارات شغالة — هتوصلك تنبيهات الحجز الجديد والإلغاء');
+      } else {drToast('الإشعارات مرفوضة — فعّلها من إعدادات المتصفح')}
+    }catch(e){drToast('تعذر تفعيل الإشعارات')}
+    drGo();
+  };
+  window.drvPush=function(kind,text,tripId,title){
+    var L=drvNotifs();
+    L.unshift({id:'n'+Date.now()+Math.random().toString(36).slice(2,6),ts:Date.now(),kind:kind,text:text,trip:tripId||'',rd:0});
+    if(L.length>60)L=L.slice(0,60);
+    wr(LS,L);drvBeep();drvSysNotify(title||'🔔 إشعار جديد',text);
+    try{if(typeof drGo==='function')drGo()}catch(e){}
+  };
+  window.drvMarkRead=function(){wr(LS,drvNotifs().map(function(n){n.rd=1;return n}));if(typeof drGo==='function')drGo()};
+  window.drvClearNotifs=function(){wr(LS,[]);if(typeof drGo==='function')drGo()};
+  window.drvLog=function(action,detail){
+    try{
+      if(typeof sb!=='function'||typeof newId!=='function')return;
+      sb('/rest/v1/mb_log?on_conflict=client_id',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:{client_id:newId(),who:(window.SBS&&SBS.uid)||null,who_name:(DR.user&&DR.user.n)||'كابتن',action:action,detail:detail||''}});
+    }catch(e){}
+  };
+  function tripLabel(id){var t=(D.trips||[]).filter(function(x){return x.id==id})[0];return t?(t.from+' ← '+t.to+' · '+tm(t.time)):''}
+  function snap(){
+    var o={};
+    (D.trips||[]).forEach(function(t){
+      if(!DR.user||t.drv!=DR.user.id)return;
+      o[t.id]={ids:(t.p||[]).map(function(x){return x.id}),names:{}};
+      (t.p||[]).forEach(function(x){o[t.id].names[x.id]=x.name});
+    });
+    return o;
+  }
+  window.drvScan=function(){
+    if(typeof DR==='undefined'||!DR.user)return;
+    var prev=rd(SK,null),now=snap();
+    if(prev){
+      for(var id in now){
+        var a=prev[id],b=now[id];if(!a)continue;
+        var add=b.ids.filter(function(x){return a.ids.indexOf(x)<0});
+        var rem=a.ids.filter(function(x){return b.ids.indexOf(x)<0});
+        if(add.length)drvPush('add','حجز جديد: '+add.map(function(x){return b.names[x]||'راكب'}).join('، ')+' — '+tripLabel(id),id,'🔔 حجز جديد على الرحلة');
+        if(rem.length)drvPush('cancel','حجز ملغي: '+rem.map(function(x){return a.names[x]||'راكب'}).join('، ')+' — '+tripLabel(id),id,'❌ حجز اتلغى');
+      }
+    }
+    wr(SK,now);
+  };
+  setInterval(function(){try{drvScan()}catch(e){}},6000);
+
+  /* --- ركاب: آخر ٤ أرقام + مين دفع كاش وكام --- */
+  window.drPax=function(x,i,st){
+    var fare=+x.fare||0,paid=+x.paid||0,rem=fare-paid,ph=(x.wa=='2'?x.p2:x.p1);
+    var p4=String(x.p1||'').replace(/[^0-9]/g,'').slice(-4);
+    var pays=x.pays||[],cash=0,tr=0;
+    pays.forEach(function(q){if(q.m=='نقدي')cash+=+q.a||0;else tr+=+q.a||0});
+    if(!pays.length&&paid>0){if(x.pay=='نقدي')cash=paid;else tr=paid}
+    var pay='';
+    if(cash>0)pay+='<span class="badge t">💵 كاش '+m(cash)+'</span> ';
+    if(tr>0)pay+='<span class="badge t">🏦 تحويل '+m(tr)+'</span> ';
+    if(!cash&&!tr)pay='<span class="badge r">لم يدفع · '+m(fare)+'</span>';
+    else if(rem>0)pay+='<span class="badge r">متبقي '+m(rem)+'</span>';
+    return '<div class="card '+(x.vip?'vip':'')+'"><div class="li" style="border:0;padding:0"><div><b>'+(x.vip?'⭐ ':'')+(i+1)+'. '+nxEsc(x.name)+'</b> <span class="badge">'+x.n+' راكب</span>'+
+      (p4?' <span class="badge" dir="ltr" title="آخر ٤ أرقام من تليفون العميل">📞 ···'+p4+'</span>':'')+
+      '<small>📍 '+nxEsc(x.from)+' ← '+nxEsc(x.to)+'</small>'+
+      (x.note?'<small>📝 '+nxEsc(x.note)+'</small>':'')+
+      (x.st=='no'?'<small style="color:#b91c1c">🚫 مسجل «لم يحضر»</small>':'')+
+      '</div><div style="text-align:end">'+pay+'</div></div>'+
+      '<div class="acts" style="margin-top:10px;padding:0">'+
+      '<button style="'+(x.st=='in'?'background:var(--teal);color:#fff':'')+'" onclick="drSt(\''+x.id+'\',\'in\')"><b>✅</b>صعد</button>'+
+      '<button style="'+(x.st=='no'?'background:var(--bad);color:#fff':'')+'" onclick="drSt(\''+x.id+'\',\'no\')"><b>❌</b>لم يحضر</button>'+
+      '<button onclick="DR.m={pid:\''+x.id+'\'};drGo()"><b>💰</b>تحصيل</button>'+
+      '<button onclick="location.href=\'tel:'+x.p1+'\'"><b>📞</b>اتصال</button>'+
+      '<button onclick="window.open(\'https://wa.me/'+wnum(ph)+'\',\'_blank\',\'noopener\')"><b>🟢</b>واتساب</button></div></div>';
+  };
+
+  /* --- لم يحضر: تأكيد + إشعار المكتب + تسجيل في قاعدة البيانات --- */
+  window.drSt=async function(id,s){
+    var t=drT();if(!t)return;
+    var x=(t.p||[]).filter(function(p){return p.id==id})[0];if(!x)return;
+    var nv=(x.st==s?'':s);
+    if(s=='no'&&nv=='no'){DR.m={no:{pid:id}};return drGo()}
+    if(await srv('mb_pax_patch',{p_id:id,p_patch:{st:nv}})){await pullAll(true);drGo()}
+  };
+  window.drNoConfirm=async function(id){
+    DR.m=null;drGo();
+    var r=await rpc('mb_pax_noshow',{p_id:id});
+    if(!r.ok||!r.data||!r.data.ok){drToast('تعذر تسجيل «لم يحضر»');await pullAll(true);return drGo()}
+    drvPush('noshow','العميل '+(r.data.name||'')+' لم يحضر — '+(r.data.route||''),r.data.trip||'','🚫 عميل لم يحضر');
+    await pullAll(true);drGo();drToast('اتسجل «لم يحضر» واتبعت للمكتب ✔');
+  };
+
+  /* --- تراجع عن بدء الرحلة بالغلط --- */
+  window.drvUndoOpen=function(t){
+    if(!t||t.state!='run')return false;
+    if(!t.startedAt)return true;
+    return (Date.now()-t.startedAt)<=15*60*1000;
+  };
+  window.drUndoAsk=function(){DR.m={undo:1};drGo()};
+  window.drUndo=async function(){
+    var t=drT();if(!t)return;DR.m=null;
+    var r=await rpc('mb_trip_undo',{p_trip:t.id});
+    var e=(r&&r.data&&r.data.error)||'';
+    if(!r.ok||!r.data||!r.data.ok){
+      drToast(e=='too_late'?'التراجع متاح أول ١٥ دقيقة بس بعد بدء الرحلة':(e=='not_running'?'الرحلة مش جارية':'تعذر التراجع'));
+      await pullAll(true);return drGo();
+    }
+    drStop();await pullAll(true);drGo();drToast('رجعت الرحلة «لم تبدأ» ✔');
+  };
+
+  /* --- طرد جديد يستلمه الكابتن على الطريق --- */
+  window.drPkSave=async function(){
+    var t=drT();if(!t)return;
+    var g=function(id){var e=document.getElementById(id);return e?e.value:''};
+    var what=g('dk_w').trim(),r=g('dk_r').trim(),ph=g('dk_p').trim(),fee=+g('dk_f')||0;
+    var pdEl=document.getElementById('dk_pd'),paid=!!(pdEl&&pdEl.checked);
+    if(!what)return drToast('اكتب محتوى الطرد');
+    if(!r)return drToast('اكتب اسم المستلم');
+    var k={id:(typeof uid==='function'?uid():('k'+Date.now())),s:'استلمها الكابتن على الطريق',sp:'',sp2:'',r:r,ph:ph,ph2:'',what:what,fee:fee,paid:paid,dl:false,by:(DR.user&&DR.user.n)||'',at:Date.now()};
+    t.pk=t.pk||[];t.pk.push(k);
+    var ok=false;try{var rr=await rpc('mb_parcel_add',{p_trip:t.id,p_parcel:k});ok=!!(rr&&rr.ok&&rr.data&&rr.data.ok)}catch(e){ok=false}
+    DR.m=null;try{save()}catch(e){}drGo();
+    drvLog('طرد جديد من الكابتن',what+' → '+r+(fee?' — '+fee+' ج.م':''));
+    drToast(ok?'تمت إضافة الطرد ✔':'📴 اتحفظ على الموبايل — هيتزامن لما النت يرجع');
+  };
+
+  window.drPk=async function(id){
+    var t=drT();if(!t)return;
+    var k=(t.pk||[]).filter(function(z){return z.id==id})[0];if(!k)return;
+    var nv=!k.dl,r=null;
+    try{r=await rpc('mb_parcel_dl',{p_trip:t.id,p_id:String(id),p_dl:nv})}catch(e){r=null}
+    if(r&&r.ok&&r.data&&r.data.ok){k.dl=nv;await pullAll(true);drGo();return}
+    k.dl=nv;try{save()}catch(e){}drGo();drToast('اتحفظ على الموبايل — هيتزامن لما النت يرجع');
+  };
+
+  /* --- شاشة الرحلة: بانر الإشعارات + الطرود + زر التراجع --- */
+  window.drTrip=function(){
+    var t=drT();if(!t)return '';
+    var c=cnt(t),inn=(t.p||[]).filter(function(x){return x.st=='in'}).reduce(function(s,x){return s+(+x.n||0)},0),st=t.state;
+    var un=drvUnread(),L=drvNotifs();
+    var ban=un?('<div class="card" style="border:2px solid #dc2626;background:#fef2f2" onclick="DR.m={notif:1};drGo()"><div class="li" style="border:0;padding:0"><div><b style="color:#b91c1c">🔔 عندك '+un+' إشعار جديد</b><small>'+nxEsc((L[0]||{}).text||'')+'</small></div><div style="text-align:end"><span class="badge r">اضغط للتفاصيل</span></div></div></div>'):'';
+    var ctl='';
+    if(st!='done'){
+      if(st=='run'){
+        ctl='<button class="btn gold" style="font-size:18px;padding:16px" onclick="DR.m={end:1};drGo()">⏹ إنهاء الرحلة</button>';
+        if(drvUndoOpen(t)){
+          var left=Math.max(0,15-Math.floor((Date.now()-(t.startedAt||Date.now()))/60000));
+          ctl+='<button class="btn o" style="margin-top:8px" onclick="drUndoAsk()">↩️ بدأت الرحلة بالغلط — تراجع (فاضل '+left+' دقيقة)</button>';
+        }
+      } else {
+        ctl='<button class="btn gold" style="font-size:18px;padding:16px" onclick="drStart()">▶ بدء الرحلة</button>';
+      }
+    }
+    var pk=(t.pk||[]),pkTot=pk.reduce(function(s,k){return s+(+k.fee||0)},0),pkPaid=pk.filter(function(k){return k.paid}).reduce(function(s,k){return s+(+k.fee||0)},0);
+    var pkH='<h2>📦 الطرود ('+pk.length+')</h2>'+
+      (pk.length?('<div class="card"><div class="mut" style="margin-bottom:6px">إجمالي أجرة الطرود '+m(pkTot)+' · محصّل '+m(pkPaid)+' · الباقي '+m(pkTot-pkPaid)+'</div>'+
+        pk.map(function(k){
+          return '<div class="li" style="border-top:1px solid #e5e7eb;padding:8px 0"><div><b>'+nxEsc(k.what)+'</b>'+
+            '<small>إلى '+nxEsc(k.r||'')+' · <span dir="ltr">'+nxEsc(k.ph||'')+'</span></small>'+
+            (k.by?'<small class="mut">استلمها: '+nxEsc(k.by)+'</small>':'')+
+            '</div><div style="text-align:end"><b>'+m(k.fee||0)+'</b><br><span class="badge '+(k.paid?'t':'r')+'">'+(k.paid?'مدفوع':'يُحصَّل')+'</span>'+
+            '<div class="acts" style="margin-top:6px;padding:0"><button style="'+(k.dl?'background:var(--teal);color:#fff':'')+'" onclick="drPk(\''+k.id+'\')"><b>📦</b>'+(k.dl?'تم التسليم':'تسليم')+'</button>'+
+            (k.ph?'<button onclick="location.href=\'tel:'+k.ph+'\'"><b>📞</b></button>':'')+'</div></div></div>';
+        }).join('')+'</div>')
+       :'<div class="card mut" style="text-align:center">مفيش طرود على الرحلة</div>')+
+      '<button class="btn o" style="margin-top:8px" onclick="DR.m={pk:1};drGo()">➕ إضافة طرد استلمته على الطريق</button>';
+    return '<h2><button class="ib" onclick="drBack()">› رحلاتي</button><span class="badge '+(st=='run'?'t':st=='done'?'':'g')+'">'+(st=='run'?'🟢 جارية':st=='done'?'✔ منتهية':'⏳ لم تبدأ')+'</span></h2>'+
+      ban+
+      '<div class="card"><b style="font-size:18px">'+t.from+' ← '+t.to+'</b><div class="mut" style="margin-top:6px;line-height:1.9">📅 '+fdw(t.date)+'<br>🕒 تحرك '+tm(t.time)+(t.arr?' · وصول '+tm(t.arr):'')+'<br>'+(t.at?'📍 '+t.at+'<br>':'')+'🚐 '+t.plate+'</div>'+
+      '<div class="bar" style="margin-top:10px"><i style="width:'+(c?Math.round(inn/c*100):0)+'%"></i></div><div class="mut" style="margin-top:4px">صعد '+inn+' من '+c+' راكب</div>'+
+      (DR.scan?'':'<button class="btn o" style="font-size:17px;padding:14px;margin-bottom:8px" onclick="drScanOpen()">📷 مسح QR للصعود</button><div id="dscanq" class="mut" style="margin-top:4px;font-size:13px"></div><div id="dob" class="mut" style="display:none;font-size:13px;margin-top:4px;color:#b45309"></div>')+
+      ctl+
+      (st=='run'?'<div class="mut" id="d_gps" style="margin-top:8px">'+drGpsTxt()+'</div><button class="btn s o" style="margin-top:8px" onclick="drSim()">🧪 محاكاة موقع (للتجربة)</button>':'')+'</div>'+
+      '<div class="kpi"><div><small>المطلوب</small><b>'+m(due(t))+'</b></div><div><small>المحصّل</small><b>'+m(coll(t))+'</b></div><div><small>نقدي معك</small><b>'+m(cashIn(t))+'</b></div></div>'+
+      '<h2>👥 الركاب ('+c+')</h2>'+(paxSorted(t).map(function(x,i){return drPax(x,i,st)}).join('')||'<div class="card mut" style="text-align:center">لا يوجد ركاب</div>')+
+      pkH;
+  };
+
+  /* --- النوافذ: الإشعارات / تأكيد لم يحضر / تراجع / طرد جديد / التحصيل / الإنهاء --- */
+  window.drModal=function(){
+    var q=DR.m,t=drT();
+    if(!q)return '';
+    var ov=function(b){return '<div style="position:fixed;inset:0;background:#000a;z-index:30;display:grid;place-items:center;padding:14px"><div class="card" style="max-width:440px;width:100%;margin:0;max-height:88vh;overflow:auto">'+b+'</div></div>'};
+    if(q.notif){
+      var L=drvNotifs();
+      return ov('<b>🔔 الإشعارات</b>'+(L.length?L.map(function(n){
+        var ic=n.kind=='add'?'🔔':n.kind=='cancel'?'❌':n.kind=='noshow'?'🚫':'•';
+        return '<div class="li" style="border-top:1px solid #e5e7eb;padding:8px 0"><div><b>'+ic+' '+nxEsc(n.text)+'</b><small class="mut">'+new Date(n.ts).toLocaleString('ar-EG-u-nu-latn')+'</small></div></div>';
+      }).join(''):'<div class="mut" style="margin:10px 0">مفيش إشعارات</div>')+
+        '<div class="g2" style="margin-top:10px"><button class="btn" onclick="drvMarkRead();DR.m=null;drGo()">تم</button><button class="btn o" onclick="drvClearNotifs();DR.m=null;drGo()">مسح الكل</button></div>');
+    }
+    if(q.no){
+      var x0=(t&&t.p||[]).filter(function(p){return p.id==q.no.pid})[0]||{};
+      return ov('<b>🚫 تأكيد «لم يحضر»</b><div style="margin:8px 0">العميل <b>'+nxEsc(x0.name||'')+'</b> هياخد علامة «لم يحضر»، وهيتبعت إشعار لموظف الحجز ويتسجل في قاعدة البيانات للحسابات.</div><div class="g2"><button class="btn" style="background:var(--bad)" onclick="drNoConfirm(\''+q.no.pid+'\')">تأكيد</button><button class="btn o" onclick="DR.m=null;drGo()">رجوع</button></div>');
+    }
+    if(q.undo){
+      return ov('<b>↩️ تراجع عن بدء الرحلة</b><div style="margin:8px 0">لو ضغطت «بدء الرحلة» بالغلط، التراجع بيرجّعها «لم تبدأ» ويوقف إرسال الموقع. التراجع متاح أول ١٥ دقيقة بس من وقت البدء.</div><div class="g2"><button class="btn" onclick="drUndo()">رجّعها لم تبدأ</button><button class="btn o" onclick="DR.m=null;drGo()">إلغاء</button></div>');
+    }
+    if(q.pk){
+      return ov('<b>📦 طرد استلمته على الطريق</b><div class="mut" style="margin-bottom:8px">هيتسجل على الرحلة، والمكتب هيشوفه فورًا.</div>'+
+        f('محتوى الطرد','dk_w','text','')+f('اسم المستلم','dk_r','text','')+f('تليفون المستلم','dk_p','tel','')+f('أجرة الشحن','dk_f','number','0')+
+        '<label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="dk_pd" style="width:auto"> الأجرة اتدفعت كاش</label>'+
+        '<div class="g2" style="margin-top:10px"><button class="btn" onclick="drPkSave()">حفظ الطرد</button><button class="btn o" onclick="DR.m=null;drGo()">إلغاء</button></div>');
+    }
+    if(!t)return '';
+    if(q.end){
+      var ca=cashIn(t);
+      return ov('<b>⏹ إنهاء الرحلة؟</b><div class="kpi" style="margin-top:10px"><div><small>نقدي تسلّمه</small><b>'+m(ca)+'</b></div><div><small>غير مدفوع</small><b style="color:var(--bad)">'+m(due(t)-coll(t))+'</b></div><div><small>لم يحضر</small><b>'+((t.p||[]).filter(function(x){return x.st=='no'}).length)+'</b></div></div><div class="mut">سيُسجَّل النقدي كإذن قبض للمحاسب.</div><div class="g2"><button class="btn" onclick="drEnd()">تأكيد الإنهاء</button><button class="btn o" onclick="DR.m=null;drGo()">رجوع</button></div>');
+    }
+    var x=(t.p||[]).filter(function(z){return z.id==q.pid})[0];if(!x)return '';
+    return ov('<b>💰 تحصيل من '+nxEsc(x.name)+'</b><div class="mut">المتبقي '+m((+x.fare||0)-(+x.paid||0))+'</div>'+f('المبلغ المستلم','d_a','number',Math.max(0,(+x.fare||0)-(+x.paid||0)))+'<label>الطريقة</label>'+sel('d_m',['نقدي','كاش (تحويل)'])+'<div class="g2"><button class="btn" onclick="drPay()">تأكيد</button><button class="btn o" onclick="DR.m=null;drGo()">إلغاء</button></div>');
+  };
+
+  /* --- الرئيسية: زر تفعيل الإشعارات + عداد --- */
+  (function(){
+    var h=window.drHome;
+    if(typeof h!=='function')return;
+    window.drHome=function(){
+      var s=h.apply(this,arguments),un=drvUnread();
+      var perm=(('Notification' in window)?Notification.permission:'unsupported');
+      var top='<div class="card" style="border:2px solid '+(un?'#dc2626':'#93c5fd')+';background:'+(un?'#fef2f2':'#eff6ff')+'">'+
+        '<div class="li" style="border:0;padding:0"><div><b>'+(un?'🔔 عندك '+un+' إشعار جديد':'🔔 الإشعارات')+'</b>'+
+        '<small>'+(perm==='granted'?'الإشعارات مفعّلة على الجهاز':'فعّل الإشعارات عشان يوصلك تنبيه الحجز الجديد أو الإلغاء')+'</small></div>'+
+        '<div style="text-align:end">'+(perm==='granted'?'<button class="ib" onclick="DR.m={notif:1};drGo()">📥</button>':'<button class="btn s" onclick="drvAskPerm()">تفعيل</button>')+'</div></div></div>';
+      return top+s;
+    };
+  })();
+
+  /* --- المكتب: إشعار «لم يحضر» لموظف الحجز --- */
+  window.drvOfficeAlert=function(){
+    try{
+      if(typeof OS==='undefined'||!OS.user)return;
+      if(OS.user.role!=='owner'&&OS.user.role!=='clerk')return;
+      if(OS.tab!=='trips'||OS.form)return;
+      var seen=rd(OSK,{});
+      var ev=(D.log||[]).filter(function(e){return /لم يحضر/.test(e.a||'')&&!seen[e.id||e.ts]}).slice(0,5);
+      if(!ev.length)return;
+      var w=document.getElementById('opw');if(!w||w.querySelector('[data-drvalert]'))return;
+      var d=document.createElement('div');
+      d.className='card';d.setAttribute('data-drvalert','1');
+      d.style.cssText='border:2px solid #dc2626;background:#fef2f2';
+      d.innerHTML='<b style="color:#b91c1c">🚫 إشعار من الكابتن ('+ev.length+')</b>'+
+        ev.map(function(e){return '<div class="li" style="border:0;padding:4px 0"><div><small>'+nxEsc(e.d||e.a)+'</small></div><div style="text-align:end"><small class="mut">'+new Date(e.ts).toLocaleTimeString('ar-EG-u-nu-latn')+'</small></div></div>'}).join('')+
+        '<button class="btn s o" style="margin-top:6px" onclick="drvOfficeAck()">تم الاطلاع</button>';
+      w.insertBefore(d,w.firstChild);
+    }catch(e){}
+  };
+  window.drvOfficeAck=function(){
+    var seen=rd(OSK,{});
+    (D.log||[]).forEach(function(e){if(/لم يحضر/.test(e.a||''))seen[e.id||e.ts]=1});
+    wr(OSK,seen);
+    try{if(typeof ogo==='function')ogo()}catch(e){}
+  };
+  (function(){
+    var o=window.ogo;
+    if(typeof o!=='function')return;
+    window.ogo=function(){var r=o.apply(this,arguments);try{drvOfficeAlert()}catch(e){}return r};
+  })();
+})();
+</script>
+
 </body>
 </html>
