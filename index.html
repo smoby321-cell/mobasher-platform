@@ -3423,27 +3423,27 @@ function ctDel(id){if(confirm('حذف الرقم؟')){D.contacts=D.contacts.filt
 function ctAdd(){const n=$('ctn').trim();if(!/^\+?\d{8,14}$/.test(n))return otoast('اكتب رقمًا صحيحًا');D.contacts.push({id:uid(),label:$('ctl'),num:n,wa:1});save();ogo()}
 /* driver sheet: preview / print / excel / send */
 function manSheetBody(t,o){o=o||{};const nar=!!o.narrow;const d=emp(t.drv),P=paxSorted(t);
-const th=nar?'border:1px solid #888;padding:1px 2px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;':'border:1px solid #888;padding:3px 6px;font-weight:800;';
+const th=nar?'border:1px solid #888;padding:1px 2px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;':'border:1px solid #888;padding:4px 5px;font-weight:800;white-space:normal;word-break:break-word;line-height:1.2;';
 const thW=nar?'border:1px solid #888;padding:1px 2px;font-weight:700;white-space:normal;word-break:break-word;':th;
-const thh=nar?'border:1px solid #888;padding:1px 2px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;':th;
+const thh=nar?'border:1px solid #888;padding:1px 2px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;':'border:1px solid #888;padding:4px 5px;font-weight:800;white-space:normal;font-size:14px;line-height:1.15;';
 const mn=v=>nar?Math.round(v).toLocaleString('en'):m(v);
-const phTxt=v=>`<span style="letter-spacing:1.9px;font-weight:900;font-size:18px;font-variant-numeric:tabular-nums">${v}</span>`;
+const phTxt=v=>`<span style="letter-spacing:.8px;font-weight:900;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-block">${v}</span>`;
 const ALL=[
  {h:'م',w:nar?'5%':'3.5%',lw:'40px',f:(x,i)=>i+1},
- {h:'الاسم',sh:'الاسم',w:nar?'15%':'20%',lw:'162px',f:x=>`<b>${x.vip?(nar?'':'VIP '):''}${nxEsc(x.name||'—')}</b>`},
- {h:'عدد',w:nar?'5%':'3.5%',lw:'50px',f:x=>(+x.n||1)},
- {h:'الركوب',sh:'ركوب',w:nar?'11%':'17%',lw:'109px',f:x=>nxEsc(x.from||t.from)},
- {h:'الوصول',sh:'وصول',w:nar?'11%':'12%',lw:'78px',f:x=>nxEsc(x.to||t.to)},
- {h:'التليفون',sh:'تليفون',w:nar?'17%':'15%',lw:'172px',f:x=>phTxt(nxEsc(x.p1||'—'))+((!nar&&x.wa=='1')?' <span style=\"display:inline-block;width:7px;height:7px;border-radius:50%;background:#25d366;vertical-align:middle\"></span>':'')+(x.p2?('<br>'+phTxt(x.p2)+((!nar&&x.wa=='2')?' <span style=\"display:inline-block;width:7px;height:7px;border-radius:50%;background:#25d366;vertical-align:middle\"></span>':'')):'')},
- {h:'الدفع',w:'8%',lw:'81px',f:x=>x.pay||'—',nar:0},
- {h:'الأجرة',sh:'أجرة',w:nar?'7.5%':'9%',lw:'106px',f:x=>mn(+x.fare||0)},
- {h:'المدفوع',sh:'مدفوع',w:nar?'7.5%':'9%',lw:'83px',f:x=>mn(+x.paid||0)},
- {h:'المتبقي',sh:'متبقي',w:nar?'7.5%':'10%',lw:'106px',f:x=>`<span style="font-weight:700;color:${(+x.fare||0)>(+x.paid||0)?'#c00':'#080'}">${mn((+x.fare||0)-(+x.paid||0))}</span>`},
- {h:'ملاحظات',sh:'ملاحظات',w:nar?'13.5%':'11%',lw:'92px',f:x=>nar?`<div style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:100%;word-break:break-word;white-space:normal">${nxEsc(x.note||'')}</div>`:nxEsc(x.note||'')}
+ {h:'الاسم',sh:'الاسم',w:nar?'15%':'21%',lw:'196px',f:x=>`<b style="display:block;white-space:normal;word-break:break-word;line-height:1.2">${x.vip?(nar?'':'VIP '):''}${nxEsc(x.name||'—')}</b>`},
+ {h:'عدد',w:nar?'5%':'4.5%',lw:'50px',f:x=>(+x.n||1)},
+ {h:'الركوب',sh:'ركوب',w:nar?'11%':'10%',lw:'109px',f:x=>nxEsc(x.from||t.from)},
+ {h:'الوصول',sh:'وصول',w:nar?'11%':'9.5%',lw:'78px',f:x=>nxEsc(x.to||t.to)},
+ {h:'التليفون',sh:'تليفون',w:nar?'17%':'16%',lw:'158px',f:x=>phTxt(nxEsc(x.p1||'—'))+((!nar&&x.wa=='1')?' <span style=\"display:inline-block;width:7px;height:7px;border-radius:50%;background:#25d366;vertical-align:middle\"></span>':'')+(x.p2?('<br>'+phTxt(x.p2)+((!nar&&x.wa=='2')?' <span style=\"display:inline-block;width:7px;height:7px;border-radius:50%;background:#25d366;vertical-align:middle\"></span>':'')):'')},
+ {h:'الدفع',w:'7.5%',lw:'81px',f:x=>x.pay||'—',nar:0},
+ {h:'الأجرة',sh:'أجرة',w:nar?'7.5%':'7.5%',lw:'106px',f:x=>mn(+x.fare||0)},
+ {h:'المدفوع',sh:'مدفوع',w:nar?'7.5%':'7.5%',lw:'83px',f:x=>mn(+x.paid||0)},
+ {h:'المتبقي',sh:'متبقي',w:nar?'7.5%':'7.5%',lw:'106px',f:x=>`<span style="font-weight:700;color:${(+x.fare||0)>(+x.paid||0)?'#c00':'#080'}">${mn((+x.fare||0)-(+x.paid||0))}</span>`},
+ {h:'ملاحظات',sh:'ملاحظات',w:nar?'13.5%':'5.5%',lw:'86px',f:x=>nar?`<div style="display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:100%;word-break:break-word;white-space:normal">${nxEsc(x.note||'')}</div>`:nxEsc(x.note||'')}
 ];
 const C=nar?ALL.filter(c=>c.nar!==0):ALL;
-const colg=nar?('<colgroup>'+C.map(c=>`<col style="width:${c.w}">`).join('')+'</colgroup>'):('<colgroup>'+C.map(c=>`<col style="width:${c.lw||'auto'}">`).join('')+'</colgroup>');
-const tbl=nar?'border-collapse:collapse;width:100%;font-size:13px;font-weight:700;table-layout:fixed':'border-collapse:collapse;width:100%;min-width:680px;font-size:16px;font-weight:800;line-height:1.2;table-layout:fixed';
+const colg='<colgroup>'+C.map(c=>`<col style="width:${c.w||c.lw||'auto'}">`).join('')+'</colgroup>';
+const tbl=nar?'border-collapse:collapse;width:100%;font-size:13px;font-weight:700;table-layout:fixed':'border-collapse:collapse;width:100%;font-size:15px;font-weight:800;line-height:1.2;table-layout:fixed';
 const rh=nar?'height:15px':'height:24px';
 const blank=()=>`<tr>${C.map(()=>`<td style="${th}${rh}"></td>`).join('')}</tr>`;
 const totalRow=()=>{let out='',skip=false;C.forEach((c,i)=>{if(skip){skip=false;return}
@@ -3456,10 +3456,10 @@ return `<div style="display:flex;justify-content:space-between;align-items:cente
 <div style="overflow-x:auto" class="pwrap"><table style="${tbl}">${colg}<tr style="background:#0b1f4b;color:#fff">${C.map(c=>`<th style="${thh}">${(nar&&c.sh)?c.sh:c.h}</th>`).join('')}</tr>${P.map((x,i)=>`<tr style="${x.vip?'background:#fff4d6':i%2?'background:#f3f6fb':''}">${C.map((c,j)=>`<td style="${(nar&&c.h=='ملاحظات')?thW:th}${j==2?'text-align:center':''}"${c.h=='التليفون'?' dir="ltr"':''}>${c.f(x,i)}</td>`).join('')}</tr>`).join('')}${Array.from({length:Math.max(0,capOf(t)-P.length)},(_,k)=>`<tr><td style="${th}${rh}">${P.length+k+1}</td>${C.slice(1).map(()=>`<td style="${th}${rh}"></td>`).join('')}</tr>`).join('')}${Array.from({length:5},()=>blank()).join('')}${totalRow()}</table></div>
 ${t.pk.length?`<div style="margin-top:${nar?'6px':'14px'}"><b>الطرود</b><table style="border-collapse:collapse;width:100%;font-size:13px;font-weight:700;margin-top:6px"><tr style="background:#13306b;color:#fff">${['المرسل','المستلم','تليفون','المحتوى','الأجرة','الدفع'].map(h=>`<th style="${th}">${h}</th>`).join('')}</tr>${t.pk.map(k=>`<tr><td style="${th}">${k.s}</td><td style="${th}">${k.r}</td><td style="${th}" dir="ltr">${k.ph}</td><td style="${th}">${k.what}</td><td style="${th}">${m(k.fee)}</td><td style="${th}">${k.paid?'مدفوع':'غير مدفوع'}</td></tr>`).join('')}</table></div>`:''}
 <div style="display:flex;justify-content:space-around;margin-top:${nar?'6px':'10px'};font-size:${nar?'12px':'15px'};font-weight:700"><div>توقيع الكابتن: ____________</div><div>توقيع موظف الحجز: ____________</div></div>`}
-function retTrip(t){if(!t||!t.drv)return null;const c=D.trips.filter(x=>(x.type||'ذهاب')=='عودة'&&x.drv==t.drv&&x.id!=t.id);if(!c.length)return null;const same=c.filter(x=>x.date==t.date);if(same.length)return same.slice().sort((a,b)=>String(a.time).localeCompare(String(b.time)))[0];const near=c.map(x=>({x:x,d:Math.abs(Date.parse(x.date)-Date.parse(t.date))})).filter(o=>o.d<=864e5).sort((a,b)=>a.d-b.d);return near.length?near[0].x:null}
+function retTrip(t){if(!t)return null;const opp=(t.type||'ذهاب')=='عودة'?'ذهاب':'عودة';const c=D.trips.filter(x=>(x.type||'ذهاب')==opp&&x.id!=t.id);if(!c.length)return null;const key=x=>{let sc=0;if(t.drv&&x.drv&&String(x.drv)==String(t.drv))sc+=4;else if(t.plate&&x.plate&&String(x.plate)==String(t.plate))sc+=3;else return -1;if(x.date==t.date)sc+=4;else if(Math.abs(Date.parse(x.date)-Date.parse(t.date))<=864e5)sc+=1;else return -1;if(x.from==t.to&&x.to==t.from)sc+=3;return sc};const cand=c.map(x=>({x:x,s:key(x)})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s||String(a.x.time).localeCompare(String(b.x.time)));return cand.length?cand[0].x:null}
 function sheetV(){const t=D.trips.find(x=>x.id==OS.sh);if(!t)return'<div class="card mut">لا توجد رحلة</div>';
 const rt=retTrip(t);
-return `<div class="noprint"><h2><button class="ib" onclick="OS.tab='trips';OS.tid='${t.id}';ogo()">› الكشف</button><span class="mut">كشف الكابتن</span></h2><div class="card"><div class="g2"><button class="btn" style="margin:0" onclick="pdfSave('${t.id}')">📄 حفظ PDF</button><button class="btn" style="margin:0" onclick="xlsxSave('${t.id}')">📊 حفظ Excel</button></div><div class="g2"><button class="btn o" onclick="pdfSend('${t.id}')">📤 إرسال PDF</button><button class="btn o" onclick="xlsxSend('${t.id}')">📤 إرسال Excel</button></div><div class="g2"><button class="btn gold" style="margin:0" onclick="prMenu('${t.id}')">🖨️ طباعة</button><button class="btn o" style="margin:0" onclick="ordOpen('${t.id}')">🧾 أمر شغل</button></div>${OS.pr==t.id?`<div class="card" style="margin:10px 0 0;background:#f6f8fc"><b>هتطبع إيه؟</b><div class="g2" style="margin-top:8px"><button class="btn" style="margin:0" onclick="prDoc('man','${t.id}')">🖨️ كشف ${t.type||'ذهاب'} بس</button>${rt?`<button class="btn" style="margin:0" onclick="prDoc('man','${rt.id}')">🖨️ كشف عودة بس</button>`:''}</div><div class="g2" style="margin-top:8px">${rt?`<button class="btn gold" style="margin:0" onclick="prDoc('both','${t.id}')">🖨️ ذهاب وعودة مع بعض</button>`:`<button class="btn gold" style="margin:0" onclick="prDoc('man','${t.id}')">🖨️ كشف الرحلة</button>`}<button class="btn o" style="margin:0" onclick="prDoc('ord','${t.id}')">🖨️ أمر شغل</button></div>${rt?`<div class="mut" style="margin-top:8px">عودة الكابتن: ${rt.from} ← ${rt.to} · ${fdw(rt.date)} · ${tm(rt.time)}</div>`:'<div class="mut" style="margin-top:8px">مفيش رحلة عودة مسجلة على نفس الكابتن.</div>'}${OS.pr==t.id?`<button class="btn s" style="margin-top:8px" onclick="OS.pr=null;ogo()">إلغاء</button>`:''}</div>`:''}${OS.shDone==t.id?`<div class="alert" style="margin:10px 0 0">تم حفظ الملف ✔ افتح محادثة الكابتن وأرفقه<br><button class="btn s" style="background:#fff;margin-top:8px" onclick="shWa('${t.id}')">📲 فتح واتساب الكابتن</button></div>`:''}<div class="mut" style="margin-top:8px">واتساب لا يقبل إرفاق ملف تلقائيًا: احفظ الكشف ثم أرفقه في محادثة الكابتن.</div></div></div>
+return `<div class="noprint"><h2><button class="ib" onclick="OS.tab='trips';OS.tid='${t.id}';ogo()">› الكشف</button><span class="mut">كشف الكابتن</span></h2><div class="card"><div class="g2"><button class="btn" style="margin:0" onclick="pdfSave('${t.id}')">📄 حفظ PDF</button><button class="btn" style="margin:0" onclick="xlsxSave('${t.id}')">📊 حفظ Excel</button></div><div class="g2"><button class="btn o" onclick="pdfSend('${t.id}')">📤 إرسال PDF</button><button class="btn o" onclick="xlsxSend('${t.id}')">📤 إرسال Excel</button></div><div class="g2"><button class="btn gold" style="margin:0" onclick="prMenu('${t.id}')">🖨️ طباعة</button><button class="btn o" style="margin:0" onclick="ordOpen('${t.id}')">🧾 أمر شغل</button></div>${OS.pr==t.id?`<div class="card" style="margin:10px 0 0;background:#f6f8fc"><b>هتطبع إيه؟</b><div class="g2" style="margin-top:8px"><button class="btn" style="margin:0" onclick="prDoc('man','${t.id}')">🖨️ كشف ${t.type||'ذهاب'} بس</button>${rt?`<button class="btn" style="margin:0" onclick="prDoc('man','${rt.id}')">🖨️ كشف ${rt.type||'عودة'} بس</button>`:''}</div><div class="g2" style="margin-top:8px">${rt?`<button class="btn gold" style="margin:0" onclick="prDoc('both','${t.id}')">🖨️ ذهاب وعودة مع بعض</button>`:''}<button class="btn o" style="margin:0" onclick="prDoc('ord','${t.id}')">🖨️ أمر شغل</button></div>${rt?`<div class="mut" style="margin-top:8px">عودة الكابتن: ${rt.from} ← ${rt.to} · ${fdw(rt.date)} · ${tm(rt.time)}</div>`:'<div class="mut" style="margin-top:8px">مفيش رحلة عودة مربوطة بالرحلة دي — لازم نفس العربية أو نفس الكابتن في نفس اليوم.</div>'}${OS.pr==t.id?`<button class="btn s" style="margin-top:8px" onclick="OS.pr=null;ogo()">إلغاء</button>`:''}</div>`:''}${OS.shDone==t.id?`<div class="alert" style="margin:10px 0 0">تم حفظ الملف ✔ افتح محادثة الكابتن وأرفقه<br><button class="btn s" style="background:#fff;margin-top:8px" onclick="shWa('${t.id}')">📲 فتح واتساب الكابتن</button></div>`:''}<div class="mut" style="margin-top:8px">واتساب لا يقبل إرفاق ملف تلقائيًا: احفظ الكشف ثم أرفقه في محادثة الكابتن.</div></div></div>
 <div class="psheet pwrap">${manSheetBody(t,{})}</div>`}
 /* مكتبات التصدير بتتحمّل أول ما تحتاجها بس */
 const CDN={xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',h2c:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',jsqr:'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'};
@@ -3609,7 +3609,7 @@ if(await saveFile(ordName(t),b)){OS.shDone=id;ogo()}}
 /* ===== v10: معاينة وطباعة A4 (كشف الرحلة / أمر الشغل) ===== */
 function prMenu(id){OS.pr=OS.pr==id?null:id;ogo()}
 function prClose(){const r=document.getElementById('prRoot');if(r){r.innerHTML='';r.style.display='none';}const st=document.getElementById('prStyle');if(st)st.textContent='';try{document.body.style.overflow='';document.documentElement.style.overflow=''}catch(e){}try{window.scrollTo(0,0)}catch(e){}}
-function prPrint(){try{window.print()}catch(e){otoast('تعذر فتح نافذة الطباعة')}}
+async function prPrint(){try{await prFit();prLayout();setTimeout(function(){try{window.print()}catch(e){otoast('تعذر فتح نافذة الطباعة')}},80)}catch(e){try{window.print()}catch(e2){otoast('تعذر فتح نافذة الطباعة')}}}
 function pdfFromJpegs(imgs,ptW,ptH){
  const parts=[],offs=[];let pos=0;
  const enc=t=>{const a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i)&255;return a};
@@ -3663,7 +3663,7 @@ async function prMakePdf(){
   document.body.appendChild(dv);
   const need=dv.scrollHeight;
   document.body.removeChild(dv);
-  const H2=Math.max(H,Math.min(need+8,Math.round(H*1.6)));
+  const H2=Math.max(H,Math.min(need+14,Math.round(H*2.4)));
   dv.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
   dv.style.cssText='width:'+W+'px;height:'+H2+'px;padding:20px;background:#fff;color:#000;'+FF+';overflow:hidden';
   const svgEl=document.createElementNS(NS,'svg');
@@ -3751,52 +3751,53 @@ function prDoc(kind,id){
   '#prRoot .psheet{border:0!important;border-radius:0!important;padding:0!important;background:#fff!important}'+
   '#prRoot .prboth>.prh+.prh{border-inline-start:1px dashed #8a94ad!important}'+
   '#prRoot .pwrap{overflow:visible!important}#prRoot table{page-break-inside:auto}#prRoot tr{page-break-inside:avoid}'+
-  '#prRoot .prrot{position:relative!important;width:var(--vw)!important;height:var(--vh)!important;overflow:hidden!important;margin:var(--mt,0px) auto 0!important;page-break-after:always!important;break-after:page!important;page-break-inside:avoid!important;break-inside:avoid!important}'+
+  '#prRoot .prrot{position:static!important;width:100%!important;height:auto!important;overflow:visible!important;margin:0 auto!important;page-break-after:always!important;break-after:page!important;page-break-inside:avoid!important;break-inside:avoid!important}'+
   '#prRoot .prrot:last-child{page-break-after:auto!important;break-after:auto!important}'+
-  '#prRoot .prrot>.psheet{position:absolute!important;top:0!important;left:0!important;width:var(--sw)!important;transform-origin:top left!important;transform:translate(var(--tr),0) rotate(90deg) scale(var(--sc))!important;margin:0!important}'+
+  '#prRoot .prrot>.psheet{position:static!important;top:auto!important;left:auto!important;width:var(--sw)px!important;transform:none!important;zoom:var(--z,0.9)!important;margin:0 auto!important;padding:0!important;border:0!important}'+
   '*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}'+
-  '@page{size:A4 portrait;margin:5mm}';
+  '@page{size:'+(land?'A4 landscape':'A4 portrait')+';margin:'+(land?'6mm':'5mm')+'}';
  root.style.display='block';
  root.dataset.land=land?'1':'0';
- root.innerHTML='<div class="prbar"><b>معاينة '+ttl+'</b><button class="pp" onclick="prPrint()">🖨️ طباعة</button><button class="pp" id="prGo" onclick="prPdfGo()">📄 حفظ PDF</button><button class="pc" onclick="prClose()">✕ رجوع</button></div><div class="prhint">دوس «🖨️ طباعة» → <b>ورقة واحدة للذهاب وورقة واحدة للعودة</b>، الكشف كله على الورقة. الكشف بيطلع مدوّر على ورقة A4 طولي — لفّ الورقة عشان تقراه. عايز نسخة PDF بالعرض؟ استخدم «📄 حفظ PDF».</div><div class="prpg">'+doc+'</div>';
+ root.innerHTML='<div class="prbar"><b>معاينة '+ttl+'</b><button class="pp" onclick="prPrint()">🖨️ طباعة</button><button class="pp" id="prGo" onclick="prPdfGo()">📄 حفظ PDF</button><button class="pc" onclick="prClose()">✕ رجوع</button></div><div class="prhint">دوس «🖨️ طباعة» → <b>ورقة واحدة للذهاب وورقة واحدة للعودة</b>، الكشف كله على الورقة. الكشف بيطلع على ورقة A4 بالعرض (مش محتاج تلفّ الورقة).</div><div class="prpg">'+doc+'</div>';
  try{document.body.style.overflow='hidden'}catch(e){}
  setTimeout(function(){try{root.scrollTop=0;window.scrollTo(0,0)}catch(e){}},30);
- if(land)setTimeout(prFit,60);
+ if(land){prMeasure();setTimeout(prMeasure,80);setTimeout(prFit,300);}
 }
 /* يحسب مقاس دوران كل كشف عشان يملّي ورقة A4 طولي واحدة بالكامل */
 async function prFit(){
  const root=document.getElementById('prRoot');if(!root)return;
  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
- const SW=1079;
- const box=document.createElement('div');
- box.style.cssText='position:fixed;left:-20000px;top:0;width:'+SW+'px;margin:0;padding:0;background:#fff;color:#000;direction:rtl';
- document.body.appendChild(box);
- try{
-  root.querySelectorAll('.prrot').forEach(function(w){
-   const sh=w.querySelector('.psheet');if(!sh)return;
-   const c=sh.cloneNode(true);
-   c.style.cssText+=';width:'+SW+'px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:visible!important;background:#fff!important';
-   box.appendChild(c);
-   const hh=(c.getBoundingClientRect().height||c.offsetHeight||782);
-   box.removeChild(c);
-   w.dataset.hh=String(Math.round(hh));
-  });
- }finally{try{document.body.removeChild(box)}catch(e){}}
+ try{await Promise.all([...root.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r;setTimeout(r,1500)})))}catch(e){}
+ root.querySelectorAll('.prrot').forEach(function(w){
+  const sh=w.querySelector('.psheet');if(!sh)return;
+  const mw=sh.offsetWidth||Math.round(sh.getBoundingClientRect().width)||1079;
+  const mh=sh.offsetHeight||Math.round(sh.getBoundingClientRect().height)||782;
+  sh.dataset.mw=String(mw);
+  sh.dataset.mh=String(mh);
+ });
  prLayout();
 }
-/* يحسب المقاسات من الطول المقيس — يتنادي كمان قبل الطباعة نفسها */
+/* قياس فوري متزامن — يتنادي أول ما الكشف يترسم، قبل أي طباعة */
+function prMeasure(){
+ const root=document.getElementById('prRoot');if(!root)return;
+ root.querySelectorAll('.prrot').forEach(function(w){
+  const sh=w.querySelector('.psheet');if(!sh)return;
+  sh.dataset.mw=String(sh.offsetWidth||1079);
+  sh.dataset.mh=String(sh.offsetHeight||782);
+ });
+ prLayout();
+}
+/* يحسب المقاسات من المقاس الحقيقي للكشف نفسه (مش من نسخة مصغّرة) */
 function prLayout(){
  const root=document.getElementById('prRoot');if(!root)return;
- const SW=1079,AVW=700,AVH=980,K=0.995;   /* 185×259 مم جوه ورقة A4 طولي */
+ const PW=1077,PH=748;   /* المساحة المطبوعة في ورقة A4 بالعرض */
  root.querySelectorAll('.prrot').forEach(function(w){
-  const hh=+w.dataset.hh||782;
-  const s=Math.min(AVW/hh,AVH/SW)*K;
-  w.style.setProperty('--sw',SW+'px');
-  w.style.setProperty('--sc',s.toFixed(4));
-  w.style.setProperty('--vw',Math.round(hh*s)+'px');
-  w.style.setProperty('--vh',Math.round(SW*s)+'px');
-  w.style.setProperty('--tr',Math.round(hh*s)+'px');
-  w.style.setProperty('--mt','30px');   /* 8 مم من فوق — بعيد عن حرف الورقة */
+  const sh=w.querySelector('.psheet');if(!sh)return;
+  const sw=+sh.dataset.mw||1079, hh=+sh.dataset.mh||782;
+  /* ورقة A4 بالعرض بمقاس 6 مم: 285×198 مم = 1077×748 بكسل */
+  const z=Math.min(1,Math.min(PW/sw,PH/hh)*0.98);
+  w.style.setProperty('--sw',sw+'px');
+  w.style.setProperty('--z',z.toFixed(4));
  });
 }
 if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('beforeprint',prLayout)}
@@ -4598,7 +4599,7 @@ setInterval(()=>{if(document.hidden)return;
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-const BUILD='2026-12-24-1605';/*BUILD:2026-12-24-1605*/
+const BUILD='2026-12-24-1620';/*BUILD:2026-12-24-1620*/
 if('serviceWorker' in navigator){addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
