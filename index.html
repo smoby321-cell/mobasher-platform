@@ -3848,6 +3848,32 @@ const mapPax=r=>({id:r.id,name:r.name,n:r.n,from:r.from_st||'',to:r.to_st||'',p1
 const mapTrip=(r,old)=>({id:r.id,own:true,type:r.trip_type||'ذهاب',date:r.trip_date,time:r.dep_time,arr:r.arr_time||'',from:r.from_city,to:r.to_city,vt:r.vt,cap:r.capacity,plate:r.plate||'',drv:r.driver_id||'',clerk:r.clerk_name||'',fs:+r.fare_single,fp:+r.fare_pair,at:r.pickup||'',pub:r.published,cf:r.close_when_full,state:r.state||undefined,img:r.img||'',stops:r.stops||[],p:(r.mb_passengers||[]).sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)).map(mapPax),pk:(Array.isArray(r.parcels)?r.parcels:((old&&old.pk)||[])),startedAt:old&&old.startedAt,endedAt:old&&old.endedAt,rcDone:old&&old.rcDone});
 const tripRow=v=>({trip_date:v.date,trip_type:v.type||'ذهاب',dep_time:v.time,arr_time:v.arr||null,from_city:v.from,to_city:v.to,vt:v.vt||'hiace',capacity:capOf({vt:v.vt}),plate:v.plate,driver_id:v.drv||null,clerk_name:v.clerk||null,fare_single:v.fs,fare_pair:v.fp,pickup:v.at||null,published:v.pub!==false,close_when_full:v.cf!==false,img:v.img||null,stops:(v.stops&&v.stops.length?v.stops:null)});
 
+
+/* ==== incremental sync: only rows changed since the last cycle ==== */
+var SYNCAT=0, FULLAT=0, DELTABUSY=0;
+function mergeById(arr,incoming,key){const map={};arr.forEach(x=>map[x[key]]=x);incoming.forEach(x=>{map[x[key]]={...(map[x[key]]||{}),...x}});return Object.values(map)}
+async function pullDelta(){
+  if(!SBS||PULLING||DELTABUSY)return;DELTABUSY=1;
+  const since=SYNCAT?new Date(SYNCAT-3000).toISOString():'1970-01-01T00:00:00Z';
+  const q=t=>sb('/rest/v1/'+t+'?select=*&updated_at=gt.'+encodeURIComponent(since)+'&limit=400');
+  try{
+    const [tr,px,ca,ex,iv,mv,mq]=await Promise.all([q('mb_trips'),q('mb_passengers'),q('mb_cash'),q('mb_expenses'),q('mb_inv'),q('mb_inv_moves'),q('mb_msgq')]);
+    if(!tr.ok||!px.ok){DELTABUSY=0;return await pullAll(true)}
+    const stamp=Date.now();
+    (tr.data||[]).forEach(r=>{const old=D.trips.find(t=>t.id==r.id);if(old){Object.assign(old,mapTrip({...r,mb_passengers:old.p||[]},old))}else{D.trips.push(mapTrip({...r,mb_passengers:[]}))}});
+    (px.data||[]).forEach(r=>{const t=D.trips.find(x=>x.id==r.trip_id);if(!t)return;const np=mapPax(r);const i=(t.p||[]).findIndex(x=>x.id==r.id);if(i>=0)t.p[i]={...t.p[i],...np};else{(t.p=t.p||[]).push(np)}});
+    if(ca.ok&&ca.data.length){D.rc=mergeById(D.rc||[],ca.data.map(r=>({id:r.id,no:r.legacy_no||0,d:r.entry_date,a:+r.amount,w:r.who||'',n:r.note||'',by:r.by_name||'',src:r.source||'office',ts:Date.parse(r.created_at)||0})),'id').sort((a,b)=>String(b.d).localeCompare(String(a.d)))}
+    if(ex.ok&&ex.data.length){D.ex=mergeById(D.ex||[],ex.data.map(r=>({id:r.id,no:r.legacy_no||0,d:r.entry_date,t:r.kind||'',v:r.vehicle||'',a:+r.amount,n:r.payee||r.note||'',by:r.by_name||'',ts:Date.parse(r.created_at)||0})),'id').sort((a,b)=>String(b.d).localeCompare(String(a.d)))}
+    if(iv.ok&&iv.data.length){D.inv=mergeById(D.inv||[],iv.data.map(r=>({id:r.id,n:r.name,u:r.unit||'قطعة',q:+r.qty,min:+r.min_qty})),'id')}
+    if(mv.ok&&mv.data.length){D.mv=mergeById(D.mv||[],mv.data.map(r=>({id:r.id,n:r.item_name||'',q:+r.qty,k:+r.delta,d:r.move_date,w:r.vehicle||'',by:r.by_name||''})),'id')}
+    if(mq.ok&&mq.data.length){D.msgs=mergeById(D.msgs||[],mq.data.map(r=>({id:r.id,kind:r.kind,tid:r.trip_id,why:r.kind,to:r.to_phone,name:r.name,text:r.body,status:r.status||'pending',ts:Date.parse(r.created_at)||0})),'id')}
+    SYNCAT=stamp;
+    if(!FULLAT)FULLAT=stamp;
+    uiRefresh();
+  }catch(e){try{await pullAll(true)}catch(x){}}
+  finally{DELTABUSY=0}
+}
+
 /* ---- staff session + pull ---- */
 let PULLING=0,LASTPULL=0,CFGSNAP='',SEEN=new Set(JSON.parse(localStorage.getItem('mbseen')||'[]')),FIRSTPULL=true;
 const saveSeen=()=>{try{localStorage.setItem('mbseen',JSON.stringify([...SEEN].slice(-500)))}catch(e){}};
@@ -3895,7 +3921,7 @@ async function pullAll(force){if(!SBS||PULLING||(!force&&Date.now()-LASTPULL<300
   if(mq&&mq.ok&&Array.isArray(mq.data))D.msgs=mq.data.map(r=>({id:r.id,kind:r.kind,tid:r.trip_id,why:r.kind,to:r.to_phone,name:r.name,text:r.body,status:r.status||'pending',ts:Date.parse(r.created_at)||0}));
   if(lg&&lg.ok&&Array.isArray(lg.data))D.log=lg.data.map(r=>({id:r.id,u:r.who_name||'—',a:r.action||'',d:r.detail||'',ts:Date.parse(r.at)||0}));
   try{if(OS.user&&(OS.user.role=='owner'||OS.user.role=='clerk')&&!localStorage.getItem(MIGKEY)){const mn=await migrateLocalOnce();if(mn){try{localStorage.setItem('miginfo',JSON.stringify({n:mn,at:Date.now()}))}catch(e){}otoast('تم نقل '+mn+' سجل من الجهاز للسيرفر ✅');await pullAll(true);return}}}catch(e){console.error('mig',e)}
-  LASTPULL=Date.now();try{localStorage.setItem(KEY,JSON.stringify({...D,trips:[],customers:[],wait:[],rc:[],ex:[],inv:[],mv:[],msgs:[],log:[],pay:[]}))}catch(e){}
+  LASTPULL=Date.now();SYNCAT=LASTPULL;FULLAT=LASTPULL;try{localStorage.setItem(KEY,JSON.stringify({...D,trips:[],customers:[],wait:[],rc:[],ex:[],inv:[],mv:[],msgs:[],log:[],pay:[]}))}catch(e){}
   uiRefresh()}catch(e){console.error('pull',e)}finally{PULLING=0}}
 function uiRefresh(){const ae=document.activeElement,typing=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName);if(typing||OS.form||OS.modal||OS.dlg||OS.mv||opsDirty())return;
  const op=document.getElementById('opw').style.display!='none',dr=document.getElementById('drw').style.display!='none';if(op&&OS.user)ogo();else if(dr&&typeof DR!='undefined'&&DR.user&&!DR.m)drGo()}
@@ -3971,11 +3997,17 @@ function newsSave(){
 function newsImgPick(inp){
  const f0=inp.files&&inp.files[0];if(!f0)return;
  const r=new FileReader();
- r.onload=()=>{const im=new Image();im.onload=()=>{try{
+ r.onload=()=>{const im=new Image();im.onload=async()=>{try{
    const W=Math.min(1000,im.width),H=Math.round(im.height*W/im.width),cv=document.createElement('canvas');
    cv.width=W;cv.height=H;cv.getContext('2d').drawImage(im,0,0,W,H);
    let q=0.72,url=cv.toDataURL('image/jpeg',q);
    while(url.length>260000&&q>0.4){q-=0.08;url=cv.toDataURL('image/jpeg',q)}
+   otoast('بنرفع الصورة…');
+   try{const bl=await new Promise(res=>cv.toBlob(res,'image/jpeg',0.82));const tok=await sbToken();
+     const path='news/'+Date.now()+'-'+Math.random().toString(36).slice(2,7)+'.jpg';
+     const up=await fetch(SB_URL+'/storage/v1/object/mb-news/'+path,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+(tok||SB_KEY),'Content-Type':'image/jpeg'},body:bl});
+     if(up.ok){OS.newsImg=SB_URL+'/storage/v1/object/public/mb-news/'+path;otoast('اترفعت الصورة ✅');ogo();return}
+   }catch(e){}
    OS.newsImg=url;ogo();
  }catch(e){otoast('مش قادر أقرا الصورة')}};im.src=r.result};
  r.readAsDataURL(f0);
@@ -4428,7 +4460,10 @@ function custDel(id){if(!OS.user||OS.user.role!='owner')return;const c=D.custome
 
 /* ---- boot ---- */
 (async()=>{try{if(SBS&&await sbToken()){const m=await sb('/rest/v1/mb_staff?select=role,name,active&user_id=eq.'+SBS.uid);if(m.ok&&m.data&&m.data[0]&&m.data[0].active){const u=m.data[0];if(u.role=='driver'){DR.user={id:SBS.uid,n:u.name,uid:SBS.uid}}else{OS.user={role:u.role,name:u.name,uid:SBS.uid}}await pullAll(true)}else{SBS=null;sbSave()}}}catch(e){console.error(e)}
- pullPub();setInterval(()=>{if(document.hidden)return;if(SBS)pullAll();else if(document.getElementById('cuw').style.display!='none')pullPub()},10000);
+ pullPub();
+setInterval(()=>{if(document.hidden)return;
+ if(SBS){const stale=FULLAT&&(Date.now()-FULLAT>300000);if(stale||!SYNCAT)pullAll();else pullDelta()}
+ else if(document.getElementById('cuw').style.display!='none')pullPub()},10000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){SBS?pullAll(true):pullPub()}});
  try{
   const wantStaff=(new URLSearchParams(location.search)).get('staff')==='1';
@@ -4446,7 +4481,7 @@ function custDel(id){if(!OS.user||OS.user.role!='owner')return;const c=D.custome
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-const BUILD='2026-12-24-0915';/*BUILD:2026-12-24-0915*/
+const BUILD='2026-12-24-0930';/*BUILD:2026-12-24-0930*/
 if('serviceWorker' in navigator){addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
