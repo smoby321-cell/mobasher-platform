@@ -3037,7 +3037,7 @@ function routeRestore(){try{if(!OS.user)return false;const r=routeRead();
  if(!tabOk()){OS.tab='trips';OS.tid=null}
  return true}catch(e){return false}}
 function routeClear(){try{ROUTE_LAST='';localStorage.removeItem(ROUTE_KEY);if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-function ogo(){updBadge();if(OS.user&&!tabOk())OS.tab='trips';const y=scrollY;oapp.innerHTML=(OS.user?subBack()+V[OS.tab]():loginV())+modalHtml()+dlgHtml();onav.innerHTML=!OS.user?'':TABS.filter(t=>can(t[3])).map(t=>`<button class="${OS.tab==t[0]||(t[0]=='more'&&['gps','cities','fares','perms','contacts','black','log','org','cust','news','cars'].includes(OS.tab))?'on':''}" onclick="OS.tab='${t[0]}';OS.tid=null;OS.eid=null;ogo();scrollTo(0,0)"><b>${t[1]}${t[0]=='msgs'&&pend()?`<sup style="color:var(--bad)"> ${pend()}</sup>`:''}</b>${t[2]}</button>`).join('');applyPerms();snapOps();snapOpsHint();try{if(document.querySelector('img[data-pk]'))pkPhotos()}catch(e){}if(OS.tab!='gps')scrollTo(0,y);routeSave()}
+function ogo(){updBadge();if(OS.user&&!tabOk())OS.tab='trips';const y=scrollY;oapp.innerHTML=(OS.user?subBack()+V[OS.tab]():loginV())+modalHtml()+dlgHtml();onav.innerHTML=!OS.user?'':TABS.filter(t=>can(t[3])).map(t=>`<button class="${OS.tab==t[0]||(t[0]=='more'&&['gps','cities','fares','perms','contacts','black','log','org','cust','news','cars','rate'].includes(OS.tab))?'on':''}" onclick="OS.tab='${t[0]}';OS.tid=null;OS.eid=null;ogo();scrollTo(0,0)"><b>${t[1]}${t[0]=='msgs'&&pend()?`<sup style="color:var(--bad)"> ${pend()}</sup>`:''}</b>${t[2]}</button>`).join('');applyPerms();snapOps();snapOpsHint();try{if(document.querySelector('img[data-pk]'))pkPhotos()}catch(e){}if(OS.tab!='gps')scrollTo(0,y);routeSave()}
 
 const tkey=(d,f_,t_,h)=>[d,f_,t_,h].join('|'),hhmm=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
 D.cities=D.cities||CITIES.map(c=>({n:c[0],km:c[1],type:'c'}));D.fares=D.fares||{};D.wait=D.wait||[];D.msgs=D.msgs||[];D.news=D.news||[];
@@ -3384,7 +3384,7 @@ D.contacts=D.contacts||[{id:uid(),label:'رقم التواصل 1',num:'012793160
 try{carsInit()}catch(e){}
 document.querySelectorAll('[data-logo]').forEach(i=>i.src=LOGO);
 function cuFooter(){const e=document.getElementById('cuft');if(!e)return;e.innerHTML=`<div class="wrap"><div class="card cft"><img src="${LOGO}" alt=""><b>المباشر تراڤيل</b><p class="cft-sub">للحجز والاستفسار والإلغاء والاسترداد: تواصل مع الإدارة بالاتصال</p>${D.contacts.map(c=>`<div class="cft-row"><div class="cft-num"><b dir="ltr">${c.num}</b><small>${c.label||''}</small></div><div class="cft-acts"><a class="btn o" href="tel:${c.num}">📞 اتصال</a>${c.wa?`<a class="btn o" href="https://wa.me/20${c.num.replace(/^0/,'')}" target="_blank" rel="noopener">🟢 واتساب</a>`:''}</div></div>`).join('')}</div></div>`}
-function subBack(){return['gps','cities','fares','perms','contacts','black','log','org','cust','news','cars'].includes(OS.tab)?`<button class="ib noprint" onclick="OS.tab='more';ogo()">› المزيد</button>`:''}
+function subBack(){return['gps','cities','fares','perms','contacts','black','log','org','cust','news','cars','rate'].includes(OS.tab)?`<button class="ib noprint" onclick="OS.tab='more';ogo()">› المزيد</button>`:''}
 async function recSign(path){try{const tok=await sbToken();const r=await fetch(SB_URL+'/storage/v1/object/sign/mb-receipts/'+path,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+(tok||SB_KEY),'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})});if(!r.ok)return '';const j=await r.json();return j&&j.signedURL?(SB_URL+'/storage/v1'+j.signedURL):''}catch(e){return ''}}
 async function recView(path){otoast('بنفتح الإيصال…');const u=await recSign(path);if(!u)return otoast('تعذر فتح الإيصال');try{window.open(u,'_blank')}catch(e){location.href=u}}
 async function payOk(id){if(!can('pax_pay'))return otoast('ليس لديك صلاحية');const r=await rpc('mb_pay_review',{p_id:id,p_ok:true});if(!r.ok||!r.data||!r.data.ok)return otoast('تعذر تأكيد الدفع');logA('تأكيد دفع إنستاباي',String(id));await pullAll(true);ogo();otoast('تم تأكيد الدفع ✅')}
@@ -3416,7 +3416,7 @@ function carSave(){if(!can('__owner'))return otoast('ليس لديك صلاحي�
  else{if(D.cars.some(x=>x.plate==p))return otoast('الرقم ده مسجل قبل كده');D.cars.push({id:uid(),plate:p,vt:vt,note:n})}
  carsInit();save();pushCfg();ogo();otoast('اتحفظ ✔')}
 function carDel(id){if(!can('__owner'))return otoast('ليس لديك صلاحية');const c=(D.cars||[]).find(x=>x.id==id);ask('مسح العربية '+(c?c.plate:'')+'؟',()=>{D.cars=(D.cars||[]).filter(x=>x.id!=id);carsInit();save();pushCfg();ogo()})}
-function moreV(){const T=[['payrev','💳','مراجعة الدفع','pax_pay'],['find','🔎','بحث عن عميل','cust_find'],['cust','👥','بيانات عملاء الموقع','__owner'],['black','⛔','القائمة السوداء','black'],['log','📜','سجل النشاط','__owner'],['org','🏢','ترويسة أمر الشغل','__owner'],['gps','📍','متابعة الرحلات GPS','tab_gps'],['cities','🏙','المدن والمحطات','cities'],['fares','💵','الأجرة بين الأماكن','__owner'],['cars','🚐','السيارات','__owner'],['contacts','📞','أرقام التواصل بالموقع','__owner'],['news','📰','الأخبار','__owner'],['perms','🔐','الصلاحيات','__owner']];return`<h2>☰ المزيد</h2><div class="tiles">${T.filter(x=>x[3]=='black'?(can('black')||can('black_add')):can(x[3])).map(x=>`<button class="tile" onclick="OS.tab='${x[0]}';OS.tid=null;ogo()"><b>${x[1]}</b>${x[2]}</button>`).join('')}<button class="tile" onclick="mode('cu')"><b>🌐</b>واجهة العملاء</button><button class="tile" onclick="logout()"><b>🚪</b>تسجيل خروج</button></div>`}
+function moreV(){const T=[['payrev','💳','مراجعة الدفع','pax_pay'],['find','🔎','بحث عن عميل','cust_find'],['cust','👥','بيانات عملاء الموقع','__owner'],['black','⛔','القائمة السوداء','black'],['log','📜','سجل النشاط','__owner'],['org','🏢','ترويسة أمر الشغل','__owner'],['gps','📍','متابعة الرحلات GPS','tab_gps'],['cities','🏙','المدن والمحطات','cities'],['fares','💵','الأجرة بين الأماكن','__owner'],['cars','🚐','السيارات','__owner'],['rate','⭐','تقييم الكباتن','__owner'],['contacts','📞','أرقام التواصل بالموقع','__owner'],['news','📰','الأخبار','__owner'],['perms','🔐','الصلاحيات','__owner']];return`<h2>☰ المزيد</h2><div class="tiles">${T.filter(x=>x[3]=='black'?(can('black')||can('black_add')):can(x[3])).map(x=>`<button class="tile" onclick="OS.tab='${x[0]}';OS.tid=null;ogo()"><b>${x[1]}</b>${x[2]}</button>`).join('')}<button class="tile" onclick="mode('cu')"><b>🌐</b>واجهة العملاء</button><button class="tile" onclick="logout()"><b>🚪</b>تسجيل خروج</button></div>`}
 function contactsV(){return`<h2>📞 أرقام التواصل بالموقع</h2><div class="card"><b>🟢 واتساب الشركة (المُرسِل)</b>${f('الرقم الذي تُرسل منه كل الرسائل','cwa','tel',D.wa,'onchange="D.wa=this.value||D.wa;save();otoast(\'تم الحفظ ✔\')"')}<div class="mut" style="margin-top:6px">الرسالة تُرسل من الحساب المفتوح في تطبيق واتساب على هذا الهاتف، لذا استخدم هاتف الشركة.</div></div><div class="card mut">هذه الأرقام تظهر أسفل واجهة العملاء. عدّلها أو أضف أو احذف كما تريد.</div>${D.contacts.map(c=>`<div class="card"><div class="g2">${f('الاسم / الوصف','cl'+c.id,'text',c.label||'',`onchange="ctSet('${c.id}','label',this.value)"`)}${f('الرقم','cn'+c.id,'tel',c.num,`onchange="ctSet('${c.id}','num',this.value)"`)}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><label style="margin:0;color:var(--tx);display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:22px;height:22px" ${c.wa?'checked':''} onchange="ctSet('${c.id}','wa',this.checked?1:0)"> إظهار زر واتساب</label><button class="ib" onclick="ctDel('${c.id}')">🗑 حذف</button></div></div>`).join('')}<div class="card"><b>＋ إضافة رقم</b><div class="g2">${f('الاسم / الوصف','ctl')}${f('الرقم','ctn','tel')}</div><button class="btn" onclick="ctAdd()">إضافة</button></div>`}
 function ctSet(id,k,v){const c=D.contacts.find(x=>x.id==id);if(c){c[k]=v;save();otoast('تم الحفظ ✔')}}
 function ctDel(id){if(confirm('حذف الرقم؟')){D.contacts=D.contacts.filter(x=>x.id!=id);save();ogo()}}
@@ -4598,7 +4598,7 @@ setInterval(()=>{if(document.hidden)return;
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-const BUILD='2026-12-24-1505';/*BUILD:2026-12-24-1505*/
+const BUILD='2026-12-24-1605';/*BUILD:2026-12-24-1605*/
 if('serviceWorker' in navigator){addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
@@ -5385,6 +5385,184 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')cuMenu(0)});
     var o=window.ogo;
     if(typeof o!=='function')return;
     window.ogo=function(){var r=o.apply(this,arguments);try{drvOfficeAlert()}catch(e){}return r};
+  })();
+})();
+</script>
+
+<script>/* ===== v10 — نظام تقييم الرحلات والكباتن ===== */
+(function(){
+  var FEAT=['قيادة آمنة','الالتزام بالمواعيد','حسن التعامل','التعاون','نظافة السيارة','القيادة الهادئة'];
+  var IMPR=['التأخير','القيادة السريعة','ضعف التواصل','عدم النظافة','عدم الالتزام بالمسار','سوء التعامل'];
+  window.RT={pend:null,stats:null,list:null,from:'',to:'',cap:'',type:'',open:null,stars:0,tags:{},report:false};
+
+  function starStr(n,size){var s='';for(var i=1;i<=5;i++)s+=(i<=n?'★':'☆');return '<span style="color:#f59e0b;font-size:'+(size||18)+'px;letter-spacing:2px">'+s+'</span>'}
+  function dstr(d){try{return new Date(d).toLocaleDateString('ar-EG-u-nu-latn')}catch(e){return ''}}
+
+  /* ---------- العميل ---------- */
+  window.ratePendLoad=async function(){
+    if(typeof CUST==='undefined'||!CUST){RT.pend=[];return}
+    try{var r=await custRpc('mb_rating_pending',{});RT.pend=(r&&r.ok&&Array.isArray(r.data))?r.data:[]}catch(e){RT.pend=[]}
+  };
+  function ratePendCard(){
+    if(!RT.pend||!RT.pend.length)return '';
+    var t=RT.pend[0];
+    return '<div class="card" style="border:2px solid #f59e0b;background:#fffbeb">'+
+      '<div class="li" style="border:0;padding:0"><div><b>⭐ قيّم رحلتك</b>'+
+      '<small>'+nxEsc(t.from||'')+' ← '+nxEsc(t.to||'')+' · '+dstr(t.date)+' · عربية '+nxEsc(t.plate||'')+'</small>'+
+      (RT.pend.length>1?'<small class="mut">وعندك '+(RT.pend.length-1)+' رحلة تانية للتقييم</small>':'')+
+      '</div><div style="text-align:end"><button class="btn s" onclick="rateOpen(\''+t.trip_id+'\')">تقييم</button></div></div></div>';
+  }
+  window.rateOpen=function(tripId){
+    RT.open=tripId;RT.stars=0;RT.tags={};RT.report=false;rateDraw();
+  };
+  window.rateClose=function(){RT.open=null;var e=document.getElementById('rtov');if(e)e.remove()};
+  window.rateSet=function(n){RT.stars=n;rateDraw()};
+  window.rateTag=function(t){RT.tags[t]=!RT.tags[t];rateDraw()};
+  window.rateDraw=function(){
+    var t=(RT.pend||[]).filter(function(x){return x.trip_id==RT.open})[0]||{};
+    var e=document.getElementById('rtov');if(!e){e=document.createElement('div');e.id='rtov';document.body.appendChild(e)}
+    var tags=RT.stars>=4?FEAT:(RT.stars>0?IMPR:[]);
+    var tagHtml=RT.stars?tags.map(function(x){
+      var on=RT.tags[x];
+      return '<button style="margin:4px 4px 0 0;font-size:13px;padding:8px 11px;border-radius:10px;border:1px solid '+(on?'#0e7490':'#cbd5e1')+';background:'+(on?'#0e7490':'#f8fafc')+';color:'+(on?'#fff':'#0f172a')+'" onclick="rateTag(\''+x+'\')">'+(on?'✓ ':'')+x+'</button>';
+    }).join(''):'<div class="mut" style="font-size:13px">اختار النجوم الأول عشان تظهر الملاحظات الجاهزة.</div>';
+    var label=RT.stars>=4?'إيه اللي عجبك؟':(RT.stars>0?'إيه اللي محتاج يتحسن؟':'');
+    e.setAttribute('style','position:fixed;inset:0;z-index:9999');
+    e.innerHTML='<div style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:grid;place-items:center;padding:14px;overflow:auto">'+
+      '<div class="card" style="background:#fff;color:#0f172a;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 10px 40px #0006;padding:14px;max-width:440px;width:100%;margin:0;max-height:90vh;overflow:auto">'+
+      '<b style="font-size:18px">⭐ قيّم رحلتك</b>'+
+      '<div class="mut" style="margin-top:6px;line-height:1.8">'+nxEsc(t.from||'')+' ← '+nxEsc(t.to||'')+'<br>'+dstr(t.date)+' · '+nxEsc(t.captain||'')+' · عربية '+nxEsc(t.plate||'')+'</div>'+
+      '<div style="text-align:center;margin:14px 0 6px;font-size:34px;letter-spacing:6px;cursor:pointer" dir="ltr">'+
+        [1,2,3,4,5].map(function(i){return '<span onclick="rateSet('+i+')" style="color:'+(i<=RT.stars?'#f59e0b':'#cbd5e1')+'">★</span>'}).join('')+'</div>'+
+      '<div class="mut" style="text-align:center;font-size:13px">'+(RT.stars?['','ضعيف جدًا','ضعيف','مقبول','جيد','ممتاز'][RT.stars]:'اضغط على النجوم')+'</div>'+
+      (RT.stars?'<label style="margin-top:12px;display:block;color:#334155;font-size:14px">'+label+'</label><div>'+tagHtml+'</div>':'')+
+      '<label style="margin-top:12px;display:block;color:#334155;font-size:14px">تعليق (اختياري)</label><textarea id="rtc" rows="2" placeholder="اكتب ملاحظتك…" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font-size:14px;background:#fff;color:#0f172a"></textarea>'+
+      '<label style="display:flex;gap:8px;align-items:center;margin-top:10px;color:#0f172a"><input type="checkbox" id="rtr" style="width:auto" '+(RT.report?'checked':'')+' onchange="RT.report=this.checked;rateDraw()"> عايز تبلّغ عن مشكلة</label>'+
+      (RT.report?'<textarea id="rtn" rows="2" placeholder="اكتب المشكلة…"></textarea>':'')+
+      '<button style="width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:#0e7490;color:#fff;font-size:16px;font-weight:700" onclick="rateSubmit()">إرسال التقييم</button>'+
+      '<button style="width:100%;margin-top:8px;padding:12px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#0f172a;font-size:14px" onclick="rateClose()">لاحقًا</button>'+
+      '</div></div>';
+  };
+  window.rateSubmit=async function(){
+    if(!RT.stars)return toast('اختار عدد النجوم الأول');
+    var c=document.getElementById('rtc'),n=document.getElementById('rtn');
+    var body={p_trip:RT.open,p_stars:RT.stars,p_tags:Object.keys(RT.tags).filter(function(k){return RT.tags[k]}),
+      p_comment:c?c.value.trim():'',p_reported:!!RT.report,p_report_note:n?n.value.trim():''};
+    var r=await custRpc('mb_rating_submit',body);
+    if(!r.ok||!r.data||!r.data.ok){
+      var er=(r.data&&r.data.error)||'';
+      if(er=='already'){rateClose();await ratePendLoad();render();return toast('انت قيّمت الرحلة دي قبل كده')}
+      return toast('تعذر إرسال التقييم — جرّب تاني');
+    }
+    rateClose();await ratePendLoad();render();
+    toast('شكرًا لتقييمك ⭐');
+  };
+
+  /* ---------- الكابتن: تقييماتي (بدون أي بيانات عن العميل) ---------- */
+  window.rateMine=async function(){
+    var e=document.getElementById('rtmv');if(!e){e=document.createElement('div');e.id='rtmv';document.body.appendChild(e)}
+    e.setAttribute('style','position:fixed;inset:0;z-index:9999');
+    e.innerHTML='<div style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:grid;place-items:center;padding:14px"><div class="card" style="background:#fff;color:#0f172a;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 10px 40px #0006;padding:14px;max-width:440px;width:100%;margin:0;max-height:88vh;overflow:auto"><b>⭐ تقييماتي</b><div class="mut">بنحسب…</div></div></div>';
+    var r=await rpc('mb_rating_mine',{});
+    var d=(r&&r.ok&&r.data&&r.data.ok)?r.data:{count:0,avg:0};
+    var bars=[5,4,3,2,1].map(function(k){
+      var n=d['s'+k]||0,tot=d.count||0,w=tot?Math.round(n/tot*100):0;
+      return '<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><small style="width:14px">'+k+'</small><div class="bar" style="flex:1"><i style="width:'+w+'%"></i></div><small class="mut" style="width:28px;text-align:end">'+n+'</small></div>';
+    }).join('');
+    var com=(d.comments||[]).map(function(c){
+      return '<div class="li" style="border-top:1px solid #e5e7eb;padding:8px 0"><div><b>'+starStr(c.stars,14)+'</b>'+
+        ((c.tags&&c.tags.length)?'<small>'+c.tags.map(function(t){return nxEsc(t)}).join(' · ')+'</small>':'')+
+        (c.text?'<small>«'+nxEsc(c.text)+'»</small>':'')+'</div><div style="text-align:end"><small class="mut">'+(c.m||'')+'</small></div></div>';
+    }).join('');
+    e.setAttribute('style','position:fixed;inset:0;z-index:9999');
+    e.innerHTML='<div style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:grid;place-items:center;padding:14px"><div class="card" style="background:#fff;color:#0f172a;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 10px 40px #0006;padding:14px;max-width:440px;width:100%;margin:0;max-height:88vh;overflow:auto">'+
+      '<b style="font-size:18px">⭐ تقييماتي</b>'+
+      '<div class="kpi" style="margin-top:10px"><div><small>المتوسط</small><b>'+(d.avg||0)+'</b></div><div><small>عدد التقييمات</small><b>'+(d.count||0)+'</b></div></div>'+
+      (d.count?('<div style="margin-top:10px">'+bars+'</div>'):'<div class="mut" style="margin-top:10px">لسه مفيش تقييمات.</div>')+
+      (com?'<h2 style="font-size:16px;margin-top:14px">ملاحظات العملاء</h2>'+com:'')+
+      '<div class="mut" style="margin-top:10px;font-size:12px">الملاحظات دي من غير أي بيانات عن العميل.</div>'+
+      '<button class="btn o" style="margin-top:10px" onclick="document.getElementById(\'rtmv\').remove()">إغلاق</button>'+
+      '</div></div>';
+  };
+
+  /* ---------- المالك: لوحة تقييم الكباتن ---------- */
+  window.rateBoot=async function(){
+    var g=function(id){var e=document.getElementById(id);return e?e.value:''};
+    RT.from=g('rtf');RT.to=g('rtt');RT.cap=g('rtc1');RT.type=g('rtt1');
+    var r1=await rpc('mb_rating_stats',{p_from:RT.from||null,p_to:RT.to||null,p_captain:RT.cap||null});
+    RT.stats=(r1&&r1.ok&&r1.data&&r1.data.ok)?r1.data.rows:[];
+    var r2=await rpc('mb_rating_list',{p_from:RT.from||null,p_to:RT.to||null,p_captain:RT.cap||null,p_type:RT.type||null});
+    RT.list=(r2&&r2.ok&&r2.data&&r2.data.ok)?r2.data.rows:[];
+    if(typeof ogo==='function')ogo();
+  };
+  window.rateV=function(){
+    if(!RT.stats)rateBoot();
+    var caps=[['','كل الكباتن']].concat((D.emp||[]).filter(function(e){return e.r=='سائق'}).map(function(e){return [e.id,e.n]}));
+    var head='<h2>⭐ تقييم الكباتن</h2>'+
+      '<div class="card"><div class="g2"><div><label>من تاريخ</label><input type="date" id="rtf" value="'+RT.from+'" onchange="rateBoot()"></div>'+
+      '<div><label>إلى تاريخ</label><input type="date" id="rtt" value="'+RT.to+'" onchange="rateBoot()"></div>'+
+      '<div><label>الكابتن</label><select id="rtc1" onchange="rateBoot()">'+caps.map(function(c){return '<option value="'+c[0]+'" '+(RT.cap==c[0]?'selected':'')+'>'+nxEsc(c[1])+'</option>'}).join('')+'</select></div>'+
+      '<div><label>نوع الرحلة</label><select id="rtt1" onchange="rateBoot()"><option value="">الكل</option><option value="ذهاب" '+(RT.type=='ذهاب'?'selected':'')+'>ذهاب</option><option value="عودة" '+(RT.type=='عودة'?'selected':'')+'>عودة</option></select></div></div></div>';
+    var rows=(RT.stats||[]);
+    var cards=rows.map(function(r){
+      var bars=[5,4,3,2,1].map(function(k){
+        var n=r['s'+k]||0,tot=r.count||0,w=tot?Math.round(n/tot*100):0;
+        return '<div style="display:flex;gap:8px;align-items:center;margin:2px 0"><small style="width:14px">'+k+'</small><div class="bar" style="flex:1"><i style="width:'+w+'%"></i></div><small class="mut" style="width:26px;text-align:end">'+n+'</small></div>';
+      }).join('');
+      var trend=(r.monthly||[]).map(function(m){return '<span class="badge" style="margin:2px">'+m.m+' · '+m.avg+' ('+m.n+')</span>'}).join('');
+      var com=(r.comments||[]).slice(0,6).map(function(c){
+        return '<div class="li" style="border-top:1px solid #e5e7eb;padding:6px 0"><div><b>'+starStr(c.stars,13)+'</b> '+(c.reported?'<span class="badge r">إبلاغ</span>':'')+
+          ((c.tags&&c.tags.length)?'<small>'+c.tags.map(function(t){return nxEsc(t)}).join(' · ')+'</small>':'')+
+          (c.text?'<small>«'+nxEsc(c.text)+'»</small>':'')+(c.note?'<small style="color:#b91c1c">'+nxEsc(c.note)+'</small>':'')+
+          '</div><div style="text-align:end"><small class="mut">'+dstr(c.at)+'</small></div></div>';
+      }).join('');
+      return '<div class="card"><div class="li" style="border:0;padding:0"><div><b>'+nxEsc(r.name)+'</b><small>'+(r.count||0)+' تقييم · '+(r.reports||0)+' إبلاغ · '+(r.low||0)+' تقييم ٣ نجوم أو أقل</small></div>'+
+        '<div style="text-align:end"><b style="font-size:20px">'+(r.avg||0)+'</b><br>'+starStr(Math.round(r.avg||0),13)+'</div></div>'+
+        '<div style="margin-top:8px">'+bars+'</div>'+(trend?'<div style="margin-top:8px">'+trend+'</div>':'')+
+        (com?'<div style="margin-top:8px">'+com+'</div>':'')+'</div>';
+    }).join('')||'<div class="card mut" style="text-align:center">مفيش تقييمات في الفترة دي</div>';
+    var list=(RT.list||[]).map(function(x){
+      return '<div class="li" style="border-top:1px solid #e5e7eb;padding:8px 0"><div><b>'+nxEsc(x.captain||'')+'</b> '+starStr(x.stars,13)+' '+(x.reported?'<span class="badge r">إبلاغ</span>':'')+
+        '<small>'+nxEsc(x.from||'')+' ← '+nxEsc(x.to||'')+' · '+(x.date||'')+' · '+(x.type||'')+'</small>'+
+        ((x.tags&&x.tags.length)?'<small>'+x.tags.map(function(t){return nxEsc(t)}).join(' · ')+'</small>':'')+
+        (x.comment?'<small>«'+nxEsc(x.comment)+'»</small>':'')+'</div><div style="text-align:end"><small class="mut">'+dstr(x.at)+'</small></div></div>';
+    }).join('');
+    return head+cards+'<h2 style="font-size:17px">📋 كل التقييمات</h2><div class="card">'+(list||'<div class="mut">مفيش تقييمات</div>')+'</div>';
+  };
+
+  (function(){var st=document.createElement('style');st.textContent='#rtov .bar,#rtmv .bar{display:block;background:#e5e7eb;height:10px;border-radius:6px;overflow:hidden;flex:1}#rtov .bar i,#rtmv .bar i{display:block;height:100%;background:#0e7490}#rtmv .kpi{display:flex;gap:12px;margin-top:10px}#rtmv .kpi>div{background:#f1f5f9;border-radius:10px;padding:8px 12px;text-align:center;flex:1}#rtmv .kpi small{display:block;color:#64748b;font-size:12px}#rtmv .kpi b{font-size:20px;color:#0f172a}#rtmv .btn{display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#0f172a;font-size:14px;text-align:center;margin-top:12px}#rtmv .mut,#rtov .mut{color:#64748b;font-size:13px}#rtmv .li{border-top:1px solid #e5e7eb;padding:8px 0}';document.head.appendChild(st)})();
+  try{V.rate=window.rateV}catch(e){}
+  /* العميل: بانر التقييم فوق شاشة «تذاكري» */
+  (function(){
+    var r=window.render;
+    if(typeof r!=='function')return;
+    window.render=function(){
+      var out=r.apply(this,arguments);
+      try{
+        if(typeof S!=='undefined'&&S.v==='mine'&&typeof CUST!=='undefined'&&CUST){
+          if(RT.pend===null){ratePendLoad().then(function(){try{render()}catch(e){}})}
+          else if(RT.pend.length){
+            var app=document.getElementById('app');
+            if(app&&app.innerHTML.indexOf('قيّم رحلتك')<0){
+              var d=document.createElement('div');d.innerHTML=ratePendCard();
+              var first=app.querySelector('.wrap')||app;
+              first.insertBefore(d.firstChild,first.firstChild);
+            }
+          }
+        }
+      }catch(e){}
+      return out;
+    };
+  })();
+
+  /* الكابتن: كارت «تقييماتي» في الرئيسية */
+  (function(){
+    var h=window.drHome;
+    if(typeof h!=='function')return;
+    window.drHome=function(){
+      var s=h.apply(this,arguments);
+      return s+'<div class="card" style="margin-top:10px"><div class="li" style="border:0;padding:0"><div><b>⭐ تقييماتي</b><small>متوسط تقييم العملاء وملاحظاتهم</small></div><div style="text-align:end"><button class="btn s o" onclick="rateMine()">عرض</button></div></div></div>';
+    };
   })();
 })();
 </script>
