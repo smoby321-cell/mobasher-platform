@@ -1,0 +1,67 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>تنضيف الكود — معاينة</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:#111827;font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.6}
+.wrap{max-width:460px;margin:0 auto;padding:14px 12px 34px}
+h1{font-size:19px;margin:2px 0 4px;font-weight:800}
+.sub{color:#6b7280;font-size:12.5px;margin-bottom:12px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;margin:10px 0}
+.card h2{font-size:15px;margin:0 0 8px;font-weight:800;display:flex;align-items:center;gap:6px}
+.num{background:#0f766e;color:#fff;border-radius:8px;font-size:11.5px;padding:1px 7px;font-weight:700}
+.kpi{display:flex;gap:8px;margin:6px 0 2px}
+.kpi div{flex:1;background:#f9fafb;border:1px solid #eef0f2;border-radius:10px;padding:7px;text-align:center}
+.kpi b{display:block;font-size:16px}
+.kpi small{color:#6b7280;font-size:11px}
+ul{margin:4px 0 2px;padding-right:18px;font-size:13.5px}li{margin:5px 0}
+code{background:#f3f4f6;border-radius:5px;padding:0 4px;font-size:12px;direction:ltr;display:inline-block}
+.ok{color:#065f46;font-weight:700}.warn{color:#92400e;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:5px 4px;border-bottom:1px solid #f0f1f3;text-align:right}
+th{color:#6b7280;font-size:11.5px}
+tr:last-child td{border-bottom:0}
+.note{font-size:12px;color:#6b7280;margin-top:6px}
+.foot{text-align:center;color:#9ca3af;font-size:11.5px;margin-top:14px}
+</style></head><body><div class="wrap">
+<h1>تنضيف الكود — معاينة</h1>
+<div class="sub">شيل الديمو والنسخ الميتة. الصفحة دي معاينة بس: <b>مفيش أي نشر على المباشر</b>، والنسخة الشغالة زي ما هي.</div>
+
+<div class="card"><h2><span class="num">1</span> الحجم</h2>
+<div class="kpi"><div><b>635,378</b><small>قبل (بايت)</small></div><div><b>626,730</b><small>بعد (بايت)</small></div><div><b>8,648</b><small>اتشال (−1.4%)</small></div></div>
+<div class="note">39 سطر اتشالوا من 5,842. مفيش أي تغيير في الشكل ولا في الشغل.</div></div>
+
+<div class="card"><h2><span class="num">2</span> اللي اتشال بالظبط</h2>
+<b>أ) بيانات الديمو الوهمية</b>
+<ul>
+<li>3 عربيات وهمية + 5 كباتن وهميين + 4 خطوط + 6 حجوزات تجريبية، والكود اللي كان بيزرعهم كل مرة.</li>
+</ul>
+<b>ب) لوحة الإدارة القديمة (مش مربوطة بأي زرار)</b>
+<ul>
+<li><code>admin</code> و<code>atab</code> وشاشاتها، وأزرارها <code>addTrip</code> <code>edP</code> <code>delT</code> <code>tgV</code> <code>addV</code> <code>addD</code> <code>addSt</code>، ومعاهم <code>rev</code> و<code>bars</code>.</li>
+<li>سطر <code>admin</code> من خريطة الشاشات في <code>render</code>.</li>
+</ul>
+<b>ج) نسخ ميتة</b>
+<ul>
+<li><code>mineOld</code> (نسخة قديمة من تذاكري)، <code>genTrips0</code>، <code>fullcar</code>، <code>capNames</code>، <code>capName</code>، <code>checkClose</code> (فاضي)، <code>waitFor</code>، <code>stSelBox</code>، <code>carOf</code>، <code>uname</code>، <code>isOnline</code>، <code>LOGOIMG</code>.</li>
+<li><code>cancelB</code> القديمة — اللي تحت هي الشغالة.</li>
+</ul></div>
+
+<div class="card"><h2><span class="num">3</span> الاختبار قبل أي نشر</h2>
+<div class="note" style="margin:0 0 6px">شغّلت نفس الفحص على المعاينة وعلى المباشر وقارنت النتيجة سطر بسطر.</div>
+<table><thead><tr><th>الجلسة</th><th>النتيجة</th></tr></thead><tbody>
+<tr><td>عميل (بدون دخول)</td><td class="ok">الرئيسية · البحث · الرحلة · الحجز · المواعيد · الأخبار · البروفايل — مطابقة للمباشر بالحرف</td></tr>
+<tr><td>مالك (جلسة حقيقية)</td><td class="ok">11 تبويب + جدول المواعيد + 476 رحلة + 20 موظف — مطابقة بالحرف</td></tr>
+<tr><td>موظف حجز (حساب حقيقي)</td><td class="ok">دخول · جدول المواعيد · الكشف · الحجز السريع · الصلاحيات — مطابقة بالحرف</td></tr>
+</tbody></table>
+<div class="note">canSched موجود وشغال في التلاتة. حساب الموظف التجريبي اتحذف بعد الاختبار والموظفين رجعوا 20.</div></div>
+
+<div class="card"><h2><span class="num">4</span> سيبته وذكرته بدل ما أشيله</h2>
+<ul>
+<li><code>tripv</code> و<code>drLogin</code>: مكررين مرتين، التانية بتغطي الأولى — مش متأكد أنهي واحدة الشغالة، فسيبتهم.</li>
+<li><code>monthForm</code> · <code>psel</code> · <code>blank</code> · <code>totalRow</code>: مش لاقي لهم استخدام بس فيهم شك.</li>
+<li><code>timesv</code> · <code>newsv</code> · <code>waitv</code>: موجودين في خريطة الشاشات بس مفيش زرار بيوصلهم.</li>
+</ul></div>
+
+<div class="card"><h2><span class="num">5</span> ملاحظة مش من التنضيف</h2>
+<div class="note" style="margin:0">تبويب <code>sched</code> جوه شاشة الموظف بيرجع خطأ <span dir="ltr">V[OS.tab] is not a function</span>. ده موجود في المباشر كمان قبل التنضيف — مش منه، ومحتاج بند لوحده.</div></div>
+
+<div class="foot">معاينة — مش منشور · النسخة الشغالة زي ما هي</div>
+</div></body></html>
