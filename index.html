@@ -278,6 +278,16 @@
 :root:not([data-theme="light"]) .stn.warn *{color:#5b3d05!important}
 :root:not([data-theme="light"]) .tabs .on{color:var(--foreground)}
 </style>
+<style id="v28-time">
+#tft,#tfa{font-size:19px;font-weight:800}
+.tph{margin-top:5px;font-size:15px;font-weight:800;color:var(--tx);min-height:18px}
+.tph b{color:var(--sky-deep)}
+</style>
+<script>
+function tpWords(v){const a=String(v||'').split(':');const H=+a[0],M=+a[1];if(isNaN(H))return '';const ap=H<12?'صباحًا':'مساءً';const h=H%12||12;return h+':'+String(isNaN(M)?0:M).padStart(2,'0')+' <b>'+ap+'</b>'}
+function tpHint(id){const el=document.getElementById(id);const lb=document.getElementById(id+'_h');if(!el||!lb)return;lb.innerHTML=tpWords(el.value)}
+function timeF(l,id,v){const val=v||'';return '<div><label>'+l+'</label><input id="'+id+'" type="time" value="'+val+'" onchange="tpHint(\''+id+'\')"><div class="tph" id="'+id+'_h">'+tpWords(val)+'</div></div>'}
+</script>
 </head>
 <body>
 <style id="ui-slim">.cu .hdcta,.cu .nav{display:none!important}.cu #cuft{padding-bottom:24px!important}</style><div id="almobasher-root" dir="rtl"><div class="cu" id="cuw"><header><div class="hd"><img class="lgimg" data-logo alt="المباشر تراڤيل"><div><b>المباشر تراڤيل</b><small>AL MOBASHER TRAVEL</small></div><span style="flex:1"></span><div class="thm" role="group" aria-label="وضع العرض"><button type="button" data-th="light" title="فاتح" aria-label="فاتح"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button><button type="button" data-th="dark" title="داكن" aria-label="داكن"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button type="button" data-th="auto" title="تلقائي مع النظام" aria-label="تلقائي"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></button></div><button class="avatar" id="avBtn" onclick="avTap()" aria-label="حسابي"></button><button class="back" id="bk" onclick="back()" style="display:none">رجوع ›</button><button class="hdcta" id="hdcta" onclick="cuBook()">احجز</button><button class="hdmenu" id="hdmenu" onclick="cuMenu(1)" aria-label="القائمة" aria-expanded="false" aria-controls="cush"><span></span><span></span><span></span></button></div></header><div id="app"></div><div id="cuft"></div><nav class="nav" id="nav" aria-label="التنقل الرئيسي"></nav><div id="toast"></div><div class="cush" id="cush" aria-hidden="true"><div class="cush-bd" onclick="cuMenu(0)"></div><div class="cush-p" role="dialog" aria-modal="true" aria-label="القائمة"><div class="cush-h"><b>القائمة</b><button class="cush-x" onclick="cuMenu(0)" aria-label="إغلاق">✕</button></div><button class="cush-i" onclick="cuGo('home')"><b>🏠</b><span>الرئيسية</span></button><button class="cush-i" id="cushSched" onclick="cuGo('sched')"><b>🗓</b><span>مواعيد الرحلات</span></button><button class="cush-i" onclick="cuGo('times')"><b>🕒</b><span>مواعيدنا</span></button><button class="cush-i" onclick="cuGo('news')"><b>📰</b><span>الأخبار</span></button><button class="cush-i" onclick="cuGo('mine')"><b>🎫</b><span>تذاكري</span></button><button class="cush-i" id="cushAcct" onclick="cuGo('login')"><b>👤</b><span>دخول / حساب جديد</span></button><button class="cush-i" onclick="cuGo('call')"><b>📞</b><span>أرقام الحجز والتواصل</span></button><div class="cush-sep"></div><button class="cush-i" id="cushStaff" onclick="cuMenu(0);openStaff()"><b>🖥️</b><span id="cushStaffTxt">دخول الموظفين</span></button></div></div></div>
@@ -3231,7 +3241,7 @@ function refStops(){const box=document.getElementById('tfstops');if(!box)return;
 function tripForm(){const e=OS.form===1?null:D.trips.find(x=>x.id==OS.form);const F=(OS.tmp.form||{}),dr=D.emp.filter(x=>x.r=='سائق').map(x=>[x.id,x.n]),cl=[...new Set([...D.emp.filter(x=>x.r=='حجز').map(x=>x.n),'المالك'])];
 return`<div class="card"><b>${e?'✏️ تعديل الرحلة':'＋ رحلة جديدة'}</b><div class="mut" style="margin:4px 0 10px">${e?'عدّل اللي تحبه واحفظ.':'املا بيانات الرحلة مرة واحدة — ولو بتتكرر اختار المدة من تحت.'}</div>
 <b style="display:block;margin:10px 0 6px">🛣 الخط والمواعيد</b>
-<div class="g2">${cityPick('tff',e?e.from:(F.tff||null),0)}${cityPick('tfo',e?e.to:(F.tfo||null),1)}${f('التاريخ','tfd','date',e?e.date:(F.tfd||OS.tf),'onchange="repRefresh()"')}${OS.user.role=='owner'?`<div><label>نوع الرحلة</label>${sel('tftype',[['ذهاب','ذهاب'],['عودة','عودة']],(e&&e.type)||F.tftype||'ذهاب')}</div>`:'<div></div>'}${f('موعد التحرك','tft','time',e?e.time:(F.tft||'07:00'))}${f('موعد الوصول','tfa','time',e?e.arr||'':(F.tfa||''))}</div>
+<div class="g2">${cityPick('tff',e?e.from:(F.tff||null),0)}${cityPick('tfo',e?e.to:(F.tfo||null),1)}${f('التاريخ','tfd','date',e?e.date:(F.tfd||OS.tf),'onchange="repRefresh()"')}${OS.user.role=='owner'?`<div><label>نوع الرحلة</label>${sel('tftype',[['ذهاب','ذهاب'],['عودة','عودة']],(e&&e.type)||F.tftype||'ذهاب')}</div>`:'<div></div>'}${timeF('موعد التحرك','tft',e?e.time:(F.tft||'07:00'))}${timeF('موعد الوصول','tfa',e?e.arr||'':(F.tfa||''))}</div>
 ${f('📍 مكان التحرك بالتحديد (أي مكان)','tfp','text',e?e.at||'':(F.tfp||''),'placeholder="مثال: أمام ... / موقف ..."')}
 ${stopsPick(e?e.stops:(F.stops||[]),e?e.from:(F.tff||null),e?e.to:(F.tfo||null))}
 <b style="display:block;margin:12px 0 6px">🚐 العربية والكابتن</b>
@@ -4646,7 +4656,7 @@ setInterval(()=>{if(document.hidden)return;
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-const BUILD='2026-12-25-0825';/*BUILD:2026-12-25-0825*/
+const BUILD='2026-12-25-0835';/*BUILD:2026-12-25-0835*/
 if('serviceWorker' in navigator){addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
