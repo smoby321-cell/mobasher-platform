@@ -3063,7 +3063,15 @@ function routeRestore(){try{if(!OS.user)return false;const r=routeRead();
  if(!tabOk()){OS.tab='trips';OS.tid=null}
  return true}catch(e){return false}}
 function routeClear(){try{ROUTE_LAST='';localStorage.removeItem(ROUTE_KEY);if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
-function ogo(){updBadge();if(OS.user&&!tabOk())OS.tab='trips';const y=scrollY;oapp.innerHTML=(OS.user?subBack()+V[OS.tab]():loginV())+modalHtml()+dlgHtml();onav.innerHTML=!OS.user?'':TABS.filter(t=>can(t[3])).map(t=>`<button class="${OS.tab==t[0]||(t[0]=='more'&&['gps','cities','fares','perms','contacts','black','log','org','cust','news','cars','rate'].includes(OS.tab))?'on':''}" onclick="OS.tab='${t[0]}';OS.tid=null;OS.eid=null;ogo();scrollTo(0,0)"><b>${t[1]}${t[0]=='msgs'&&pend()?`<sup style="color:var(--bad)"> ${pend()}</sup>`:''}</b>${t[2]}</button>`).join('');applyPerms();snapOps();snapOpsHint();try{if(document.querySelector('img[data-pk]'))pkPhotos()}catch(e){}if(OS.tab!='gps')scrollTo(0,y);routeSave()}
+/* v26: احفظ قيم فورم الرحلة قبل أي إعادة رسم — التكرار/التاريخ/الصورة ميمسحوش اللي اتعبّى */
+function snapForm(){try{if(OS.form!==1)return;const g=id=>{const el=document.getElementById(id);return el?el.value:null};const f={};
+ ['tff','tfo','tfd','tft','tfa','tfp','tfvt','tfpl','tfdr','tftype'].forEach(id=>{const v=g(id);if(v!==null&&v!=='')f[id]=v});
+ const cf=document.getElementById('tfcf'),pb=document.getElementById('tfpub');
+ if(cf)f.tfcf=cf.checked; if(pb)f.tfpub=pb.checked;
+ const st=[...document.querySelectorAll('.tfst:checked')].map(x=>x.value); if(st.length||document.querySelector('.tfst'))f.stops=st;
+ if(OS.tmp&&OS.tmp.carImg)f.carImg=OS.tmp.carImg;
+ if(Object.keys(f).length)OS.tmp.form=f}catch(e){}}
+function ogo(){snapForm();updBadge();if(OS.user&&!tabOk())OS.tab='trips';const y=scrollY;oapp.innerHTML=(OS.user?subBack()+V[OS.tab]():loginV())+modalHtml()+dlgHtml();onav.innerHTML=!OS.user?'':TABS.filter(t=>can(t[3])).map(t=>`<button class="${OS.tab==t[0]||(t[0]=='more'&&['gps','cities','fares','perms','contacts','black','log','org','cust','news','cars','rate'].includes(OS.tab))?'on':''}" onclick="OS.tab='${t[0]}';OS.tid=null;OS.eid=null;ogo();scrollTo(0,0)"><b>${t[1]}${t[0]=='msgs'&&pend()?`<sup style="color:var(--bad)"> ${pend()}</sup>`:''}</b>${t[2]}</button>`).join('');applyPerms();snapOps();snapOpsHint();try{if(document.querySelector('img[data-pk]'))pkPhotos()}catch(e){}if(OS.tab!='gps')scrollTo(0,y);routeSave()}
 
 const tkey=(d,f_,t_,h)=>[d,f_,t_,h].join('|'),hhmm=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
 D.cities=D.cities||CITIES.map(c=>({n:c[0],km:c[1],type:'c'}));D.fares=D.fares||{};D.wait=D.wait||[];D.msgs=D.msgs||[];D.news=D.news||[];
@@ -3192,7 +3200,7 @@ function trips(){if(OS.tid)return manifest();
  const pendN=(D.trips||[]).reduce((s,t)=>s+(t.p||[]).filter(x=>x.pv=='pending').length,0);
  const bk=(+(((D.org||{}).bookDays)||0));
 return`${dl()}${ownDash(TD)}${pendN?`<div class="card" style="border:2px solid #f59e0b;background:#fffbeb;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer" onclick="OS.tab='payrev';OS.tid=null;ogo()"><b>💳 ${ar(pendN)} دفعة بانتطار المراجعة</b><span class="badge g">راجع ›</span></div>`:''}
-<h2>🚐 كشوف الرحلات</h2><div class="g2" style="margin-bottom:10px"><button class="btn s o" style="margin:0" data-p="cust_find" onclick="OS.tab='find';ogo()">🔎 بحث عميل</button><button class="btn s" style="margin:0" data-p="trip_add" onclick="OS.tmp.carImg='';OS.rep='one';OS.repDays=[];OS.form=OS.form===1?0:1;ogo()">＋ رحلة جديدة</button></div>
+<h2>🚐 كشوف الرحلات</h2><div class="g2" style="margin-bottom:10px"><button class="btn s o" style="margin:0" data-p="cust_find" onclick="OS.tab='find';ogo()">🔎 بحث عميل</button><button class="btn s" style="margin:0" data-p="trip_add" onclick="OS.tmp.carImg='';OS.rep='one';OS.repDays=[];OS.tmp.form=null;OS.form=OS.form===1?0:1;ogo()">＋ رحلة جديدة</button></div>
 ${(OS.form===1&&can('trip_add'))?tripForm():''}
 <div class="card"><div class="tmode"><button class="${ALL?'on':''}" onclick="OS.tmode='all';ogo()">كل الرحلات (${ar(L.length)})</button><button class="${ALL?'':'on'}" onclick="OS.tmode='day';ogo()">يوم محدد</button></div>${ALL?'':f('عرض رحلات يوم','tf','date',OS.tf,'onchange="OS.tf=this.value;ogo()"')}${dirBar}</div>
 ${tripListHtml(L,ALL,OS.dir,other,nOther)}
@@ -3211,21 +3219,21 @@ function stopsPick(sel0,f0,t0){const L=D.cities.slice().sort((a,b)=>(a.o??0)-(b.
 function refStops(){const box=document.getElementById('tfstops');if(!box)return;const f=document.getElementById('tff'),t=document.getElementById('tfo');
  const keep=[...box.querySelectorAll('.tfst:checked')].map(x=>x.value);
  box.innerHTML=stopsInner(f?f.value:'',t?t.value:'',keep)}
-function tripForm(){const e=OS.form===1?null:D.trips.find(x=>x.id==OS.form),dr=D.emp.filter(x=>x.r=='سائق').map(x=>[x.id,x.n]),cl=[...new Set([...D.emp.filter(x=>x.r=='حجز').map(x=>x.n),'المالك'])];
+function tripForm(){const e=OS.form===1?null:D.trips.find(x=>x.id==OS.form);const F=(OS.tmp.form||{}),dr=D.emp.filter(x=>x.r=='سائق').map(x=>[x.id,x.n]),cl=[...new Set([...D.emp.filter(x=>x.r=='حجز').map(x=>x.n),'المالك'])];
 return`<div class="card"><b>${e?'✏️ تعديل الرحلة':'＋ رحلة جديدة'}</b><div class="mut" style="margin:4px 0 10px">${e?'عدّل اللي تحبه واحفظ.':'املا بيانات الرحلة مرة واحدة — ولو بتتكرر اختار المدة من تحت.'}</div>
 <b style="display:block;margin:10px 0 6px">🛣 الخط والمواعيد</b>
-<div class="g2">${cityPick('tff',e?e.from:null,0)}${cityPick('tfo',e?e.to:null,1)}${f('التاريخ','tfd','date',e?e.date:OS.tf,'onchange="repRefresh()"')}${OS.user.role=='owner'?`<div><label>نوع الرحلة</label>${sel('tftype',[['ذهاب','ذهاب'],['عودة','عودة']],(e&&e.type)||'ذهاب')}</div>`:'<div></div>'}${f('موعد التحرك','tft','time',e?e.time:'07:00')}${f('موعد الوصول','tfa','time',e?e.arr||'':'')}</div>
-${f('📍 مكان التحرك بالتحديد (أي مكان)','tfp','text',e?e.at||'':'','placeholder="مثال: أمام ... / موقف ..."')}
-${stopsPick(e?e.stops:[],e?e.from:null,e?e.to:null)}
+<div class="g2">${cityPick('tff',e?e.from:(F.tff||null),0)}${cityPick('tfo',e?e.to:(F.tfo||null),1)}${f('التاريخ','tfd','date',e?e.date:(F.tfd||OS.tf),'onchange="repRefresh()"')}${OS.user.role=='owner'?`<div><label>نوع الرحلة</label>${sel('tftype',[['ذهاب','ذهاب'],['عودة','عودة']],(e&&e.type)||F.tftype||'ذهاب')}</div>`:'<div></div>'}${f('موعد التحرك','tft','time',e?e.time:(F.tft||'07:00'))}${f('موعد الوصول','tfa','time',e?e.arr||'':(F.tfa||''))}</div>
+${f('📍 مكان التحرك بالتحديد (أي مكان)','tfp','text',e?e.at||'':(F.tfp||''),'placeholder="مثال: أمام ... / موقف ..."')}
+${stopsPick(e?e.stops:(F.stops||[]),e?e.from:(F.tff||null),e?e.to:(F.tfo||null))}
 <b style="display:block;margin:12px 0 6px">🚐 العربية والكابتن</b>
-<label>نوع المركبة</label>${sel('tfvt',Object.keys(VEH).map(k=>[k,VEH[k].n+' ('+seatsOf(k)+' راكب)']),e&&e.vt||'hiace')}
-<label>رقم العربية</label><select id="tfpl" onchange="carPick(this.value)"><option value="">— اختار العربية —</option>${(D.cars||[]).slice().sort((a,b)=>String(a.plate).localeCompare(String(b.plate))).map(c=>`<option value="${escA(c.plate)}" ${e&&e.plate==c.plate?'selected':''}>${escA(c.plate)} — ${VEH[c.vt]?VEH[c.vt].n:''}</option>`).join('')}</select>
+<label>نوع المركبة</label>${sel('tfvt',Object.keys(VEH).map(k=>[k,VEH[k].n+' ('+seatsOf(k)+' راكب)']),(e&&e.vt)||F.tfvt||'hiace')}
+<label>رقم العربية</label><select id="tfpl" onchange="carPick(this.value)"><option value="">— اختار العربية —</option>${(D.cars||[]).slice().sort((a,b)=>String(a.plate).localeCompare(String(b.plate))).map(c=>`<option value="${escA(c.plate)}" ${(e?e.plate:F.tfpl)==c.plate?'selected':''}>${escA(c.plate)} — ${VEH[c.vt]?VEH[c.vt].n:''}</option>`).join('')}</select>
 ${(D.cars&&D.cars.length)?'':'<div class="mut" style="margin-top:6px">مفيش عربيات مسجلة — سجّلها من ☰ المزيد › 🚐 السيارات.</div>'}
-<label>الكابتن</label><select id="tfdr"><option value="">— غير محدد —</option>${D.emp.filter(x=>x.r=='سائق'&&x.active!==false).sort((a,b)=>String(a.n).localeCompare(String(b.n))).map(x=>`<option value="${x.id}" ${e&&e.drv==x.id?'selected':''}>${escA(x.n)}</option>`).join('')}</select>
+<label>الكابتن</label><select id="tfdr"><option value="">— غير محدد —</option>${D.emp.filter(x=>x.r=='سائق'&&x.active!==false).sort((a,b)=>String(a.n).localeCompare(String(b.n))).map(x=>`<option value="${x.id}" ${(e?e.drv:F.tfdr)==x.id?'selected':''}>${escA(x.n)}</option>`).join('')}</select>
 ${imgPick('carImg','صورة السيارة (اختياري)')}
 ${e?'':repBox()}
-<label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:12px"><input type="checkbox" id="tfcf" style="width:auto" ${e&&e.cf===false?'':'checked'}> 🔒 إغلاق الحجز عند اكتمال عدد الرحلة (${capOf(e||{})} راكب)</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:10px"><input type="checkbox" id="tfpub" style="width:auto" ${e&&e.pub===false?'':'checked'}> 🌐 إظهار الرحلة في واجهة العملاء</label>
-<div class="g2"><button class="btn" onclick="saveT()">${e?'حفظ التعديل':'حفظ الرحلة'}</button><button class="btn o" onclick="OS.form=0;OS.rep='one';OS.repDays=[];ogo()">إلغاء</button></div></div>`}
+<label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:12px"><input type="checkbox" id="tfcf" style="width:auto" ${(e?e.cf!==false:(F.tfcf===undefined?true:F.tfcf))?'checked':''}> 🔒 إغلاق الحجز عند اكتمال عدد الرحلة (${capOf(e||{})} راكب)</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:10px"><input type="checkbox" id="tfpub" style="width:auto" ${(e?e.pub!==false:(F.tfpub===undefined?true:F.tfpub))?'checked':''}> 🌐 إظهار الرحلة في واجهة العملاء</label>
+<div class="g2"><button class="btn" onclick="saveT()">${e?'حفظ التعديل':'حفظ الرحلة'}</button><button class="btn o" onclick="OS.form=0;OS.tmp.form=null;OS.rep='one';OS.repDays=[];ogo()">إلغاء</button></div></div>`}
 
 /* ===== إضافة رحلات شهر كامل مرة واحدة ===== */
 /* ===== تكرار الرحلة ===== */
@@ -3366,7 +3374,7 @@ function editTrip(id){OS.tmp.carImg=(D.trips.find(x=>x.id==id)||{}).img||'';OS.f
 function saveT(){const ed=OS.form!==1,t0=ed?D.trips.find(x=>x.id==OS.form):null;if(!can(ed?'trip_edit':'trip_add'))return otoast('ليس لديك صلاحية');const p=($('tfpl')||{}).value||'';if(!p)return otoast('اختار رقم العربية');if(!$('tfd')||!$('tft'))return otoast('حدد التاريخ ووقت التحرك');if(!D.plates.includes(p))D.plates.push(p);
 const v={date:$('tfd'),time:$('tft'),arr:$('tfa'),from:$('tff'),to:$('tfo'),type:((document.getElementById('tftype')||{}).value||'ذهاب'),at:$('tfp').trim(),drv:capVal((document.getElementById('tfdr')||{}).value||''),plate:p,vt:$('tfvt'),clerk:(ed&&t0?t0.clerk:((OS.user&&OS.user.role=='clerk')?OS.user.name:'المالك')),fs:tripFareNow(),fp:tripFareNow(),cf:ck('tfcf'),pub:ck('tfpub'),img:OS.tmp.carImg||''};
 if(ed&&t0){const ok=tkey(t0.date,t0.from,t0.to,t0.time),nk=tkey(v.date,v.from,v.to,v.time);Object.assign(t0,v);D.wait.forEach(w=>{if(w.key==ok)w.key=nk})}else{D.trips.push({id:uid(),own:true,...v,p:[],pk:[]});OS.tf=v.date}
-OS.form=0;OS.tmp.carImg='';save();ogo();{const t1=ed&&t0?t0:D.trips[D.trips.length-1],vs=visStatus(t1);if(vs.startsWith('⚠️'))otoast(vs)}}
+OS.form=0;OS.tmp.form=null;OS.tmp.carImg='';save();ogo();{const t1=ed&&t0?t0:D.trips[D.trips.length-1],vs=visStatus(t1);if(vs.startsWith('⚠️'))otoast(vs)}}
 /* move passenger */
 function mvOpen(pid){OS.mv={pid};ogo()}
 function peOpen(id){OS.pe={id};ogo()}
@@ -4491,7 +4499,7 @@ async function saveT(){const ed=OS.form!==1,t0=ed?D.trips.find(x=>x.id==OS.form)
  if(ed&&t0){const row=tripRow(v);const r=await sb('/rest/v1/mb_trips?id=eq.'+t0.id,{method:'PATCH',headers:{Prefer:'return=representation'},body:row});
   if(!r.ok||!r.data||!r.data.length){otoast(r.status==403||r.status==401?'ليس لديك صلاحية':'تعذر حفظ الرحلة: '+((r.data&&r.data.message)||''));return pullAll(true)}
   const ok=tkey(t0.date,t0.from,t0.to,t0.time),nk=tkey(v.date,v.from,v.to,v.time);D.wait.forEach(w=>{if(w.key==ok)w.key=nk});
-  OS.form=0;OS.tmp.carImg='';OS.rep='one';OS.repDays=[];save();await pullAll(true);ogo();{const t1=D.trips.find(x=>x.id==r.data[0].id),vs=t1&&visStatus(t1);if(vs&&vs.startsWith('⚠️'))otoast(vs)}return}
+  OS.form=0;OS.tmp.form=null;OS.tmp.carImg='';OS.rep='one';OS.repDays=[];save();await pullAll(true);ogo();{const t1=D.trips.find(x=>x.id==r.data[0].id),vs=t1&&visStatus(t1);if(vs&&vs.startsWith('⚠️'))otoast(vs)}return}
  const dates=repDatesFor(v.date);
  if(!dates.length)return otoast('مفيش أيام مطابقة — راجع التاريخ أو أيام الأسبوع');
  const rows=[],skipped=[];
@@ -4504,7 +4512,7 @@ async function saveT(){const ed=OS.form!==1,t0=ed?D.trips.find(x=>x.id==OS.form)
   if(!r.ok||!r.data){otoast(r.status==403||r.status==401?'ليس لديك صلاحية':'تعذر حفظ الرحلات: '+((r.data&&r.data.message)||''));if(okN)await pullAll(true);return}
   okN+=r.data.length;
  }
- OS.form=0;OS.tmp.carImg='';OS.rep='one';OS.repDays=[];OS.tf=v.date;save();await pullAll(true);ogo();
+ OS.form=0;OS.tmp.form=null;OS.tmp.carImg='';OS.rep='one';OS.repDays=[];OS.tf=v.date;save();await pullAll(true);ogo();
  otoast(okN>1?('اتعملت '+ar(okN)+' رحلة'+(skipped.length?(' — و'+ar(skipped.length)+' كانت موجودة قبل كده'):'')):'اتحفظت الرحلة');
 }
 function delTrip(id){if(!can('trip_del'))return otoast('ليس لديك صلاحية');const t=D.trips.find(x=>x.id==id);if(!t)return;ask('حذف رحلة '+t.from+' ← '+t.to+' ('+fd(t.date)+')'+(t.p.length?' وبها '+cnt(t)+' راكب':'')+'؟ لا يمكن التراجع.',async()=>{const r=await sb('/rest/v1/mb_trips?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=representation'}});if(!r.ok||!r.data||!r.data.length){otoast('ليس لديك صلاحية أو تعذر الحذف');return pullAll(true)}logA('حذف رحلة',t.from+'←'+t.to+' '+t.date);if(OS.tid==id)OS.tid=null;await pullAll(true);ogo()})}
@@ -4629,7 +4637,7 @@ setInterval(()=>{if(document.hidden)return;
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-const BUILD='2026-12-25-0635';/*BUILD:2026-12-25-0635*/
+const BUILD='2026-12-25-0645';/*BUILD:2026-12-25-0645*/
 if('serviceWorker' in navigator){addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
