@@ -394,6 +394,18 @@ async function pngSend(id){const t=D.trips.find(x=>x.id==id);if(!t)return;otoast
  try{const fl=new File([b],pngName(t),{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],text:'كشف رحلة '+t.from+' ← '+t.to});return}}catch(e){if(e&&e.name=='AbortError')return}
  if(await saveFile(pngName(t),b)){OS.shDone=id;ogo()}}
 </script>
+<style id="v31-std">
+.std{position:relative}
+.std .stdb{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1.5px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font-size:14px;font-family:inherit;text-align:start;cursor:pointer}
+.std .stdb.on{border-color:var(--sky)}
+.std .stdv{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.std .stda{font-style:normal;opacity:.6}
+.stdbk{position:fixed;inset:0;z-index:60}
+.stdl{position:absolute;inset-inline:0;top:calc(100% + 6px);z-index:61;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:0 20px 44px -20px rgba(0,0,0,.55);max-height:45vh;overflow:auto;padding:4px}
+.stdi{display:block;width:100%;text-align:start;background:transparent;border:0;border-bottom:1px solid var(--bd);padding:12px;font-family:inherit;font-size:14px;color:var(--tx);cursor:pointer}
+.stdi:last-child{border-bottom:0}
+.stdi.on{background:var(--tint);font-weight:800}
+</style>
 </head>
 <body>
 <style id="ui-slim">.cu .hdcta,.cu .nav{display:none!important}.cu #cuft{padding-bottom:24px!important}</style><div id="almobasher-root" dir="rtl"><div class="cu" id="cuw"><header><div class="hd"><img class="lgimg" data-logo alt="المباشر تراڤيل"><div><b>المباشر تراڤيل</b><small>AL MOBASHER TRAVEL</small></div><span style="flex:1"></span><div class="thm" role="group" aria-label="وضع العرض"><button type="button" data-th="light" title="فاتح" aria-label="فاتح"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button><button type="button" data-th="dark" title="داكن" aria-label="داكن"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button><button type="button" data-th="auto" title="تلقائي مع النظام" aria-label="تلقائي"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></button></div><button class="avatar" id="avBtn" onclick="avTap()" aria-label="حسابي"></button><button class="back" id="bk" onclick="back()" style="display:none">رجوع ›</button><button class="hdcta" id="hdcta" onclick="cuBook()">احجز</button><button class="hdmenu" id="hdmenu" onclick="cuMenu(1)" aria-label="القائمة" aria-expanded="false" aria-controls="cush"><span></span><span></span><span></span></button></div></header><div id="app"></div><div id="cuft"></div><nav class="nav" id="nav" aria-label="التنقل الرئيسي"></nav><div id="toast"></div><div class="cush" id="cush" aria-hidden="true"><div class="cush-bd" onclick="cuMenu(0)"></div><div class="cush-p" role="dialog" aria-modal="true" aria-label="القائمة"><div class="cush-h"><b>القائمة</b><button class="cush-x" onclick="cuMenu(0)" aria-label="إغلاق">✕</button></div><button class="cush-i" onclick="cuGo('home')"><b>🏠</b><span>الرئيسية</span></button><button class="cush-i" id="cushSched" onclick="cuGo('sched')"><b>🗓</b><span>مواعيد الرحلات</span></button><button class="cush-i" onclick="cuGo('times')"><b>🕒</b><span>مواعيدنا</span></button><button class="cush-i" onclick="cuGo('news')"><b>📰</b><span>الأخبار</span></button><button class="cush-i" onclick="cuGo('mine')"><b>🎫</b><span>تذاكري</span></button><button class="cush-i" id="cushAcct" onclick="cuGo('login')"><b>👤</b><span>دخول / حساب جديد</span></button><button class="cush-i" onclick="cuGo('call')"><b>📞</b><span>أرقام الحجز والتواصل</span></button><div class="cush-sep"></div><button class="cush-i" id="cushStaff" onclick="cuMenu(0);openStaff()"><b>🖥️</b><span id="cushStaffTxt">دخول الموظفين</span></button></div></div></div>
@@ -2943,7 +2955,7 @@ function sbPanel(){const s=OS.sbe;if(!s)return'';const x=(D.standby||[]).find(y=
  ${f('اسم العميل','sbn','text',escA(x.name))}
  <div class="g2"><div><label>عدد الركاب</label>${sel('sbn_n',Array.from({length:14},(_,i)=>[i+1,i==0?'فرد واحد':i==1?'اثنان':String(i+1)]),x.n)}</div>${f('الأجرة (اختياري)','sbfare','number',escA(String(x.fare||'')))}</div>
  ${f('تليفون 1','sbp1','tel',escA(x.p1||''))}${f('تليفون 2 (اختياري)','sbp2','tel',escA(x.p2||''))}
- ${(()=>{const tr=D.trips.find(z=>z.id==x.tid)||T();const list=tr?tripStations(tr):D.cities.map(c=>c.n);return stSelBox('sbfr','محطة الركوب',list,x.from||(tr?tr.from:''),'')+stSelBox('sbto','محطة الوصول',list,x.to||(tr?tr.to:''),'')})()}
+ ${(()=>{const tr=D.trips.find(z=>z.id==x.tid)||T();const list=tr?tripStations(tr):D.cities.map(c=>c.n);return stDrop('sbfr','محطة الركوب',list,x.from||(tr?tr.from:''),'')+stDrop('sbto','محطة الوصول',list,x.to||(tr?tr.to:''),'')})()}
  <label>ملاحظات</label><textarea id="sbnote" rows="2">${escA(x.note||'')}</textarea>
  <div class="g2"><button class="btn" onclick="sbStSave()">حفظ التعديل</button><button class="btn o" onclick="OS.sbe=null;ogo()">إلغاء</button></div></div>`}
 async function sbStSave(){const s=OS.sbe;if(!s)return;const g=id=>{const e=document.getElementById(id);return e?e.value:''};
@@ -3505,20 +3517,45 @@ function mvOpen(pid){OS.mv={pid};ogo()}
 function peOpen(id){OS.pe={id};ogo()}
 function tripStations(t){const out=[];const push=n=>{if(n&&out.indexOf(n)<0)out.push(n)};push(t.from);const st=(t.stops||[]).filter(Boolean);if(st.length)st.forEach(push);else{try{(typeof between==='function'?between(t.from,t.to):[]).forEach(push)}catch(e){}}push(t.to);return out}
 function stOpts(list,cur){const L=list.slice();if(cur&&L.indexOf(cur)<0)L.unshift(cur);return L.map(n=>'<option value="'+escA(n)+'" '+(n===cur?'selected':'')+'>'+escA(n)+'</option>').join('')}
+var STL={},STOPEN=null;
+function stDrop(id,label,list,cur,onch){
+ STL[id]={list:(list||[]).slice(),onch:onch||''};
+ const v=cur||'';
+ return '<div class="std" id="std_'+id+'"><label>'+label+'</label><input type="hidden" id="'+id+'" value="'+escA(v)+'"><button type="button" class="stdb" onclick="stToggle(\''+id+'\')"><span class="stdv">'+escA(v||'—')+'</span><i class="stda">▾</i></button><div class="stdw"></div></div>'}
+function stClose(id){const w=document.getElementById('std_'+id);if(!w)return;const b=w.querySelector('.stdw');if(b)b.innerHTML='';const t=w.querySelector('.stdb');if(t)t.classList.remove('on')}
+function stToggle(id){const w=document.getElementById('std_'+id);if(!w)return;
+ if(STOPEN===id){stClose(id);STOPEN=null;return}
+ if(STOPEN){stClose(STOPEN);STOPEN=null}
+ const st=STL[id]||{list:[]};const inp=document.getElementById(id);const cur=inp?inp.value:'';
+ const box=w.querySelector('.stdw');if(!box)return;
+ box.innerHTML='<div class="stdbk" onclick="stToggle(\''+id+'\')"></div><div class="stdl">'+(st.list.length?st.list.map(n=>'<button type="button" class="stdi'+(n===cur?' on':'')+'" data-v="'+escA(n)+'">'+escA(n)+'</button>').join(''):'<div class="stdi">لا توجد محطات</div>')+'</div>';
+ box.querySelectorAll('.stdi[data-v]').forEach(b=>b.addEventListener('click',()=>stPick(id,b.getAttribute('data-v'))));
+ const bt=w.querySelector('.stdb');if(bt)bt.classList.add('on');
+ const lst=box.querySelector('.stdl'),onn=box.querySelector('.stdi.on');if(lst&&onn)lst.scrollTop=Math.max(0,onn.offsetTop-70);
+ STOPEN=id}
+function stPick(id,v){const w=document.getElementById('std_'+id),inp=document.getElementById(id);if(!w||!inp)return;
+ inp.value=v;const sp=w.querySelector('.stdv');if(sp)sp.textContent=v;stClose(id);STOPEN=null;
+ const st=STL[id]||{};if(st.onch){try{(new Function(st.onch))()}catch(e){}}}
+function stDropSet(id,list,cur){const st=STL[id];if(!st)return;st.list=(list||[]).slice();
+ const inp=document.getElementById(id);if(!inp)return;
+ let v=cur||inp.value;
+ if(!v||st.list.indexOf(v)<0){if(st.list.length)v=st.list[0]}
+ inp.value=v;const w=document.getElementById('std_'+id),sp=w&&w.querySelector('.stdv');if(sp)sp.textContent=v||'—';
+ if(STOPEN===id)stClose(id);return v}
 function stSelBox(id,label,list,cur,onch){return '<div><label>'+label+'</label><select id="'+id+'"'+(onch?' onchange="'+onch+'"':'')+'>'+stOpts(list,cur)+'</select></div>'}
 function peFareHint(){try{const t=T(),f=document.getElementById('pefr'),to=document.getElementById('peto'),el=document.getElementById('pefh');if(!t||!f||!to||!el)return;
  const n=(+((document.getElementById('pen_n')||{}).value)||1);const auto=paxFare(t,f.value||t.from,to.value||t.to).v*n;
  el.textContent='الأجرة الأوتوماتيك من '+f.value+' ← '+to.value+': '+m(auto)+(n>1?' ('+ar(n)+' أفراد)':'')}catch(e){}}
 function peFromChange(){try{const t=T(),f=document.getElementById('pefr'),to=document.getElementById('peto');if(!t||!f||!to)return;
- const list=tripStations(t),i=Math.max(0,list.indexOf(f.value)),sub=list.slice(i);const cur=to.value;
- to.innerHTML=stOpts(sub,cur);if(sub.indexOf(cur)<0&&sub.length)to.value=sub[0];peFareHint()}catch(e){}}
+ const list=tripStations(t),i=Math.max(0,list.indexOf(f.value)),sub=list.slice(i);
+ stDropSet('peto',sub,to.value);peFareHint()}catch(e){}}
 function pePanel(){const pe=OS.pe;if(!pe)return'';const t=T();const x=t&&t.p.find(p=>p.id==pe.id);if(!x)return'';
  const ws=`<select id="pewa">${[['1','الرقم الأول'],['2','الرقم الثاني'],['0','لا يوجد']].map(kv=>`<option value="${kv[0]}" ${kv[0]==x.wa?'selected':''}>${kv[1]}</option>`).join('')}</select>`;
  return`<div class="card" style="border-color:var(--gold)"><b>✏️ تعديل بيانات ${nxEsc(x.name)}</b>
  ${f('اسم العميل','pen','text',escA(x.name))}
  <div class="g2"><div><label>عدد الركاب</label>${sel('pen_n',Array.from({length:14},(_,i)=>[i+1,i==0?'فرد واحد':i==1?'اثنان':String(i+1)]),x.n)}</div>
  <div data-p="pax_fare">${f('الأجرة (فارغ = تلقائي)','pefare','number',escA(String(x.fare||'')))}</div>
- ${(()=>{const t0=T(),list=tripStations(t0),cur=x.from||t0.from,i=Math.max(0,list.indexOf(cur));return stSelBox('pefr','محطة الركوب',list,cur,'peFromChange()')+stSelBox('peto','محطة الوصول',list.slice(i),x.to||t0.to,'peFareHint()')})()}<div id="pefh" class="mut" style="grid-column:1/-1;font-size:12px">الأجرة الأوتوماتيك من ${escA(x.from||'')} ← ${escA(x.to||'')}: ${m(paxFare(T(),x.from||T().from,x.to||T().to).v*(+x.n||1))}</div>
+ ${(()=>{const t0=T(),list=tripStations(t0),cur=x.from||t0.from,i=Math.max(0,list.indexOf(cur));return stDrop('pefr','محطة الركوب',list,cur,'peFromChange()')+stDrop('peto','محطة الوصول',list.slice(i),x.to||t0.to,'peFareHint()')})()}<div id="pefh" class="mut" style="grid-column:1/-1;font-size:12px">الأجرة الأوتوماتيك من ${escA(x.from||'')} ← ${escA(x.to||'')}: ${m(paxFare(T(),x.from||T().from,x.to||T().to).v*(+x.n||1))}</div>
  ${f('رقم التليفون (1)','pep1','tel',escA(x.p1||''))}${f('رقم التليفون (2)','pep2','tel',escA(x.p2||''))}</div>
  <label>الواتساب على</label>${ws}
  <div class="g2"><div><label>طريقة الدفع</label>${sel('pepay',['لم يدفع','نقدي','كاش (تحويل)'],x.pay)}</div>${f('المبلغ المدفوع','pepd','number',escA(String(x.paid||0)))}</div>
@@ -4771,7 +4808,7 @@ setInterval(()=>{if(document.hidden)return;
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-const BUILD='2026-12-25-0950';/*BUILD:2026-12-25-0950*/
+const BUILD='2026-12-25-1015';/*BUILD:2026-12-25-1015*/
 if('serviceWorker' in navigator){addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
