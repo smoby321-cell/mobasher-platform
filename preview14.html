@@ -1,0 +1,160 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كشف المواعيد — مقترح</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:#111827;font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.55}
+.wrap{max-width:460px;margin:0 auto;padding:14px 12px 34px}
+h1{font-size:20px;margin:2px 0 4px;font-weight:800}
+.sub{color:#6b7280;font-size:12.5px;margin-bottom:12px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;margin:10px 0}
+.card h2{font-size:15.5px;margin:0 0 8px;font-weight:800;display:flex;align-items:center;gap:6px}
+.num{background:#0f766e;color:#fff;border-radius:8px;font-size:11.5px;padding:1px 7px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.chip{font-size:11.5px;padding:3px 8px;border-radius:999px;border:1px solid #d1d5db;color:#374151;background:#fff}
+.chip.pv{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+.chip.sv{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.chip.cv{background:#f3f4f6;color:#4b5563}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:5px 4px;text-align:center;border-bottom:1px solid #f0f1f3}
+th{font-size:11.5px;color:#6b7280;font-weight:700;border-bottom:1px solid #e5e7eb}
+td:first-child,th:first-child{text-align:right;font-weight:600}
+tr:last-child td{border-bottom:0}
+td.pv{color:#065f46;font-weight:700}
+td.sv{color:#92400e;font-weight:700;background:#fffdf5}
+td.cv{color:#6b7280}
+.trip{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f0f1f3;font-size:13.5px}
+.trip:last-child{border-bottom:0}
+.t{font-weight:800;min-width:62px;color:#0f766e}
+.arrow{color:#9ca3af}
+.plate{font-size:11px;color:#6b7280;margin-right:auto;border:1px solid #e5e7eb;border-radius:7px;padding:1px 6px}
+ul{margin:4px 0 2px;padding-right:18px}
+li{margin:6px 0}
+.q{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px}
+.q b{color:#9a3412}
+.plan{font-size:13.5px}
+.plan b{color:#0f766e}
+.note{font-size:12px;color:#6b7280;margin-top:6px}
+.foot{text-align:center;color:#9ca3af;font-size:11.5px;margin-top:14px}
+</style></head><body><div class="wrap">
+<h1>كشف المواعيد — مقترح للمراجعة</h1>
+<div class="sub">مبني على ورق المواعيد اللي بعتّه + الرحلات الشغالة في المنصة دلوقتي. لسه مقترح: مفيش أي تغيير في قاعدة البيانات ولا نشر.</div>
+<div class="chips"><span class="chip pv">أخضر = مقروء من الورق</span>
+<span class="chip sv">أصفر = قراءة مش مؤكدة</span>
+<span class="chip cv">رمادي = مكمّل بالسيمترية</span></div>
+<div class="card"><h2><span class="num">1</span> رحلات اليوم (13 رحلة)</h2>
+<div style="font-size:12.5px;color:#6b7280;margin-bottom:4px">ذهاب</div>
+<div class="trip"><span class="t">6:00</span><span>فاقوس</span><span class="arrow">←</span><span>مطروح</span><span class="plate">6134</span></div>
+<div class="trip"><span class="t">6:00</span><span>فاقوس</span><span class="arrow">←</span><span>الضبعة</span><span class="plate">5269</span></div>
+<div class="trip"><span class="t">7:00</span><span>الزقازيق</span><span class="arrow">←</span><span>الضبعة</span><span class="plate">3461</span></div>
+<div class="trip"><span class="t">7:00</span><span>الزقازيق</span><span class="arrow">←</span><span>رأس الحكمة</span><span class="plate">5949</span></div>
+<div class="trip"><span class="t">7:00</span><span>الزقازيق</span><span class="arrow">←</span><span>العلمين</span><span class="plate">5161</span></div>
+<div class="trip"><span class="t">7:00</span><span>الزقازيق</span><span class="arrow">←</span><span>الضبعة</span><span class="plate">5177</span></div>
+<div class="trip"><span class="t">13:00</span><span>الزقازيق</span><span class="arrow">←</span><span>الضبعة</span><span class="plate">5569</span></div>
+<div class="trip"><span class="t">13:00</span><span>الزقازيق</span><span class="arrow">←</span><span>مطروح</span><span class="plate">5292</span></div>
+<div class="trip"><span class="t">18:00</span><span>الزقازيق</span><span class="arrow">←</span><span>الضبعة</span><span class="plate">5269</span></div>
+<div style="font-size:12.5px;color:#6b7280;margin:10px 0 4px">عودة</div>
+<div class="trip"><span class="t">7:00</span><span>مطروح</span><span class="arrow">←</span><span>الزقازيق</span><span class="plate">4977</span></div>
+<div class="trip"><span class="t">12:00</span><span>رأس الحكمة</span><span class="arrow">←</span><span>الزقازيق</span><span class="plate">5933</span></div>
+<div class="trip"><span class="t">13:00</span><span>مطروح</span><span class="arrow">←</span><span>الزقازيق</span><span class="plate">6134</span></div>
+<div class="trip"><span class="t">21:00</span><span>مطروح</span><span class="arrow">←</span><span>فاقوس</span><span class="plate">5269</span></div>
+</div>
+<div class="card"><h2><span class="num">2</span> توقيت المحطات — ذهاب</h2>
+<table><thead><tr><th>المحطة</th><th>7:00</th><th>13:00</th><th>18:00</th></tr></thead><tbody>
+<tr><td>فاقوس</td><td class="pv">6:00 ص</td><td class="pv">12:00 م</td><td class="pv">5:00 م</td></tr>
+<tr><td>الغابة</td><td class="pv">6:10 ص</td><td class="pv">12:10 م</td><td class="pv">5:10 م</td></tr>
+<tr><td>أبوكبير</td><td class="pv">6:20 ص</td><td class="pv">12:20 م</td><td class="pv">5:20 م</td></tr>
+<tr><td>الفريدية</td><td class="pv">6:35 ص</td><td class="pv">12:35 م</td><td class="pv">5:35 م</td></tr>
+<tr><td>ههيا</td><td class="pv">6:40 ص</td><td class="pv">12:40 م</td><td class="pv">5:40 م</td></tr>
+<tr><td>الزقازيق</td><td class="pv">7:00 ص</td><td class="pv">1:00 م</td><td class="pv">6:00 م</td></tr>
+<tr><td>الزنكلون</td><td class="pv">7:10 ص</td><td class="pv">1:10 م</td><td class="pv">6:10 م</td></tr>
+<tr><td>القراقرة</td><td class="pv">7:15 ص</td><td class="pv">1:15 م</td><td class="pv">6:15 م</td></tr>
+<tr><td>الجديدة</td><td class="pv">7:20 ص</td><td class="pv">1:20 م</td><td class="pv">6:20 م</td></tr>
+<tr><td>منيا القمح</td><td class="pv">7:25 ص</td><td class="pv">1:25 م</td><td class="pv">6:25 م</td></tr>
+<tr><td>شبلنجة</td><td class="pv">7:30 ص</td><td class="pv">1:30 م</td><td class="pv">6:30 م</td></tr>
+<tr><td>بنها</td><td class="pv">7:40 ص</td><td class="pv">1:40 م</td><td class="pv">6:40 م</td></tr>
+<tr><td>الباجور</td><td class="pv">8:05 ص</td><td class="pv">2:05 م</td><td class="pv">7:05 م</td></tr>
+<tr><td>سعدعطية</td><td class="pv">8:10 ص</td><td class="pv">2:10 م</td><td class="pv">7:10 م</td></tr>
+<tr><td>شما</td><td class="pv">8:10 ص</td><td class="pv">2:10 م</td><td class="pv">7:10 م</td></tr>
+<tr><td>بني سلامة</td><td class="pv">8:30 ص</td><td class="pv">2:30 م</td><td class="pv">7:30 م</td></tr>
+<tr><td>السادات</td><td class="pv">8:40 ص</td><td class="pv">2:40 م</td><td class="pv">7:40 م</td></tr>
+<tr><td>قاعدة محمد نجيب</td><td class="pv">9:40 ص</td><td class="pv">3:40 م</td><td class="pv">8:40 م</td></tr>
+<tr><td>العلمين</td><td class="pv">11:10 ص</td><td class="pv">5:10 م</td><td class="pv">10:10 م</td></tr>
+<tr><td>سيدي عبدالرحمن</td><td class="sv">11:30 ص</td><td class="sv">5:30 م</td><td class="sv">10:30 م</td></tr>
+<tr><td>الضبعة</td><td class="sv">11:40 ص</td><td class="sv">5:40 م</td><td class="sv">10:40 م</td></tr>
+<tr><td>زاوية العوام</td><td class="sv">12:00 م</td><td class="sv">6:00 م</td><td class="sv">11:00 م</td></tr>
+<tr><td>فوكا</td><td class="sv">12:10 م</td><td class="sv">6:10 م</td><td class="sv">11:10 م</td></tr>
+<tr><td>رأس الحكمة</td><td class="pv">12:20 م</td><td class="pv">6:20 م</td><td class="pv">11:20 م</td></tr>
+<tr><td>حنيش</td><td class="pv">12:30 م</td><td class="pv">6:30 م</td><td class="pv">11:30 م</td></tr>
+<tr><td>مطروح</td><td class="pv">12:40 م</td><td class="pv">6:40 م</td><td class="pv">11:40 م</td></tr>
+</tbody></table>
+<div class="note">رحلات 6:00 من فاقوس بتوصل الزقازيق 7:00، فمن الزقازيق ورايح نفس مواعيد عمود 7:00.</div>
+</div>
+<div class="card"><h2><span class="num">3</span> التغذية من فاقوس — 6:00</h2>
+<table><thead><tr><th>المحطة</th><th>الوقت</th></tr></thead><tbody>
+<tr><td>فاقوس</td><td class="pv">6:00 ص</td></tr>
+<tr><td>الغابة</td><td class="pv">6:10 ص</td></tr>
+<tr><td>أبوكبير</td><td class="pv">6:20 ص</td></tr>
+<tr><td>الفريدية</td><td class="pv">6:35 ص</td></tr>
+<tr><td>ههيا</td><td class="pv">6:40 ص</td></tr>
+<tr><td>الزقازيق</td><td class="pv">7:00 ص</td></tr>
+</tbody></table></div>
+<div class="card"><h2><span class="num">4</span> توقيت المحطات — عودة</h2>
+<table><thead><tr><th>المحطة</th><th>7:00</th><th>13:00</th><th>21:00</th></tr></thead><tbody>
+<tr><td>مطروح</td><td class="pv">7:00 ص</td><td class="pv">1:00 م</td><td class="pv">9:00 م</td></tr>
+<tr><td>حنيش</td><td class="pv">7:10 ص</td><td class="pv">1:10 م</td><td class="pv">9:10 م</td></tr>
+<tr><td>رأس الحكمة</td><td class="pv">7:20 ص</td><td class="pv">1:20 م</td><td class="pv">9:20 م</td></tr>
+<tr><td>فوكا</td><td class="sv">7:30 ص</td><td class="sv">1:30 م</td><td class="sv">9:30 م</td></tr>
+<tr><td>زاوية العوام</td><td class="sv">7:40 ص</td><td class="sv">1:40 م</td><td class="sv">9:40 م</td></tr>
+<tr><td>الضبعة</td><td class="sv">8:00 ص</td><td class="sv">2:00 م</td><td class="sv">10:00 م</td></tr>
+<tr><td>سيدي عبدالرحمن</td><td class="sv">8:10 ص</td><td class="sv">2:10 م</td><td class="sv">10:10 م</td></tr>
+<tr><td>العلمين</td><td class="pv">8:30 ص</td><td class="pv">2:30 م</td><td class="pv">10:30 م</td></tr>
+<tr><td>قاعدة محمد نجيب</td><td class="pv">10:00 ص</td><td class="pv">4:00 م</td><td class="pv">12:00 ص</td></tr>
+<tr><td>السادات</td><td class="pv">11:00 ص</td><td class="pv">5:00 م</td><td class="pv">1:00 ص</td></tr>
+<tr><td>بني سلامة</td><td class="pv">11:10 ص</td><td class="pv">5:10 م</td><td class="pv">1:10 ص</td></tr>
+<tr><td>شما</td><td class="pv">11:30 ص</td><td class="pv">5:30 م</td><td class="pv">1:30 ص</td></tr>
+<tr><td>سعدعطية</td><td class="pv">11:30 ص</td><td class="pv">5:30 م</td><td class="pv">1:30 ص</td></tr>
+<tr><td>الباجور</td><td class="pv">11:35 ص</td><td class="pv">5:35 م</td><td class="pv">1:35 ص</td></tr>
+<tr><td>بنها</td><td class="pv">12:00 م</td><td class="pv">6:00 م</td><td class="pv">2:00 ص</td></tr>
+<tr><td>شبلنجة</td><td class="pv">12:10 م</td><td class="pv">6:10 م</td><td class="pv">2:10 ص</td></tr>
+<tr><td>منيا القمح</td><td class="pv">12:15 م</td><td class="pv">6:15 م</td><td class="pv">2:15 ص</td></tr>
+<tr><td>الجديدة</td><td class="pv">12:20 م</td><td class="pv">6:20 م</td><td class="pv">2:20 ص</td></tr>
+<tr><td>القراقرة</td><td class="pv">12:25 م</td><td class="pv">6:25 م</td><td class="pv">2:25 ص</td></tr>
+<tr><td>الزنكلون</td><td class="pv">12:30 م</td><td class="pv">6:30 م</td><td class="pv">2:30 ص</td></tr>
+<tr><td>الزقازيق</td><td class="pv">12:40 م</td><td class="pv">6:40 م</td><td class="pv">2:40 ص</td></tr>
+<tr><td>ههيا</td><td class="pv">1:00 م</td><td class="pv">7:00 م</td><td class="pv">3:00 ص</td></tr>
+<tr><td>الفريدية</td><td class="pv">1:05 م</td><td class="pv">7:05 م</td><td class="pv">3:05 ص</td></tr>
+<tr><td>أبوكبير</td><td class="pv">1:20 م</td><td class="pv">7:20 م</td><td class="pv">3:20 ص</td></tr>
+<tr><td>الغابة</td><td class="pv">1:30 م</td><td class="pv">7:30 م</td><td class="pv">3:30 ص</td></tr>
+<tr><td>فاقوس</td><td class="pv">1:40 م</td><td class="pv">7:40 م</td><td class="pv">3:40 ص</td></tr>
+</tbody></table>
+<div class="note">نفس جدول الذهاب معكوس (السيمترية): مطروح 7:00 → الزقازيق 12:40 → فاقوس 13:40.</div>
+</div>
+<div class="card"><h2><span class="num">5</span> محتاج تأكيدك على 4 حاجات</h2>
+<div class="q"><b>1.</b> الصفوف الغربية في كشف الذهاب (العلمين / سيدي عبد الرحمن / الضبعة / زاوية العوام / فوكا) قراءتها مش مؤكدة عندي، حسبت عليها بالسيمترية من العودة. أكدها لو صح.</div>
+<div class="q"><b>2.</b> معنى العلامات: أنا فاهم <b>(X)</b> = الرحلة مش بتوصل المحطة دي، و<b>(—)</b> = مفيش رحلة من المحطة دي. صح كده؟</div>
+<div class="q"><b>3.</b> الملاحظات بتاعتك فيها عودة من مطروح الساعة <b>9:00 ص</b> وعودة من الضبعة <b>11:00 ص</b>، ودي مش موجودة في الرحلات الشغالة. أضيفها كرحلات؟</div>
+<div class="q"><b>4.</b> رحلة <b>21:00 مطروح ← فاقوس</b> متسجلة على العربية <b>5269</b>، ونفس العربية عاملة 6:00 فاقوس←الضبعة و18:00 الزقازيق←الضبعة في نفس اليوم. ده مستحيل، فالعربية غلط في الجدول.</div>
+</div>
+<div class="card plan"><h2><span class="num">6</span> خطة الحجوزات</h2>
+<b>من طرف العميل</b>
+<ul>
+<li>يختار (من / إلى / التاريخ)، والمنصة تطلع الرحلات اللي بتعدّي على المحطتين.</li>
+<li>الترتيب يبقى بـ <b>وقت وصول العربية لمحطته هو</b>، مش وقت قيام الرحلة من الزقازيق: «الزقازيق 7:00 ← بنها 7:40، باقي 12 كرسي».</li>
+<li>لما يختار رحلة، الحجز يتقفل على <b>رقم الرحلة</b> بتاعها، والمقاعد تتخصم من نفس الرحلة.</li>
+<li>المحطة اللي مش ضمن محطات الرحلة متظهرش في نتايج البحث أصلاً.</li>
+</ul>
+<b>من طرف موظف الحجز</b>
+<ul>
+<li>نفس الفلترة + بحث بالاسم أو التليفون، وعرض كل رحلات اليوم اللي بتعدّي على محطة العميل بوقتها.</li>
+<li>يختار الرحلة ← كروكي المقاعد بتاع نفس الرحلة ← يحدد الكرسي.</li>
+<li>لو العميل على محطة بعيدة (بنها / السادات / العلمين) الموظف يشوف وقت مرورها فوراً من غير ما يحسب.</li>
+</ul>
+<b>المطلوب في الجداول (بعد موافقتك)</b>
+<ul>
+<li>إضافة أوقات المحطات: جدول واحد للمواعيد (المسار + كل محطة + الفرق بالدقايق)، وكل رحلة تاخد منه <b>وقت مرورها في كل محطة</b>.</li>
+<li>البحث والترتيب يستخدموا وقت مرور المحطة = وقت القيام + فرق المحطة.</li>
+<li>تنضيف تكرار رحلات 7:00: فعلاً 4 عربيات مختلفة، فكل عربية تبقى رحلة واحدة بوجهة واحدة ومحطاتها الصح.</li>
+<li>تصحيح عربية رحلة 21:00.</li>
+</ul>
+</div>
+<div class="foot">مقترح للمراجعة — مش منشور</div></div></body></html>
