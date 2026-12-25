@@ -3530,7 +3530,7 @@ async function peSave(fareOk){const pe=OS.pe;if(!pe)return;const t=T();const x=t
   if(!r.ok||!r.data||!r.data.ok)return otoast(errMsg(r));
   await pullAll(true);OS.pe=null;save();ogo();otoast('✅ تم تعديل بيانات '+patch.name)};
  await go(false)}
-function movePanel(){if(!OS.mv)return'';const t=T(),x=t&&t.p.find(p=>p.id==OS.mv.pid);if(!x)return'';const d=OS.mv.date||t.date;const L=D.trips.filter(z=>z.id!=t.id&&z.date==d).sort((a,b)=>a.time.localeCompare(b.time));return`<div class="card" data-p="pax_move" style="border-color:var(--gold)"><b>🔁 نقل ${x.name} (${x.n} راكب) من ${t.plate} إلى سيارة أخرى</b><label>تاريخ الرحلة</label><input type="date" id="mvd" value="${d}" onchange="OS.mv.date=this.value;ogo()"><label>الرحلة / السيارة الجديدة — ${L.length?ar(L.length)+" رحلة في التاريخ ده":"مفيش رحلات في التاريخ ده"}</label><select id="mvt">${L.map(z=>`<option value="${z.id}">🚐 ${z.plate} · ${z.from}←${z.to} · ${tm(z.time)} · ${cnt(z)}/${capOf(z)}${capOf(z)-cnt(z)<x.n?" — مش هتستوعب":""}</option>`).join('')||'<option value="">لا توجد رحلات في التاريخ ده</option>'}</select><label>سبب النقل (ملاحظة)</label><textarea id="mvr" rows="2" placeholder="مثال: تعطل السيارة / طلب العميل"></textarea><div class="g2"><button class="btn" onclick="doMove()">تأكيد النقل</button><button class="btn o" onclick="OS.mv=null;ogo()">إلغاء</button></div></div>`}
+function movePanel(){if(!OS.mv)return'';const t=T(),x=t&&t.p.find(p=>p.id==OS.mv.pid);if(!x)return'';const d=OS.mv.date||t.date;const L=D.trips.filter(z=>z.id!=t.id&&z.date==d).sort((a,b)=>a.time.localeCompare(b.time));return`<div class="card" data-p="pax_move" style="border-color:var(--gold)"><b>🔁 نقل ${x.name} (${x.n} راكب) من ${t.plate} إلى سيارة أخرى</b><label>تاريخ الرحلة</label><input type="date" id="mvd" value="${d}" onchange="OS.mv.date=this.value;ogo()"><label>الرحلة / السيارة الجديدة — ${L.length?ar(L.length)+" رحلة في التاريخ ده":"مفيش رحلات في التاريخ ده"}</label><select id="mvt">${L.map(z=>`<option value="${z.id}">🚐 ${z.plate} · ${z.from}←${z.to} · ${tm(z.time)} · ${cnt(z)}/${capOf(z)}${capOf(z)-cnt(z)<x.n?" — مش هتستوعب":""}</option>`).join('')||'<option value="">لا توجد رحلات في التاريخ ده</option>'}</select><div style="font-size:12.5px;font-weight:700;color:var(--tx);margin:2px 0 6px">محطة الراكب دلوقتي: <b>${escA(x.from||t.from)} ← ${escA(x.to||t.to)}</b></div><label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="mvst" style="width:auto" checked> ظبّط محطة الركوب والوصول على خط الرحلة الجديدة</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx)"><input type="checkbox" id="mvfa" style="width:auto"> احسب الأجرة من جديد على خط الرحلة الجديدة</label><label>سبب النقل (ملاحظة)</label><textarea id="mvr" rows="2" placeholder="مثال: تعطل السيارة / طلب العميل"></textarea><div class="g2"><button class="btn" onclick="doMove()">تأكيد النقل</button><button class="btn o" onclick="OS.mv=null;ogo()">إلغاء</button></div></div>`}
 function doMove(){if(!can('pax_move'))return otoast('ليس لديك صلاحية');const t=T(),to=D.trips.find(z=>z.id==$('mvt')),x=t.p.find(p=>p.id==OS.mv.pid),r=$('mvr').trim();if(!to||!x)return otoast('اختر الرحلة الجديدة');if(!r)return otoast('اكتب سبب النقل');if(cnt(to)+x.n>capOf(to))return otoast('الرحلة الجديدة لا تتسع: المتاح '+Math.max(0,capOf(to)-cnt(to)));
 t.p=t.p.filter(p=>p!==x);x.note=(x.note?x.note+' | ':'')+`🔁 نُقل من ${t.plate} (${t.from}←${t.to} ${tm(t.time)}) — السبب: ${r}`;to.p.push(x);notifyWait(t,x.n);if(cnt(to)>=capOf(to)&&to.cf!==false)queueDM(to,'full');OS.mv=null;logA('نقل راكب',x.name+' إلى '+to.plate);askCust(to,x,'move');save();ogo();otoast('تم نقل '+x.name+' ✔')}
 /* customer whatsapp confirmation (asks first) */
@@ -4618,7 +4618,12 @@ function onote(id){if(!can('pax_edit'))return otoast('ليس لديك صلاحي
 function pay(id){if(!can('pax_pay'))return otoast('ليس لديك صلاحية');const x=P(id);askVal('المبلغ المدفوع (المتبقي '+(x.fare-x.paid)+' ج.م)',Math.max(0,x.fare-x.paid),async a=>{if(a&&+a>0){if(await srv('mb_pax_pay',{p_id:id,p_amount:+a,p_method:null})){logA('تسجيل دفع',x.name+' '+a+' ج.م');await pullAll(true);ogo()}}},'number')}
 function delP(id){if(!can('pax_del'))return otoast('ليس لديك صلاحية');ask('حذف العميل من الكشف؟',async()=>{const t=T(),q=t.p.find(z=>z.id==id);if(!q)return;const r=await srv('mb_pax_delete',{p_id:id});if(!r)return;notifyCaptain(t.id,'cancel',q.name+' — '+t.from+' ← '+t.to);await pullAll(true);const t2=D.trips.find(z=>z.id==t.id)||t;const c=notifyWait(t2,q.n);if(c)otoast('💬 جُهّزت '+c+' رسالة لقائمة الانتظار — راجعها من أيقونة 💬');logA('حذف عميل من الكشف',q.name+' — '+t.from+'←'+t.to);ogo()})}
 async function doMove(){if(!can('pax_move'))return otoast('ليس لديك صلاحية');const t=T(),to=D.trips.find(z=>z.id==$('mvt')),x=t.p.find(p=>p.id==OS.mv.pid),rs=$('mvr').trim();if(!to||!x)return otoast('اختر الرحلة الجديدة');if(!rs)return otoast('اكتب سبب النقل');
+ const syncSt=ck('mvst'),syncFa=ck('mvfa');
  const r=await rpc('mb_move',{p_id:x.id,p_to:to.id,p_reason:rs});if(!r.ok||!r.data||!r.data.ok){otoast(r.data&&r.data.error=='full'?'الرحلة الجديدة لا تتسع: المتاح '+(r.data.left??0):errMsg(r));return pullAll(true)}
+ if(syncSt){const f2=to.from,t2=to.to;const patch={from_st:f2,to_st:t2};
+  if(syncFa){const av=paxFare(to,f2,t2).v*(+x.n||1);if(av>0)patch.fare=av}
+  const pr=await srv('mb_pax_edit',{p_id:x.id,p_patch:patch});
+  if(!pr)otoast('اتنقل، بس تعذر تظبيط المحطة/الأجرة — عدّلها من تعديل الحاج')}
  OS.mv=null;await pullAll(true);const to2=D.trips.find(z=>z.id==to.id),x2=to2&&to2.p.find(p=>p.id==x.id),t2=D.trips.find(z=>z.id==t.id);if(t2)notifyWait(t2,x.n);if(to2&&cnt(to2)>=capOf(to2)&&to2.cf!==false)queueDM(to2,'full');logA('نقل راكب',x.name+' إلى '+to.plate);if(x2)askCust(to2,x2,'move');save();ogo();otoast('تم نقل '+x.name+' ✔')}
 async function saveT(){const ed=OS.form!==1,t0=ed?D.trips.find(x=>x.id==OS.form):null;if(!can(ed?'trip_edit':'trip_add'))return otoast('ليس لديك صلاحية');const p=$('tfpl').trim();if(!p)return otoast('اكتب رقم العربية');if(!$('tfd')||!$('tft'))return otoast('حدد التاريخ ووقت التحرك');if(!D.plates.includes(p))D.plates.push(p);
  const v={date:$('tfd'),time:$('tft'),arr:$('tfa'),from:$('tff'),to:$('tfo'),type:((document.getElementById('tftype')||{}).value||'ذهاب'),at:$('tfp').trim(),drv:capVal((document.getElementById('tfdr')||{}).value||''),plate:p,vt:$('tfvt'),clerk:((OS.user&&OS.user.role=='clerk')?OS.user.name:'المالك'),fs:tripFareNow(),fp:tripFareNow(),cf:ck('tfcf'),pub:ck('tfpub'),img:OS.tmp.carImg||'',stops:[...document.querySelectorAll('.tfst:checked')].map(x=>x.value)};
@@ -4691,9 +4696,11 @@ async function drBoard(ref,tid){const t=D.trips.find(z=>z.id==(tid||DR.tid));if(
  scanQAdd(x.ref,t.id);x.st='in';
  return{ok:true,msg:'📴 اتسجل على الموبايل — هيتزامن لما النت يرجع',off:1}}
 async function scanFlush(){if(!navigator.onLine)return 0;const q=SCANQ();let n=0;
- for(const it of q){const t=D.trips.find(z=>z.id==it.tid);if(!t)continue;
-  const x=(t.p||[]).find(p=>String(p.ref||'').trim().toLowerCase()==String(it.ref||'').trim().toLowerCase());if(!x)continue;
-  let ok=false;try{ok=await srv('mb_pax_patch',{p_id:x.id,p_patch:{st:'in'}})}catch(e){ok=false}
+ for(const it of q){const t=D.trips.find(z=>z.id==it.tid);if(!t){scanQDel(it.ref,it.tid);continue}
+   const x=(t.p||[]).find(p=>String(p.ref||'').trim().toLowerCase()==String(it.ref||'').trim().toLowerCase());
+   if(!x){let movedTo=null;for(const z of D.trips){const q2=(z.p||[]).find(p=>String(p.ref||'').trim().toLowerCase()==String(it.ref||'').trim().toLowerCase());if(q2){movedTo=z;break}}
+     scanQDel(it.ref,it.tid);otoast(movedTo?('الراكب '+it.ref+' اتنقل لعربية '+movedTo.plate+' — امسحه من العربية الجديدة'):('الرقم '+it.ref+' مش في الكشف — اتشال من قايمة المسح'));continue}
+   let ok=false;try{ok=await srv('mb_pax_patch',{p_id:x.id,p_patch:{st:'in'}})}catch(e){ok=false}
   if(ok){scanQDel(it.ref,it.tid);n++}else{break}
   await new Promise(z=>setTimeout(z,250))}
  if(n){try{await pullAll(true)}catch(e){};if(DR.user&&DR.tid&&curMode()=='dr')drGo()}
@@ -4764,7 +4771,7 @@ setInterval(()=>{if(document.hidden)return;
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-const BUILD='2026-12-25-1025';/*BUILD:2026-12-25-1025*/
+const BUILD='2026-12-25-1050';/*BUILD:2026-12-25-1050*/
 if('serviceWorker' in navigator){addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
