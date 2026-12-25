@@ -3212,14 +3212,22 @@ function stopsInner(f,t,sel0){sel0=sel0||[];
  if(!(i>-1&&j>-1&&i!==j))return '<div class="mut" style="padding:6px 0">اختار «من» و«إلى» الأول — المحطات اللي بينهم هتظهر هنا.</div>';
  const km0=+(L[i].km||0);
  const SEG=i<j?L.slice(i+1,j):L.slice(j+1,i).reverse();
- return SEG.map(c=>`<label style="display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--tx)"><input type="checkbox" class="tfst" value="${escA(c.n)}" style="width:auto"${sel0.indexOf(c.n)>-1?' checked':''}> ${escA(c.n)} <span class="mut">· ${ar(Math.round(Math.abs((+c.km||0)-km0)))} كم</span></label>`).join('')}
+ return SEG.map(c=>`<label style="display:flex;gap:8px;align-items:center;margin-top:8px;color:var(--tx)"><input type="checkbox" class="tfst" value="${escA(c.n)}" style="width:auto"${sel0.indexOf(c.n)>-1?' checked':''} onchange="stopsCnt()"> ${escA(c.n)} <span class="mut">· ${ar(Math.round(Math.abs((+c.km||0)-km0)))} كم</span></label>`).join('')}
 function stopsPick(sel0,f0,t0){const L=D.cities.slice().sort((a,b)=>(a.o??0)-(b.o??0));
  const f=f0||(L[0]&&L[0].n)||'',t=t0||(L[L.length-1]&&L[L.length-1].n)||'';
  const n=(sel0||[]).length;
- return `<details class="card" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800">🚏 محطات العربية <span class="mut" style="font-weight:400">— ${n?ar(n)+' محطة مختارة':'مفيش محطات مختارة'}</span></summary><div class="mut" style="margin-top:6px">علّم المحطات اللي العربية هتقف فيها بين محطة القيام والوصول — العميل يركب منها، وأجرته بتتحسب أوتوماتيك من صفحة الأجرة على حسب محطة ركوبه.</div><div id="tfstops">${stopsInner(f,t,sel0||[])}</div></details>`}
+ const inner=stopsInner(f,t,sel0||[]);
+ const tot=(inner.match(/class="tfst"/g)||[]).length;
+ const bar=tot?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn s o" style="margin:0" onclick="stopsAll(1)">✅ تحديد الكل</button><button type="button" class="btn s o" style="margin:0" onclick="stopsAll(0)">✖️ إلغاء الكل</button><span class="mut" id="stcnt" style="margin-inline-start:auto">مختار ${ar(n)} من ${ar(tot)}</span></div>`:'';
+ return `<details class="card" style="margin-top:10px" open><summary style="cursor:pointer;font-weight:800">🚏 محطات العربية <span class="mut" style="font-weight:400" id="stsum">— ${n?ar(n)+' محطة مختارة':'مفيش محطات مختارة'}</span></summary><div class="mut" style="margin-top:6px">علّم المحطات اللي العربية هتقف فيها بين محطة القيام والوصول — العميل يركب منها، وأجرته بتتحسب أوتوماتيك من صفحة الأجرة على حسب محطة ركوبه.</div>${bar}<div id="tfstops">${inner}</div></details>`}
+function stopsCnt(){try{const box=document.getElementById('tfstops');if(!box)return;const all=box.querySelectorAll('.tfst'),sel=box.querySelectorAll('.tfst:checked');
+ const c=document.getElementById('stcnt');if(c)c.textContent='مختار '+ar(sel.length)+' من '+ar(all.length);
+ const s2=document.getElementById('stsum');if(s2)s2.textContent='— '+(sel.length?ar(sel.length)+' محطة مختارة':'مفيش محطات مختارة');
+ if(OS.tmp){OS.tmp.form=OS.tmp.form||{};OS.tmp.form.stops=[...sel].map(x=>x.value)}}catch(e){}}
+function stopsAll(on){try{const box=document.getElementById('tfstops');if(!box)return;box.querySelectorAll('.tfst').forEach(x=>{x.checked=!!on});stopsCnt()}catch(e){}}
 function refStops(){const box=document.getElementById('tfstops');if(!box)return;const f=document.getElementById('tff'),t=document.getElementById('tfo');
  const keep=[...box.querySelectorAll('.tfst:checked')].map(x=>x.value);
- box.innerHTML=stopsInner(f?f.value:'',t?t.value:'',keep)}
+ box.innerHTML=stopsInner(f?f.value:'',t?t.value:'',keep);stopsCnt()}
 function tripForm(){const e=OS.form===1?null:D.trips.find(x=>x.id==OS.form);const F=(OS.tmp.form||{}),dr=D.emp.filter(x=>x.r=='سائق').map(x=>[x.id,x.n]),cl=[...new Set([...D.emp.filter(x=>x.r=='حجز').map(x=>x.n),'المالك'])];
 return`<div class="card"><b>${e?'✏️ تعديل الرحلة':'＋ رحلة جديدة'}</b><div class="mut" style="margin:4px 0 10px">${e?'عدّل اللي تحبه واحفظ.':'املا بيانات الرحلة مرة واحدة — ولو بتتكرر اختار المدة من تحت.'}</div>
 <b style="display:block;margin:10px 0 6px">🛣 الخط والمواعيد</b>
@@ -4638,7 +4646,7 @@ setInterval(()=>{if(document.hidden)return;
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-const BUILD='2026-12-25-0745';/*BUILD:2026-12-25-0745*/
+const BUILD='2026-12-25-0825';/*BUILD:2026-12-25-0825*/
 if('serviceWorker' in navigator){addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
