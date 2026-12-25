@@ -313,83 +313,39 @@ const ICO={
 function ico(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICO[n]||'')+'</svg>'}
 const pngName=t=>('كشف_'+t.from+'_'+t.to+'_'+t.date+'.png').replace(/\s+/g,'_');
 let LOGOIMG=null;
+/* صورة الكشف = نفس تخطيط الطباعة بالظبط (نفس manSheetBody) */
 async function pngCanvas(t){
- const d=emp(t.drv),P=paxSorted(t);
- const W=1240,pad=36,rowH=56,headH=100,infoH=168,tHead=48,footH=78;
- const H=headH+infoH+tHead+Math.max(P.length,1)*rowH+footH+pad;
- const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
- const ctx=cv.getContext('2d');
- ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
- ctx.direction='rtl'; ctx.textBaseline='middle';
- /* header */
- ctx.fillStyle='#0b2545'; ctx.fillRect(0,0,W,headH);
- try{ if(!LOGOIMG){LOGOIMG=new Image(); LOGOIMG.src=LOGO; await LOGOIMG.decode()} ctx.drawImage(LOGOIMG,W-pad-66,17,66,66) }catch(e){}
- ctx.textAlign='right'; ctx.fillStyle='#ffffff'; ctx.font='bold 34px system-ui,sans-serif';
- ctx.fillText('المباشر تراڤيل', W-pad-84, 40);
- ctx.font='20px system-ui,sans-serif'; ctx.fillStyle='#c9d6ea';
- ctx.fillText('كشف رحلة '+(t.type||'ذهاب'), W-pad-84, 74);
- ctx.textAlign='left'; ctx.fillStyle='#c9d6ea'; ctx.font='18px system-ui,sans-serif';
- ctx.fillText(tm(t.time), pad, 40);
- ctx.fillText(fd(t.date), pad, 72);
- /* info grid */
- const y0=headH+18, cw=(W-pad*2)/4;
- const cells=[
-  ['التاريخ',fdw(t.date)],
-  ['الخط',t.from+' ← '+t.to],
-  ['موعد التحرك',tm(t.time)],
-  ['الوصول المتوقع',t.arr?tm(t.arr):'—'],
-  ['رقم العربية',t.plate||'—'],
-  ['الكابتن',(d&&d.n&&d.n!=='—'?d.n:'—')],
-  ['عدد الركاب',ar(cnt(t))+' من '+ar(capOf(t))],
-  ['مكان التحرك',t.at||'—']
- ];
- ctx.textAlign='right';
- cells.forEach((c,i)=>{
-  const col=i%4, row=Math.floor(i/4);
-  const x=W-pad-col*cw, y=y0+row*72;
-  ctx.fillStyle='#6b7280'; ctx.font='17px system-ui,sans-serif';
-  ctx.fillText(c[0],x,y);
-  ctx.fillStyle='#111827'; ctx.font='bold 22px system-ui,sans-serif';
-  const v=String(c[1]); const maxw=cw-14;
-  let txt=v;
-  while(ctx.measureText(txt).width>maxw&&txt.length>3)txt=txt.slice(0,-1);
-  if(txt!==v)txt=txt.slice(0,-1)+'…';
-  ctx.fillText(txt,x,y+28);
- });
- /* table */
- const ty=headH+infoH;
- const cols=[['م',60],['الاسم',336],['عدد',74],['الركوب',252],['الوصول',252],['التليفون',210]];
- ctx.fillStyle='#eef2f7'; ctx.fillRect(pad,ty,W-pad*2,tHead);
- ctx.fillStyle='#0b2545'; ctx.font='bold 19px system-ui,sans-serif';
- let cx=W-pad;
- cols.forEach(c=>{ctx.textAlign='right'; ctx.fillText(c[0],cx-10,ty+tHead/2); cx-=c[1]});
- let ry=ty+tHead;
- P.forEach((x,i)=>{
-  if(i%2){ctx.fillStyle='#fafbfd'; ctx.fillRect(pad,ry,W-pad*2,rowH)}
-  ctx.strokeStyle='#d6dbe4'; ctx.lineWidth=1;
-  ctx.beginPath(); ctx.moveTo(pad,ry+rowH); ctx.lineTo(W-pad,ry+rowH); ctx.stroke();
-  let x0=W-pad;
-  const vals=[String(i+1),((x.vip?'⭐ ':'')+(x.name||'—')),String(x.n||1),(x.from||t.from),(x.to||t.to),(x.p1||'—')];
-  vals.forEach((v,j)=>{
-   const w=cols[j][1];
-   ctx.fillStyle=(j==1)?'#111827':'#374151';
-   ctx.font=(j==1?'bold ':'')+(j==0?'18px':(j==5?'19px':'20px'))+' system-ui,sans-serif';
-   let txt=String(v); const maxw=w-16;
-   while(ctx.measureText(txt).width>maxw&&txt.length>3)txt=txt.slice(0,-1);
-   if(txt!==String(v))txt=txt.slice(0,-1)+'…';
-   ctx.textAlign='right'; ctx.fillText(txt,x0-10,ry+rowH/2);
-   x0-=w;
-  });
-  ry+=rowH;
- });
- if(!P.length){ctx.fillStyle='#6b7280'; ctx.font='20px system-ui,sans-serif'; ctx.textAlign='center'; ctx.fillText('لا يوجد ركاب',W/2,ry+rowH/2)}
- /* footer */
- ctx.textAlign='right'; ctx.fillStyle='#6b7280'; ctx.font='17px system-ui,sans-serif';
- ctx.fillText('تم إنشاء الكشف: '+fd(new Date().toISOString().slice(0,10))+' '+tm(new Date().toTimeString().slice(0,5)),W-pad,H-26);
- ctx.textAlign='left';
- ctx.fillText((D.contacts&&D.contacts[0]?D.contacts[0].num:''),pad,H-26);
+ try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+ const W=1123,S=2.2;
+ const FF="font-family:'Noto Naskh Arabic','Noto Sans Arabic','IBM Plex Sans Arabic','Noto Color Emoji',system-ui,sans-serif;font-weight:700;font-size:13px";
+ const css='<style>*{box-sizing:border-box}.psheet{border:0!important;border-radius:0!important;padding:0!important;background:#fff!important}.pwrap{overflow:visible!important}table{border-collapse:collapse}div[style*="-webkit-line-clamp"]{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;max-height:none!important;line-height:1.15!important}</style>';
+ const NS='http://www.w3.org/2000/svg';
+ const dv=document.createElement('div');
+ dv.setAttribute('dir','rtl');
+ dv.style.cssText='position:fixed;left:-10000px;top:0;width:'+W+'px;padding:20px;background:#fff;color:#000;'+FF;
+ dv.innerHTML=css+'<div class="psheet pwrap">'+manSheetBody(t,{})+'</div>';
+ document.body.appendChild(dv);
+ const need=dv.scrollHeight||800;
+ const H=Math.max(300,Math.min(need+10,4200));
+ dv.style.cssText='width:'+W+'px;height:'+H+'px;padding:20px;background:#fff;color:#000;'+FF+';overflow:hidden';
+ dv.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
+ const svgEl=document.createElementNS(NS,'svg');
+ svgEl.setAttribute('xmlns',NS);svgEl.setAttribute('width',W);svgEl.setAttribute('height',H);
+ svgEl.setAttribute('viewBox','0 0 '+W+' '+H);
+ const fo=document.createElementNS(NS,'foreignObject');
+ fo.setAttribute('x',0);fo.setAttribute('y',0);fo.setAttribute('width',W);fo.setAttribute('height',H);
+ fo.appendChild(dv);svgEl.appendChild(fo);
+ const svgTxt=new XMLSerializer().serializeToString(svgEl);
+ const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgTxt);
+ let img=null;
+ try{img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('raster'));im.src=url})}catch(e){img=null}
+ if(!img)return null;
+ const cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);
+ const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+ cx.drawImage(img,0,0,cv.width,cv.height);
  return await new Promise(res=>cv.toBlob(res,'image/png'));
 }
+async function pngSave(id){const t=D.trips.find(x=>x.id==id);if(!t)return;otoast('جارٍ تجهيز الصورة…');const b=await pngCanvas(t);if(!b)return otoast('تعذر إنشاء الصورة — حاول مرة أخرى');if(await saveFile(pngName(t),b)){OS.shDone=id;ogo()}}
 async function pngSend(id){const t=D.trips.find(x=>x.id==id);if(!t)return;otoast('جارٍ تجهيز الصورة…');const b=await pngCanvas(t);if(!b)return otoast('تعذر إنشاء الصورة — حاول مرة أخرى');
  try{const fl=new File([b],pngName(t),{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],text:'كشف رحلة '+t.from+' ← '+t.to});return}}catch(e){if(e&&e.name=='AbortError')return}
  if(await saveFile(pngName(t),b)){OS.shDone=id;ogo()}}
@@ -4808,7 +4764,7 @@ setInterval(()=>{if(document.hidden)return;
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-const BUILD='2026-12-25-1015';/*BUILD:2026-12-25-1015*/
+const BUILD='2026-12-25-1025';/*BUILD:2026-12-25-1025*/
 if('serviceWorker' in navigator){addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
