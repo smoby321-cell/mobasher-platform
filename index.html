@@ -2943,7 +2943,7 @@ function sbPanel(){const s=OS.sbe;if(!s)return'';const x=(D.standby||[]).find(y=
  ${f('اسم العميل','sbn','text',escA(x.name))}
  <div class="g2"><div><label>عدد الركاب</label>${sel('sbn_n',Array.from({length:14},(_,i)=>[i+1,i==0?'فرد واحد':i==1?'اثنان':String(i+1)]),x.n)}</div>${f('الأجرة (اختياري)','sbfare','number',escA(String(x.fare||'')))}</div>
  ${f('تليفون 1','sbp1','tel',escA(x.p1||''))}${f('تليفون 2 (اختياري)','sbp2','tel',escA(x.p2||''))}
- ${f('محطة الركوب','sbfr','text',escA(x.from||''))}${f('محطة الوصول','sbto','text',escA(x.to||''))}
+ ${(()=>{const tr=D.trips.find(z=>z.id==x.tid)||T();const list=tr?tripStations(tr):D.cities.map(c=>c.n);return stSelBox('sbfr','محطة الركوب',list,x.from||(tr?tr.from:''),'')+stSelBox('sbto','محطة الوصول',list,x.to||(tr?tr.to:''),'')})()}
  <label>ملاحظات</label><textarea id="sbnote" rows="2">${escA(x.note||'')}</textarea>
  <div class="g2"><button class="btn" onclick="sbStSave()">حفظ التعديل</button><button class="btn o" onclick="OS.sbe=null;ogo()">إلغاء</button></div></div>`}
 async function sbStSave(){const s=OS.sbe;if(!s)return;const g=id=>{const e=document.getElementById(id);return e?e.value:''};
@@ -3503,13 +3503,22 @@ OS.form=0;OS.tmp.form=null;OS.tmp.carImg='';save();ogo();{const t1=ed&&t0?t0:D.t
 /* move passenger */
 function mvOpen(pid){OS.mv={pid};ogo()}
 function peOpen(id){OS.pe={id};ogo()}
+function tripStations(t){const out=[];const push=n=>{if(n&&out.indexOf(n)<0)out.push(n)};push(t.from);const st=(t.stops||[]).filter(Boolean);if(st.length)st.forEach(push);else{try{(typeof between==='function'?between(t.from,t.to):[]).forEach(push)}catch(e){}}push(t.to);return out}
+function stOpts(list,cur){const L=list.slice();if(cur&&L.indexOf(cur)<0)L.unshift(cur);return L.map(n=>'<option value="'+escA(n)+'" '+(n===cur?'selected':'')+'>'+escA(n)+'</option>').join('')}
+function stSelBox(id,label,list,cur,onch){return '<div><label>'+label+'</label><select id="'+id+'"'+(onch?' onchange="'+onch+'"':'')+'>'+stOpts(list,cur)+'</select></div>'}
+function peFareHint(){try{const t=T(),f=document.getElementById('pefr'),to=document.getElementById('peto'),el=document.getElementById('pefh');if(!t||!f||!to||!el)return;
+ const n=(+((document.getElementById('pen_n')||{}).value)||1);const auto=paxFare(t,f.value||t.from,to.value||t.to).v*n;
+ el.textContent='الأجرة الأوتوماتيك من '+f.value+' ← '+to.value+': '+m(auto)+(n>1?' ('+ar(n)+' أفراد)':'')}catch(e){}}
+function peFromChange(){try{const t=T(),f=document.getElementById('pefr'),to=document.getElementById('peto');if(!t||!f||!to)return;
+ const list=tripStations(t),i=Math.max(0,list.indexOf(f.value)),sub=list.slice(i);const cur=to.value;
+ to.innerHTML=stOpts(sub,cur);if(sub.indexOf(cur)<0&&sub.length)to.value=sub[0];peFareHint()}catch(e){}}
 function pePanel(){const pe=OS.pe;if(!pe)return'';const t=T();const x=t&&t.p.find(p=>p.id==pe.id);if(!x)return'';
  const ws=`<select id="pewa">${[['1','الرقم الأول'],['2','الرقم الثاني'],['0','لا يوجد']].map(kv=>`<option value="${kv[0]}" ${kv[0]==x.wa?'selected':''}>${kv[1]}</option>`).join('')}</select>`;
  return`<div class="card" style="border-color:var(--gold)"><b>✏️ تعديل بيانات ${nxEsc(x.name)}</b>
  ${f('اسم العميل','pen','text',escA(x.name))}
  <div class="g2"><div><label>عدد الركاب</label>${sel('pen_n',Array.from({length:14},(_,i)=>[i+1,i==0?'فرد واحد':i==1?'اثنان':String(i+1)]),x.n)}</div>
  <div data-p="pax_fare">${f('الأجرة (فارغ = تلقائي)','pefare','number',escA(String(x.fare||'')))}</div>
- ${f('محطة الركوب','pefr','text',escA(x.from||''))}${f('محطة الوصول','peto','text',escA(x.to||''))}
+ ${(()=>{const t0=T(),list=tripStations(t0),cur=x.from||t0.from,i=Math.max(0,list.indexOf(cur));return stSelBox('pefr','محطة الركوب',list,cur,'peFromChange()')+stSelBox('peto','محطة الوصول',list.slice(i),x.to||t0.to,'peFareHint()')})()}<div id="pefh" class="mut" style="grid-column:1/-1;font-size:12px">الأجرة الأوتوماتيك من ${escA(x.from||'')} ← ${escA(x.to||'')}: ${m(paxFare(T(),x.from||T().from,x.to||T().to).v*(+x.n||1))}</div>
  ${f('رقم التليفون (1)','pep1','tel',escA(x.p1||''))}${f('رقم التليفون (2)','pep2','tel',escA(x.p2||''))}</div>
  <label>الواتساب على</label>${ws}
  <div class="g2"><div><label>طريقة الدفع</label>${sel('pepay',['لم يدفع','نقدي','كاش (تحويل)'],x.pay)}</div>${f('المبلغ المدفوع','pepd','number',escA(String(x.paid||0)))}</div>
@@ -4762,7 +4771,7 @@ setInterval(()=>{if(document.hidden)return;
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-const BUILD='2026-12-25-0930';/*BUILD:2026-12-25-0930*/
+const BUILD='2026-12-25-0950';/*BUILD:2026-12-25-0950*/
 if('serviceWorker' in navigator){addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
