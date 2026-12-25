@@ -3073,6 +3073,7 @@ function snapForm(){try{if(OS.form!==1)return;const g=id=>{const el=document.get
  if(Object.keys(f).length)OS.tmp.form=f}catch(e){}}
 function ogo(){snapForm();updBadge();if(OS.user&&!tabOk())OS.tab='trips';const y=scrollY;oapp.innerHTML=(OS.user?subBack()+V[OS.tab]():loginV())+modalHtml()+dlgHtml();onav.innerHTML=!OS.user?'':TABS.filter(t=>can(t[3])).map(t=>`<button class="${OS.tab==t[0]||(t[0]=='more'&&['gps','cities','fares','perms','contacts','black','log','org','cust','news','cars','rate'].includes(OS.tab))?'on':''}" onclick="OS.tab='${t[0]}';OS.tid=null;OS.eid=null;ogo();scrollTo(0,0)"><b>${t[1]}${t[0]=='msgs'&&pend()?`<sup style="color:var(--bad)"> ${pend()}</sup>`:''}</b>${t[2]}</button>`).join('');applyPerms();snapOps();snapOpsHint();try{if(document.querySelector('img[data-pk]'))pkPhotos()}catch(e){}if(OS.tab!='gps')scrollTo(0,y);routeSave()}
 
+const tripDup=(x,ds,f_,t_,tm,pl)=>x.date==ds&&x.from==f_&&x.to==t_&&x.time==tm&&String(x.plate||'')==String(pl||'');
 const tkey=(d,f_,t_,h)=>[d,f_,t_,h].join('|'),hhmm=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
 D.cities=D.cities||CITIES.map(c=>({n:c[0],km:c[1],type:'c'}));D.fares=D.fares||{};D.wait=D.wait||[];D.msgs=D.msgs||[];D.news=D.news||[];
 const waitN=t=>D.wait.filter(w=>w.key==tkey(t.date,t.from,t.to,t.time)&&!w.done).length;
@@ -3258,9 +3259,9 @@ function repText(){
  if(repState()==='one')return 'رحلة واحدة بس في التاريخ المحدد.';
  const ds=repDatesFor(repBase());
  if(!ds.length)return '⚠️ مفيش أيام مطابقة — راجع التاريخ أو أيام الأسبوع.';
- const el=document.getElementById('tff'),el2=document.getElementById('tfo'),el3=document.getElementById('tft');
- const f0=el?el.value:'',t0=el2?el2.value:'',tm0=el3?el3.value:'';
- const dup=ds.filter(d=>D.trips.some(x=>x.date==d&&x.from==f0&&x.to==t0&&x.time==tm0)).length;
+ const el=document.getElementById('tff'),el2=document.getElementById('tfo'),el3=document.getElementById('tft'),el4=document.getElementById('tfpl');
+ const f0=el?el.value:'',t0=el2?el2.value:'',tm0=el3?el3.value:'',pl0=el4?el4.value:'';
+ const dup=ds.filter(d=>D.trips.some(x=>tripDup(x,d,f0,t0,tm0,pl0))).length;
  const n=ds.length-dup;
  return `هيتعمل ${ar(n)} رحلة من ${fd(ds[0])} لـ ${fd(ds[ds.length-1])}`+(dup?` — و${ar(dup)} موجودة قبل كده وهتتخطى`:'');
 }
@@ -3308,12 +3309,12 @@ function monthForm(){
 function mCount(){const el=document.getElementById('mfc');if(!el)return;
  const m=(document.getElementById('mfM')||{}).value;if(!m){el.textContent='';return}
  const ym=m.split('-').map(Number),y=ym[0],mo=ym[1],dim=new Date(y,mo,0).getDate();
- const t=(document.getElementById('mfT')||{}).value||'',f=(document.getElementById('mfF')||{}).value,to=(document.getElementById('mfO')||{}).value;
+ const t=(document.getElementById('mfT')||{}).value||'',f=(document.getElementById('mfF')||{}).value,to=(document.getElementById('mfO')||{}).value,mpl=((document.getElementById('mfP')||{}).value||'').trim();
  const days=[0,1,2,3,4,5,6].filter(i=>{const c=document.getElementById('mfW'+i);return c&&c.checked});
  let n=0,dup=0;
  for(let dd=1;dd<=dim;dd++){const wd=new Date(y,mo-1,dd).getDay();if(days.indexOf(wd)<0)continue;
   const ds=y+'-'+String(mo).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
-  if(D.trips.some(x=>x.date==ds&&x.from==f&&x.to==to&&x.time==t))dup++;else n++}
+  if(D.trips.some(x=>tripDup(x,ds,f,to,t,mpl)))dup++;else n++}
  el.textContent='هيتعمل '+ar(n)+' رحلة'+(dup?(' — و'+ar(dup)+' رحلة موجودة قبل كده وهتتخطى'):'');
 }
 function lineStops(f,o){const L=D.trips.filter(t=>t.from==f&&t.to==o&&(t.stops||[]).length);if(!L.length)return[];L.sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||'')));return L[L.length-1].stops.slice()}
@@ -3350,7 +3351,7 @@ function saveMonth(){
  for(let dd=1;dd<=dim;dd++){
   const wd=new Date(y,mo-1,dd).getDay();if(days.indexOf(wd)<0)continue;
   const ds=y+'-'+String(mo).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
-  if(D.trips.some(x=>x.date==ds&&x.from==f&&x.to==to&&x.time==t)){dup++;continue}
+  if(D.trips.some(x=>tripDup(x,ds,f,to,t,plate))){dup++;continue}
   D.trips.push({id:uid(),own:true,date:ds,time:t,arr:a,from:f,to:to,type:typ,at:'',drv:drv,plate:plate,vt:vt,clerk:clerk,fs:fs,fp:fs,cf:true,pub:pub,img:'',stops:stops.slice(),p:[],pk:[]});
   made++;
  }
@@ -4503,7 +4504,7 @@ async function saveT(){const ed=OS.form!==1,t0=ed?D.trips.find(x=>x.id==OS.form)
  const dates=repDatesFor(v.date);
  if(!dates.length)return otoast('مفيش أيام مطابقة — راجع التاريخ أو أيام الأسبوع');
  const rows=[],skipped=[];
- dates.forEach(ds=>{if(D.trips.some(x=>x.date==ds&&x.from==v.from&&x.to==v.to&&x.time==v.time)){skipped.push(ds);return}rows.push({...tripRow(v),trip_date:ds})});
+ dates.forEach(ds=>{if(D.trips.some(x=>tripDup(x,ds,v.from,v.to,v.time,v.plate))){skipped.push(ds);return}rows.push({...tripRow(v),trip_date:ds})});
  if(!rows.length)return otoast('كل الرحلات دي موجودة قبل كده — مفيش حاجة جديدة');
  let okN=0;
  for(let i=0;i<rows.length;i+=100){
@@ -4637,7 +4638,7 @@ setInterval(()=>{if(document.hidden)return;
 </script>
 <script>
 /* PWA: register the minimal service worker (network-first; Supabase is never cached) */
-const BUILD='2026-12-25-0645';/*BUILD:2026-12-25-0645*/
+const BUILD='2026-12-25-0745';/*BUILD:2026-12-25-0745*/
 if('serviceWorker' in navigator){addEventListener('load',function(){
  navigator.serviceWorker.register('./sw.js?v=8').then(function(r){try{r.update()}catch(e){}}).catch(function(){});
  document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})});
