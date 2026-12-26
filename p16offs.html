@@ -3671,26 +3671,36 @@ function moreV(){const T=[['offs','⏱','أوقات المحطات','__owner'],[
 /* ===== شاشة أوقات المحطات (المالك): الذهاب بس، والعودة بتنعكس لوحدها ===== */
 function offsDraft(){if(!OS.offsG){OS.offsG={...offsGo()}}return OS.offsG}
 function offsRows(){const o=offsDraft();return Object.keys(o).sort((a,b)=>o[a]-o[b])}
+function offsDur(n){n=Math.abs(+n||0);const h=Math.floor(n/60),m=n%60;const p=[];
+ if(h)p.push(h==1?'ساعة':(h==2?'ساعتين':(h<=10?ar(h)+' ساعات':ar(h)+' ساعة')));
+ if(m)p.push(m==1?'دقيقة':(m==2?'دقيقتين':(m<=10?ar(m)+' دقائق':ar(m)+' دقيقة')));
+ return p.length?p.join(' و'):''}
+function fmtOff(v){v=+v||0;if(!v)return 'نقطة الانطلاق — الزقازيق';return offsDur(v)+(v>0?' بعد الزقازيق':' قبل الزقازيق')}
+function fmtShort(v){v=+v||0;if(!v)return '—';return offsDur(v)+(v>0?' بعد':' قبل')}
 function offsPreviewHtml(){const o=offsDraft(),base=o['الزقازيق']||0,start=420;
  return '<div style="font-size:12.5px;color:#6b7280;margin-bottom:6px">لو قامت رحلة <b>'+t12(start)+'</b> من <b>الزقازيق</b>:</div>'
   +'<table style="width:100%;font-size:12.5px;border-collapse:collapse">'+offsRows().map(n=>{const v=start+(o[n]-base),off=o[n]-base;
-    return '<tr><td style="padding:3px 0;text-align:right">'+nxEsc(n)+'</td><td style="padding:3px 0;text-align:center;font-weight:800">'+t12(((v%1440)+1440)%1440)+'</td><td style="padding:3px 0;text-align:left;color:#6b7280" dir="ltr">'+(off>=0?'+':'')+off+'</td></tr>'}).join('')+'</table>'}
+    return '<tr><td style="padding:3px 0;text-align:right">'+nxEsc(n)+'</td><td style="padding:3px 0;text-align:center;font-weight:800">'+t12(((v%1440)+1440)%1440)+'</td><td style="padding:3px 0;text-align:left;color:var(--mut);font-size:11.5px">'+fmtShort(off)+'</td></tr>'}).join('')+'</table>'}
 function offsRetHtml(){const r=offsRet(),names=Object.keys(r).sort((a,b)=>r[a]-r[b]).slice(0,6);
  return '<div style="font-size:12.5px;color:#6b7280;margin-bottom:4px">ولو قامت عودة <b>'+t12(420)+'</b> من <b>مطروح</b> (محسوبة بالعكس):</div>'
   +'<table style="width:100%;font-size:12.5px;border-collapse:collapse">'+names.map(n=>'<tr><td style="padding:3px 0;text-align:right">'+nxEsc(n)+'</td><td style="padding:3px 0;text-align:center;font-weight:800">'+t12(((420+r[n])%1440+1440)%1440)+'</td></tr>').join('')+'</table>'}
 function offsPreview(){const b=document.getElementById('offspv');if(b)b.innerHTML=offsPreviewHtml();const c=document.getElementById('offsrt');if(c)c.innerHTML=offsRetHtml()}
-function offsSet(n,v){const o=offsDraft();o[n]=parseInt(String(v).replace(/[^\d-]/g,''),10)||0;offsPreview()}
+function offsSet(n,v){const o=offsDraft();o[n]=parseInt(String(v).replace(/[^0-9-]/g,''),10)||0;const l=document.getElementById('offlbl_'+n);if(l)l.textContent=fmtOff(o[n]);offsPreview()}
 function offsSave(){D.offs={go:{...offsDraft()}};
  if(OFFS_LOCAL_ONLY){try{localStorage.setItem(KEY,JSON.stringify({...D,trips:[],customers:[],wait:[],rc:[],ex:[],inv:[],mv:[],msgs:[],log:[],pay:[]}))}catch(e){}otoast('اتحفظ على الجهاز بس (معاينة)')}
  else{save();otoast('تم حفظ أوقات المحطات ✔')}}
 function offsReset(){OS.offsG={...OFFS_GO};ogo();otoast('رجعت القيم الأصلية — اضغط حفظ')}
 function offsV(){const o=offsDraft();
  return '<h2>⏱ أوقات مرور المحطات</h2>'
- +'<div class="card"><div class="mut" style="font-size:12.5px;margin:0 0 8px;line-height:1.7">اكتب دقايق كل محطة من <b>الزقازيق</b> (الذهاب). العودة بتتحسب لوحدها بالعكس — مش محتاج تكتبها. أي تعديل هنا بيتحدّث فورًا في الجدول اللي تحت وفي كل الرحلات.</div>'
- +offsRows().map(n=>'<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bd)"><b style="flex:1;font-size:13.5px">'+nxEsc(n)+'</b><input type="number" inputmode="numeric" value="'+(o[n]||0)+'" oninput="offsSet(\''+nxEsc(n)+'\',this.value)" style="width:84px;text-align:center;padding:7px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"><small style="color:#6b7280">دقيقة</small></div>').join('')
+ +'<div class="card"><div style="font-size:12.5px;color:var(--mut);margin:0 0 8px;line-height:1.7">اكتب دقايق كل محطة من <b>الزقازيق</b> (الذهاب). العودة بتتحسب لوحدها بالعكس — مش محتاج تكتبها. أي تعديل هنا بيتحدّث فورًا في الجدول اللي تحت وفي كل الرحلات.</div>'
+ +offsRows().map(n=>'<div style="padding:6px 0;border-bottom:1px solid var(--bd)">'
+   +'<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:13.5px">'+nxEsc(n)+'</b>'
+   +'<input type="number" inputmode="numeric" value="'+(o[n]||0)+'" oninput="offsSet(\''+nxEsc(n)+'\',this.value)" style="width:82px;text-align:center;padding:7px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)">'
+   +'<small style="color:var(--mut);font-size:11px">دقيقة</small></div>'
+   +'<div id="offlbl_'+nxEsc(n)+'" style="font-size:12px;color:var(--mut);margin-top:3px">'+fmtOff(o[n])+'</div></div>').join('')
  +'<div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="margin:0" onclick="offsSave()">💾 حفظ</button><button class="btn o" style="margin:0" onclick="offsReset()">↺ القيم الأصلية</button></div></div>'
  +'<div class="card"><b>معاينة فورية</b><div id="offspv">'+offsPreviewHtml()+'</div><div id="offsrt" style="margin-top:14px;border-top:1px solid var(--bd);padding-top:10px">'+offsRetHtml()+'</div></div>'
- +'<div class="mut" style="font-size:12px;margin-top:8px">المحطات اللي مش في الجدول بتاخد وقت قيام الرحلة زي ما هو.</div>'}
+ +'<div style="font-size:12px;color:var(--mut);margin-top:8px">المحطات اللي مش في الجدول بتاخد وقت قيام الرحلة زي ما هو.</div>'}
 
 function contactsV(){return`<h2>📞 أرقام التواصل بالموقع</h2><div class="card"><b>🟢 واتساب الشركة (المُرسِل)</b>${f('الرقم الذي تُرسل منه كل الرسائل','cwa','tel',D.wa,'onchange="D.wa=this.value||D.wa;save();otoast(\'تم الحفظ ✔\')"')}<div class="mut" style="margin-top:6px">الرسالة تُرسل من الحساب المفتوح في تطبيق واتساب على هذا الهاتف، لذا استخدم هاتف الشركة.</div></div><div class="card mut">هذه الأرقام تظهر أسفل واجهة العملاء. عدّلها أو أضف أو احذف كما تريد.</div>${D.contacts.map(c=>`<div class="card"><div class="g2">${f('الاسم / الوصف','cl'+c.id,'text',c.label||'',`onchange="ctSet('${c.id}','label',this.value)"`)}${f('الرقم','cn'+c.id,'tel',c.num,`onchange="ctSet('${c.id}','num',this.value)"`)}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><label style="margin:0;color:var(--tx);display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:22px;height:22px" ${c.wa?'checked':''} onchange="ctSet('${c.id}','wa',this.checked?1:0)"> إظهار زر واتساب</label><button class="ib" onclick="ctDel('${c.id}')">🗑 حذف</button></div></div>`).join('')}<div class="card"><b>＋ إضافة رقم</b><div class="g2">${f('الاسم / الوصف','ctl')}${f('الرقم','ctn','tel')}</div><button class="btn" onclick="ctAdd()">إضافة</button></div>`}
 function ctSet(id,k,v){const c=D.contacts.find(x=>x.id==id);if(c){c[k]=v;save();otoast('تم الحفظ ✔')}}
